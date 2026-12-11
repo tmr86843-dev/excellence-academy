@@ -2,86 +2,135 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>لوحة إدارة أكاديمية التفوق</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>لوحة إدارة منصة التفوق</title>
 
-  <style>
-    * { box-sizing: border-box; }
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 
-    body {
-      margin: 0;
-      padding: 20px;
-      font-family: Tahoma, Arial;
-      background: #f1f5fb;
-      color: #173b70;
-    }
+<style>
+*{box-sizing:border-box}
 
-    header {
-      background: #173b70;
-      color: white;
-      padding: 25px 15px;
-      border-radius: 15px;
-      text-align: center;
-    }
+body{
+  margin:0;
+  padding:15px;
+  font-family:'Cairo',Tahoma,Arial;
+  background:#f1f5fb;
+  color:#173b70;
+}
 
-    .container {
-      max-width: 650px;
-      margin: 25px auto;
-    }
+header{
+  background:linear-gradient(135deg,#102b50,#175cd3);
+  color:white;
+  padding:25px 15px;
+  text-align:center;
+  border-radius:16px;
+}
 
-    .admin-card {
-      background: white;
-      padding: 20px;
-      margin-bottom: 15px;
-      border-radius: 12px;
-      box-shadow: 0 3px 12px #00000012;
-    }
+header h1{margin:0;font-size:23px}
+header p{margin:8px 0 0;color:#dce8ff}
 
-    input, textarea, select, button {
-      width: 100%;
-      padding: 13px;
-      margin: 8px 0;
-      border-radius: 8px;
-      font-size: 16px;
-    }
+.container{
+  max-width:650px;
+  margin:20px auto;
+}
 
-    input, textarea, select {
-      border: 1px solid #ccd5e5;
-    }
+.card{
+  background:white;
+  padding:20px;
+  margin:16px 0;
+  border-radius:15px;
+  box-shadow:0 3px 15px #0000000c;
+}
 
-    textarea {
-      min-height: 120px;
-      resize: vertical;
-    }
+h2{font-size:21px}
 
-    button {
-      border: none;
-      background: #173b70;
-      color: white;
-      cursor: pointer;
-    }
+label{
+  display:block;
+  margin-top:15px;
+  font-weight:700;
+}
 
-    button:disabled {
-      opacity: 0.6;
-    }
+input,textarea,select,button{
+  width:100%;
+  padding:14px;
+  margin-top:8px;
+  border-radius:10px;
+  font-size:15px;
+  font-family:inherit;
+}
 
-    .back {
-      background: #64748b;
-    }
+input,textarea,select{
+  border:1px solid #ccd5e5;
+  background:#fff;
+  color:#173b70;
+}
 
-    .subject-item {
-      background: #f1f5fb;
-      padding: 12px;
-      margin: 7px 0;
-      border-radius: 8px;
-    }
+textarea{min-height:120px;resize:vertical}
 
-    .message {
-      font-size: 14px;
-      color: #2563eb;
-    }
-  </style>
+button{
+  border:0;
+  background:#173b70;
+  color:white;
+  cursor:pointer;
+  font-weight:700;
+}
+
+button:disabled{opacity:.6}
+
+.pdf-box{
+  background:#fff7f7;
+  border:2px solid #e8a4a4;
+  padding:16px;
+  margin-top:18px;
+  border-radius:12px;
+}
+
+.pdf-box h3{
+  color:#b42318;
+  margin:0 0 8px;
+}
+
+.pdf-box p{
+  font-size:13px;
+  line-height:1.8;
+  color:#667085;
+}
+
+.pdf-input{
+  border:2px solid #d92d20;
+  background:white;
+}
+
+.save-button{
+  background:#167647;
+  font-size:18px;
+  padding:16px;
+  margin-top:20px;
+}
+
+.message{
+  color:#167647;
+  font-size:14px;
+  line-height:1.8;
+}
+
+.error{color:#b42318}
+
+.back{background:#64748b}
+
+.subject-item{
+  background:#f1f5fb;
+  padding:12px;
+  margin:7px 0;
+  border-radius:8px;
+}
+
+.small-note{
+  color:#667085;
+  font-size:12px;
+}
+</style>
 </head>
 
 <body>
@@ -91,32 +140,37 @@
   <p>لوحة تحكم الإدارة</p>
 </header>
 
-<div class="admin-card" style="max-width:400px;margin:20px auto;text-align:center;">
+<div class="card" style="max-width:430px;margin:20px auto;text-align:center">
   <h2>🔐 تسجيل دخول الإدارة</h2>
 
   <input id="adminEmail" type="email" placeholder="البريد الإلكتروني">
+
   <input id="adminPassword" type="password" placeholder="كلمة المرور">
 
-  <button onclick="adminLogin()">دخول</button>
-  <p id="loginMessage"></p>
+  <button id="loginButton" onclick="adminLogin()">دخول الإدارة</button>
+
+  <p id="loginMessage" class="message"></p>
 </div>
 
-<div class="container" id="adminContent" style="display:none;">
+<div class="container" id="adminContent" style="display:none">
 
-  <div class="admin-card">
+  <!-- إدارة المواد -->
+  <div class="card">
     <h2>📚 إدارة المواد</h2>
 
-    <input type="text" id="subjectName" placeholder="اسم المادة الجديدة">
+    <label>اسم المادة الجديدة:</label>
+    <input id="subjectName" placeholder="مثال: الحاسب الآلي">
 
-    <button onclick="addSubject()">إضافة مادة جديدة</button>
+    <button onclick="addSubject()">➕ إضافة مادة جديدة</button>
 
-    <p class="message" id="subjectsMessage"></p>
+    <p id="subjectsMessage" class="message"></p>
 
     <h3>المواد الموجودة:</h3>
     <div id="subjectsList">جاري تحميل المواد...</div>
   </div>
 
-  <div class="admin-card">
+  <!-- إضافة درس -->
+  <div class="card">
     <h2>📝 إضافة درس جديد</h2>
 
     <label>اختر المادة:</label>
@@ -124,18 +178,51 @@
       <option value="">جاري تحميل المواد...</option>
     </select>
 
-    <input type="text" id="lessonTitle" placeholder="عنوان الدرس">
+    <label>عنوان الدرس:</label>
+    <input id="lessonTitle" placeholder="اكتب عنوان الدرس">
 
+    <label>شرح الدرس:</label>
     <textarea id="lessonText" placeholder="اكتب شرح الدرس هنا"></textarea>
 
-    <input type="url" id="videoLink" placeholder="رابط فيديو يوتيوب (اختياري)">
+    <label>🎥 رابط فيديو يوتيوب:</label>
+    <input id="videoLink" type="url" placeholder="ضع رابط الفيديو هنا (اختياري)">
 
-    <button onclick="addLesson()">حفظ الدرس</button>
+    <!-- خانة PDF الأساسية -->
+    <div class="pdf-box">
+      <h3>📕 إضافة كتاب أو ملف PDF</h3>
+
+      <p>
+        أضف رابط الكتاب أو المذكرة بصيغة PDF.
+        سيظهر الملف للطلاب داخل الدرس في الموقع الرئيسي.
+      </p>
+
+      <label>رابط ملف PDF:</label>
+
+      <input
+        id="pdfLink"
+        class="pdf-input"
+        type="url"
+        placeholder="ضع رابط ملف PDF هنا"
+      >
+
+      <p class="small-note">
+        يجب أن يكون الرابط مباشرًا أو رابط مشاركة صالحًا للملف.
+        يمكن استخدام رابط Google Drive مع إتاحة الوصول للمشاهدين.
+      </p>
+    </div>
+
+    <button class="save-button" id="saveLessonButton" onclick="addLesson()">
+      💾 حفظ الدرس والفيديو وملف PDF
+    </button>
+
+    <p id="lessonMessage" class="message"></p>
   </div>
 
-  <div class="admin-card">
+  <!-- توضيح إدارة المحتوى -->
+  <div class="card">
     <h2>📊 إدارة المحتوى</h2>
-    <p>سنضيف لاحقًا إدارة ملفات PDF والاختبارات ونتائج الطلاب.</p>
+    <p>يمكن إضافة شرح وفيديو وكتاب PDF لكل درس.</p>
+    <p>يتم حفظ بيانات الدروس والملفات في Firebase Firestore.</p>
   </div>
 
   <button class="back" onclick="location.href='index.html'">
@@ -146,7 +233,7 @@
 
 <script type="module">
 
-import { db, auth } from "./firebase.js";
+import {db,auth} from "./firebase.js";
 
 import {
   collection,
@@ -158,181 +245,222 @@ import {
   signInWithEmailAndPassword
 } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js";
 
-// المواد القديمة حتى تظل متاحة
-const defaultSubjects = [
+const defaultSubjects=[
   "البرمجة",
   "التصميم",
   "الحاسب الآلي",
   "تكنولوجيا التعليم",
   "اللغة الإنجليزية",
-  "الجرافيك"
+  "الجرافيك",
+  "التربية",
+  "الاختبارات",
+  "الملخصات"
 ];
 
-let subjects = [...defaultSubjects];
+let subjects=[...defaultSubjects];
 
-// تسجيل الدخول
-window.adminLogin = async function() {
+window.adminLogin=async function(){
 
-  const email = document.getElementById("adminEmail").value.trim();
-  const password = document.getElementById("adminPassword").value;
-  const message = document.getElementById("loginMessage");
+  const email=document.getElementById("adminEmail").value.trim();
+  const password=document.getElementById("adminPassword").value;
+  const message=document.getElementById("loginMessage");
+  const button=document.getElementById("loginButton");
 
-  if (!email || !password) {
-    message.textContent = "اكتب البريد الإلكتروني وكلمة المرور";
+  if(!email||!password){
+    message.textContent="اكتب البريد الإلكتروني وكلمة المرور";
+    message.className="message error";
     return;
   }
 
-  try {
-    await signInWithEmailAndPassword(auth, email, password);
+  button.disabled=true;
+  message.textContent="جاري تسجيل الدخول...";
 
-    message.textContent = "تم تسجيل الدخول بنجاح";
+  try{
 
-    document.getElementById("adminContent").style.display = "block";
+    await signInWithEmailAndPassword(auth,email,password);
+
+    message.textContent="تم تسجيل الدخول بنجاح";
+    message.className="message";
+
+    document.getElementById("adminContent").style.display="block";
 
     await loadSubjects();
 
-  } catch (error) {
-    message.textContent = "فشل تسجيل الدخول: " + error.code;
+  }catch(error){
+
+    message.textContent="فشل تسجيل الدخول: "+error.code;
+    message.className="message error";
+
+  }finally{
+    button.disabled=false;
   }
 };
 
-// عرض المواد في القائمة واختيار الدروس
-function displaySubjects() {
+function displaySubjects(){
 
-  const list = document.getElementById("subjectsList");
-  const select = document.getElementById("lessonSubject");
+  const list=document.getElementById("subjectsList");
+  const select=document.getElementById("lessonSubject");
 
   list.replaceChildren();
   select.replaceChildren();
 
-  subjects.forEach(function(name) {
+  const emptyOption=document.createElement("option");
+  emptyOption.value="";
+  emptyOption.textContent="اختر المادة";
+  select.appendChild(emptyOption);
 
-    const item = document.createElement("div");
-    item.className = "subject-item";
-    item.textContent = "📘 " + name;
+  subjects.forEach(name=>{
+
+    const item=document.createElement("div");
+    item.className="subject-item";
+    item.textContent="📘 "+name;
     list.appendChild(item);
 
-    const option = document.createElement("option");
-    option.value = name;
-    option.textContent = name;
+    const option=document.createElement("option");
+    option.value=name;
+    option.textContent=name;
     select.appendChild(option);
 
   });
 
-  if (subjects.length === 0) {
-    list.textContent = "لا توجد مواد حتى الآن";
-    const option = document.createElement("option");
-    option.value = "";
-    option.textContent = "أضف مادة أولاً";
-    select.appendChild(option);
+  if(subjects.length===0){
+    list.textContent="لا توجد مواد حتى الآن";
   }
 }
 
-// تحميل المواد من Firebase
-async function loadSubjects() {
+async function loadSubjects(){
 
-  const message = document.getElementById("subjectsMessage");
-  message.textContent = "جاري تحميل المواد...";
+  const message=document.getElementById("subjectsMessage");
+  message.textContent="جاري تحميل المواد...";
 
-  try {
+  try{
 
-    const snapshot = await getDocs(collection(db, "subjects"));
+    const snapshot=await getDocs(collection(db,"subjects"));
 
-    snapshot.forEach(function(doc) {
+    snapshot.forEach(doc=>{
 
-      const data = doc.data();
+      const data=doc.data();
 
-      if (data.name && !subjects.includes(data.name)) {
+      if(data.name&&!subjects.includes(data.name)){
         subjects.push(data.name);
       }
 
     });
 
     displaySubjects();
-    message.textContent = "تم تحميل المواد بنجاح";
+    message.textContent="تم تحميل المواد بنجاح";
 
-  } catch (error) {
+  }catch(error){
 
     displaySubjects();
-    message.textContent = "تعذر تحميل المواد: " + error.code;
+    message.textContent="تعذر تحميل المواد: "+error.code;
+    message.className="message error";
 
   }
 }
 
-// إضافة مادة جديدة
-window.addSubject = async function() {
+window.addSubject=async function(){
 
-  const input = document.getElementById("subjectName");
-  const name = input.value.trim();
-  const message = document.getElementById("subjectsMessage");
+  const input=document.getElementById("subjectName");
+  const name=input.value.trim();
+  const message=document.getElementById("subjectsMessage");
 
-  if (!name) {
+  if(!name){
     alert("اكتب اسم المادة أولاً");
     return;
   }
 
-  if (subjects.includes(name)) {
+  if(subjects.includes(name)){
     alert("هذه المادة موجودة بالفعل");
     return;
   }
 
-  try {
+  try{
 
-    await addDoc(collection(db, "subjects"), {
-      name: name
+    await addDoc(collection(db,"subjects"),{
+      name:name
     });
 
     subjects.push(name);
     displaySubjects();
 
-    input.value = "";
-    message.textContent = "تمت إضافة المادة بنجاح";
+    input.value="";
+    message.textContent="تمت إضافة المادة بنجاح";
+    message.className="message";
 
-    alert("تم حفظ المادة بنجاح");
+  }catch(error){
 
-  } catch (error) {
-
-    message.textContent = "تعذر حفظ المادة: " + error.code;
+    message.textContent="تعذر حفظ المادة: "+error.code;
+    message.className="message error";
 
   }
 };
 
-// إضافة درس جديد
-window.addLesson = async function() {
+window.addLesson=async function(){
 
-  const subject = document.getElementById("lessonSubject").value;
-  const title = document.getElementById("lessonTitle").value.trim();
-  const text = document.getElementById("lessonText").value.trim();
-  const video = document.getElementById("videoLink").value.trim();
+  const subject=document.getElementById("lessonSubject").value;
+  const title=document.getElementById("lessonTitle").value.trim();
+  const text=document.getElementById("lessonText").value.trim();
+  const video=document.getElementById("videoLink").value.trim();
+  const pdf=document.getElementById("pdfLink").value.trim();
 
-  if (!subject) {
+  const message=document.getElementById("lessonMessage");
+  const button=document.getElementById("saveLessonButton");
+
+  if(!subject){
     alert("اختر المادة أولاً");
     return;
   }
 
-  if (!title || !text) {
+  if(!title||!text){
     alert("اكتب عنوان الدرس والشرح");
     return;
   }
 
-  try {
+  if(video&&!/^https?:\/\//i.test(video)){
+    alert("رابط الفيديو غير صحيح");
+    return;
+  }
 
-    await addDoc(collection(db, "lessons"), {
-      subject: subject,
-      title: title,
-      text: text,
-      video: video
+  if(pdf&&!/^https?:\/\//i.test(pdf)){
+    alert("رابط PDF غير صحيح");
+    return;
+  }
+
+  button.disabled=true;
+  message.textContent="جاري حفظ الدرس والملف...";
+
+  try{
+
+    await addDoc(collection(db,"lessons"),{
+
+      subject:subject,
+      title:title,
+      text:text,
+      video:video,
+      pdf:pdf,
+      createdAt:new Date().toISOString()
+
     });
 
-    alert("تم حفظ الدرس بنجاح");
+    message.textContent="✅ تم حفظ الدرس ورابط PDF بنجاح";
+    message.className="message";
 
-    document.getElementById("lessonTitle").value = "";
-    document.getElementById("lessonText").value = "";
-    document.getElementById("videoLink").value = "";
+    alert("تم حفظ الدرس بنجاح، وتم حفظ رابط PDF معه.");
 
-  } catch (error) {
+    document.getElementById("lessonTitle").value="";
+    document.getElementById("lessonText").value="";
+    document.getElementById("videoLink").value="";
+    document.getElementById("pdfLink").value="";
 
-    alert("تعذر حفظ الدرس: " + error.code);
+  }catch(error){
+
+    message.textContent="تعذر حفظ الدرس: "+error.code;
+    message.className="message error";
+
+  }finally{
+
+    button.disabled=false;
 
   }
 };
@@ -341,5 +469,3 @@ window.addLesson = async function() {
 
 </body>
 </html>
-
-
