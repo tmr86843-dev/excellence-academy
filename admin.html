@@ -1,0 +1,345 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>لوحة إدارة أكاديمية التفوق</title>
+
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 20px;
+      font-family: Tahoma, Arial;
+      background: #f1f5fb;
+      color: #173b70;
+    }
+
+    header {
+      background: #173b70;
+      color: white;
+      padding: 25px 15px;
+      border-radius: 15px;
+      text-align: center;
+    }
+
+    .container {
+      max-width: 650px;
+      margin: 25px auto;
+    }
+
+    .admin-card {
+      background: white;
+      padding: 20px;
+      margin-bottom: 15px;
+      border-radius: 12px;
+      box-shadow: 0 3px 12px #00000012;
+    }
+
+    input, textarea, select, button {
+      width: 100%;
+      padding: 13px;
+      margin: 8px 0;
+      border-radius: 8px;
+      font-size: 16px;
+    }
+
+    input, textarea, select {
+      border: 1px solid #ccd5e5;
+    }
+
+    textarea {
+      min-height: 120px;
+      resize: vertical;
+    }
+
+    button {
+      border: none;
+      background: #173b70;
+      color: white;
+      cursor: pointer;
+    }
+
+    button:disabled {
+      opacity: 0.6;
+    }
+
+    .back {
+      background: #64748b;
+    }
+
+    .subject-item {
+      background: #f1f5fb;
+      padding: 12px;
+      margin: 7px 0;
+      border-radius: 8px;
+    }
+
+    .message {
+      font-size: 14px;
+      color: #2563eb;
+    }
+  </style>
+</head>
+
+<body>
+
+<header>
+  <h1>🎓 أكاديمية التفوق التعليمية</h1>
+  <p>لوحة تحكم الإدارة</p>
+</header>
+
+<div class="admin-card" style="max-width:400px;margin:20px auto;text-align:center;">
+  <h2>🔐 تسجيل دخول الإدارة</h2>
+
+  <input id="adminEmail" type="email" placeholder="البريد الإلكتروني">
+  <input id="adminPassword" type="password" placeholder="كلمة المرور">
+
+  <button onclick="adminLogin()">دخول</button>
+  <p id="loginMessage"></p>
+</div>
+
+<div class="container" id="adminContent" style="display:none;">
+
+  <div class="admin-card">
+    <h2>📚 إدارة المواد</h2>
+
+    <input type="text" id="subjectName" placeholder="اسم المادة الجديدة">
+
+    <button onclick="addSubject()">إضافة مادة جديدة</button>
+
+    <p class="message" id="subjectsMessage"></p>
+
+    <h3>المواد الموجودة:</h3>
+    <div id="subjectsList">جاري تحميل المواد...</div>
+  </div>
+
+  <div class="admin-card">
+    <h2>📝 إضافة درس جديد</h2>
+
+    <label>اختر المادة:</label>
+    <select id="lessonSubject">
+      <option value="">جاري تحميل المواد...</option>
+    </select>
+
+    <input type="text" id="lessonTitle" placeholder="عنوان الدرس">
+
+    <textarea id="lessonText" placeholder="اكتب شرح الدرس هنا"></textarea>
+
+    <input type="url" id="videoLink" placeholder="رابط فيديو يوتيوب (اختياري)">
+
+    <button onclick="addLesson()">حفظ الدرس</button>
+  </div>
+
+  <div class="admin-card">
+    <h2>📊 إدارة المحتوى</h2>
+    <p>سنضيف لاحقًا إدارة ملفات PDF والاختبارات ونتائج الطلاب.</p>
+  </div>
+
+  <button class="back" onclick="location.href='index.html'">
+    العودة للموقع الرئيسي
+  </button>
+
+</div>
+
+<script type="module">
+
+import { db, auth } from "./firebase.js";
+
+import {
+  collection,
+  addDoc,
+  getDocs
+} from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
+
+import {
+  signInWithEmailAndPassword
+} from "https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js";
+
+// المواد القديمة حتى تظل متاحة
+const defaultSubjects = [
+  "البرمجة",
+  "التصميم",
+  "الحاسب الآلي",
+  "تكنولوجيا التعليم",
+  "اللغة الإنجليزية",
+  "الجرافيك"
+];
+
+let subjects = [...defaultSubjects];
+
+// تسجيل الدخول
+window.adminLogin = async function() {
+
+  const email = document.getElementById("adminEmail").value.trim();
+  const password = document.getElementById("adminPassword").value;
+  const message = document.getElementById("loginMessage");
+
+  if (!email || !password) {
+    message.textContent = "اكتب البريد الإلكتروني وكلمة المرور";
+    return;
+  }
+
+  try {
+    await signInWithEmailAndPassword(auth, email, password);
+
+    message.textContent = "تم تسجيل الدخول بنجاح";
+
+    document.getElementById("adminContent").style.display = "block";
+
+    await loadSubjects();
+
+  } catch (error) {
+    message.textContent = "فشل تسجيل الدخول: " + error.code;
+  }
+};
+
+// عرض المواد في القائمة واختيار الدروس
+function displaySubjects() {
+
+  const list = document.getElementById("subjectsList");
+  const select = document.getElementById("lessonSubject");
+
+  list.replaceChildren();
+  select.replaceChildren();
+
+  subjects.forEach(function(name) {
+
+    const item = document.createElement("div");
+    item.className = "subject-item";
+    item.textContent = "📘 " + name;
+    list.appendChild(item);
+
+    const option = document.createElement("option");
+    option.value = name;
+    option.textContent = name;
+    select.appendChild(option);
+
+  });
+
+  if (subjects.length === 0) {
+    list.textContent = "لا توجد مواد حتى الآن";
+    const option = document.createElement("option");
+    option.value = "";
+    option.textContent = "أضف مادة أولاً";
+    select.appendChild(option);
+  }
+}
+
+// تحميل المواد من Firebase
+async function loadSubjects() {
+
+  const message = document.getElementById("subjectsMessage");
+  message.textContent = "جاري تحميل المواد...";
+
+  try {
+
+    const snapshot = await getDocs(collection(db, "subjects"));
+
+    snapshot.forEach(function(doc) {
+
+      const data = doc.data();
+
+      if (data.name && !subjects.includes(data.name)) {
+        subjects.push(data.name);
+      }
+
+    });
+
+    displaySubjects();
+    message.textContent = "تم تحميل المواد بنجاح";
+
+  } catch (error) {
+
+    displaySubjects();
+    message.textContent = "تعذر تحميل المواد: " + error.code;
+
+  }
+}
+
+// إضافة مادة جديدة
+window.addSubject = async function() {
+
+  const input = document.getElementById("subjectName");
+  const name = input.value.trim();
+  const message = document.getElementById("subjectsMessage");
+
+  if (!name) {
+    alert("اكتب اسم المادة أولاً");
+    return;
+  }
+
+  if (subjects.includes(name)) {
+    alert("هذه المادة موجودة بالفعل");
+    return;
+  }
+
+  try {
+
+    await addDoc(collection(db, "subjects"), {
+      name: name
+    });
+
+    subjects.push(name);
+    displaySubjects();
+
+    input.value = "";
+    message.textContent = "تمت إضافة المادة بنجاح";
+
+    alert("تم حفظ المادة بنجاح");
+
+  } catch (error) {
+
+    message.textContent = "تعذر حفظ المادة: " + error.code;
+
+  }
+};
+
+// إضافة درس جديد
+window.addLesson = async function() {
+
+  const subject = document.getElementById("lessonSubject").value;
+  const title = document.getElementById("lessonTitle").value.trim();
+  const text = document.getElementById("lessonText").value.trim();
+  const video = document.getElementById("videoLink").value.trim();
+
+  if (!subject) {
+    alert("اختر المادة أولاً");
+    return;
+  }
+
+  if (!title || !text) {
+    alert("اكتب عنوان الدرس والشرح");
+    return;
+  }
+
+  try {
+
+    await addDoc(collection(db, "lessons"), {
+      subject: subject,
+      title: title,
+      text: text,
+      video: video
+    });
+
+    alert("تم حفظ الدرس بنجاح");
+
+    document.getElementById("lessonTitle").value = "";
+    document.getElementById("lessonText").value = "";
+    document.getElementById("videoLink").value = "";
+
+  } catch (error) {
+
+    alert("تعذر حفظ الدرس: " + error.code);
+
+  }
+};
+
+</script>
+
+</body>
+</html>
+
+

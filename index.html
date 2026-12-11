@@ -1,0 +1,701 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>أكاديمية التفوق التعليمية</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: Tahoma, Arial, sans-serif;
+  background: #f3f6fc;
+  color: #172b4d;
+}
+
+header {
+  background: #102b50;
+  color: white;
+  padding: 22px;
+}
+
+header h2 {
+  margin: 0;
+}
+
+header p {
+  color: #cbd8ed;
+}
+
+nav {
+  display: flex;
+  justify-content: space-around;
+  flex-wrap: wrap;
+  gap: 12px;
+  background: #194477;
+  padding: 15px 5px;
+}
+
+nav a {
+  color: white;
+  text-decoration: none;
+  font-size: 14px;
+}
+
+.hero {
+  margin: 20px;
+  padding: 30px 20px;
+  background: linear-gradient(135deg,#175cd3,#102b50);
+  color: white;
+  border-radius: 18px;
+}
+
+.hero h1 {
+  font-size: 25px;
+}
+
+.hero p {
+  line-height: 1.8;
+}
+
+.search {
+  width: 100%;
+  padding: 14px;
+  border: 1px solid #ddd;
+  border-radius: 10px;
+  font-size: 15px;
+  margin-top: 12px;
+}
+
+.section-title {
+  margin: 25px 20px 15px;
+}
+
+.container {
+  display: grid;
+  grid-template-columns: repeat(2,1fr);
+  gap: 14px;
+  padding: 15px;
+}
+
+.card {
+  background: white;
+  padding: 20px 12px;
+  border-radius: 15px;
+  text-align: center;
+  box-shadow: 0 3px 12px #0000000c;
+}
+
+.card .emoji {
+  font-size: 35px;
+}
+
+.card h3 {
+  font-size: 16px;
+}
+
+.card p {
+  font-size: 12px;
+  color: #667085;
+  min-height: 30px;
+}
+
+button {
+  background: #175cd3;
+  color: white;
+  border: none;
+  padding: 10px 16px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.card button {
+  width: 100%;
+}
+
+.info {
+  background: white;
+  margin: 20px;
+  padding: 20px;
+  border-radius: 15px;
+  line-height: 2;
+}
+
+footer {
+  background: #102b50;
+  color: white;
+  text-align: center;
+  padding: 22px;
+  margin-top: 30px;
+}
+
+footer a {
+  color: white;
+}
+
+.lesson-video {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border: 0;
+  border-radius: 12px;
+  margin-top: 12px;
+}
+
+.lesson-content {
+  background: white;
+  margin-top: 15px;
+  padding: 18px;
+  border-radius: 12px;
+  line-height: 2;
+  overflow-wrap: anywhere;
+}
+
+.lesson-content h2 {
+  color: #173b70;
+}
+
+.lesson-button {
+  display: block;
+  width: 100%;
+  padding: 15px;
+  margin: 10px 0;
+  background: white;
+  color: #173b70;
+  border: 1px solid #ccd5e5;
+  border-radius: 10px;
+  font-size: 16px;
+  text-align: right;
+}
+
+.status {
+  text-align: center;
+  padding: 15px;
+  color: #475569;
+}
+
+@media(max-width:500px) {
+  .container {
+    grid-template-columns: 1fr;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h2>🎓 منصة التفوق</h2>
+  <p>طريقك للعلم والنجاح يبدأ من هنا</p>
+</header>
+
+<nav>
+  <a href="#home">الرئيسية</a>
+  <a href="#subjects">المواد</a>
+  <a href="#about">عن المنصة</a>
+</nav>
+
+<section class="hero" id="home">
+  <h1>أهلاً بك في منصة التفوق 👋</h1>
+  <p>تعلم مهارات جديدة، وراجع دروسك، واختبر معلوماتك في مكان واحد.</p>
+
+  <input
+    class="search"
+    id="search"
+    type="text"
+    placeholder="ابحث عن مادة..."
+    oninput="searchSubjects()">
+</section>
+
+<h2 class="section-title" id="subjects">📚 الأقسام التعليمية</h2>
+
+<section class="container" id="cards">
+  <p class="status">جاري تحميل المواد...</p>
+</section>
+
+<section class="info" id="about">
+  <h3>🌟 عن منصة التفوق</h3>
+  <p>
+    منصة تعليمية تهدف إلى مساعدة الطلاب على التعلم
+    وتطوير مهاراتهم والوصول إلى مستوى أفضل من المعرفة.
+  </p>
+</section>
+
+<footer>
+  <p>منصة التفوق التعليمية</p>
+  <p>جميع الحقوق محفوظة © 2026</p>
+  <div style="padding:15px;">
+    <a href="admin.html">🔐 دخول الإدارة</a>
+  </div>
+</footer>
+
+<script type="module">
+
+import { db } from "./firebase.js";
+
+import {
+  collection,
+  getDocs,
+  query,
+  where
+} from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
+
+
+// الدروس القديمة - محفوظة كما كانت
+const subjects = {
+
+  "البرمجة": [
+    {
+      title: "1- ما هي البرمجة؟",
+      text: "البرمجة هي كتابة أوامر وتعليمات للكمبيوتر لكي ينفذ مهام معينة.",
+      example: "print('Hello World')",
+      explanation: "هذا المثال يطبع Hello World على الشاشة."
+    },
+    {
+      title: "2- الخوارزميات",
+      text: "الخوارزمية مجموعة خطوات مرتبة لحل مشكلة.",
+      example: "1- ابدأ\n2- أدخل رقمين\n3- اجمعهما\n4- اعرض الناتج",
+      explanation: "نقسم المشكلة إلى خطوات واضحة."
+    },
+    {
+      title: "3- مخططات الانسياب",
+      text: "رسومات توضح خطوات تنفيذ الخوارزمية.",
+      example: "بداية ← إدخال البيانات ← معالجة ← نهاية",
+      explanation: "تساعدنا على فهم ترتيب الحل."
+    },
+    {
+      title: "4- المتغيرات",
+      text: "المتغير مكان لتخزين قيمة.",
+      example: "let age = 20;\nlet name = 'Omar';",
+      explanation: "age يخزن رقمًا وname يخزن نصًا."
+    },
+    {
+      title: "5- الشروط",
+      text: "تجعل البرنامج ينفذ أوامر حسب تحقق شرط.",
+      example: "if (grade >= 50) {\n console.log('ناجح');\n}",
+      explanation: "إذا كانت الدرجة 50 أو أكثر تظهر كلمة ناجح."
+    },
+    {
+      title: "6- التكرار",
+      text: "يسمح بتنفيذ أمر أكثر من مرة.",
+      example: "for (let i = 1; i <= 5; i++) {\n console.log(i);\n}",
+      explanation: "يعرض الأرقام من 1 إلى 5."
+    }
+  ],
+
+  "التصميم": [
+    {
+      title: "1- مقدمة في التصميم",
+      text: "التصميم طريقة لتنظيم النصوص والصور والألوان لإيصال فكرة.",
+      example: "الفكرة + الألوان + الصور + النص",
+      explanation: "كل عنصر يساعد في توصيل الرسالة."
+    },
+    {
+      title: "2- الألوان",
+      text: "الألوان عنصر أساسي في التصميم.",
+      example: "الألوان الأساسية: الأحمر والأصفر والأزرق.",
+      explanation: "اختيار الألوان المناسبة يجعل التصميم واضحًا."
+    }
+  ],
+
+  "الحاسب الآلي": [
+    {
+      title: "1- مقدمة في الحاسب",
+      text: "الحاسب جهاز إلكتروني يستقبل البيانات ويعالجها.",
+      example: "إدخال البيانات ← المعالجة ← إخراج النتائج",
+      explanation: "هذه هي دورة عمل الحاسب الأساسية."
+    },
+    {
+      title: "2- مكونات الحاسب",
+      text: "يتكون الحاسب من أجزاء مادية وبرمجيات.",
+      example: "الشاشة - لوحة المفاتيح - المعالج - الذاكرة",
+      explanation: "كل جزء له وظيفة مختلفة."
+    },
+    {
+      title: "3- وحدات الإدخال والإخراج",
+      text: "وحدات الإدخال تدخل البيانات والإخراج تعرض النتائج.",
+      example: "الإدخال: لوحة المفاتيح\nالإخراج: الشاشة",
+      explanation: "تساعد المستخدم على التعامل مع الحاسب."
+    }
+  ],
+
+  "تكنولوجيا التعليم": [
+    {
+      title: "1- مفهوم تكنولوجيا التعليم",
+      text: "هي استخدام التقنيات والوسائل لتحسين التعليم والتعلم.",
+      example: "السبورة الذكية - الفيديو التعليمي - الحاسب",
+      explanation: "تساعد على تقديم المعلومات بطرق متنوعة."
+    },
+    {
+      title: "2- الوسائل التعليمية",
+      text: "أدوات تساعد المعلم على توصيل المعلومات.",
+      example: "الصور - الخرائط - النماذج - الفيديو",
+      explanation: "تجعل التعلم أكثر وضوحًا."
+    }
+  ],
+
+  "اللغة الإنجليزية": [
+    {
+      title: "1- الحروف الإنجليزية",
+      text: "تتكون الأبجدية الإنجليزية من 26 حرفًا.",
+      example: "A B C D E F G",
+      explanation: "نتعلم نطق الحروف وكتابتها."
+    },
+    {
+      title: "2- كلمات أساسية",
+      text: "كلمات نستخدمها في الحياة اليومية.",
+      example: "Hello = مرحبًا\nBook = كتاب\nSchool = مدرسة",
+      explanation: "ابدأ بحفظ الكلمات واستخدامها في جمل."
+    }
+  ],
+
+  "الجرافيك": [
+    {
+      title: "1- مقدمة في الجرافيك",
+      text: "الجرافيك هو إنشاء تصاميم بصرية باستخدام الصور والأشكال والنصوص.",
+      example: "صورة + نص + أشكال",
+      explanation: "يساعدنا على توصيل الأفكار بصريًا."
+    },
+    {
+      title: "2- مبادئ التصميم",
+      text: "من مبادئ التصميم التوازن والتناسق والتباين.",
+      example: "توازن الألوان والأحجام والمسافات",
+      explanation: "تجعل التصميم منظمًا وسهل القراءة."
+    }
+  ]
+};
+
+
+// المواد الأساسية الموجودة في الموقع
+const defaultSubjects = [
+  "الحاسب الآلي",
+  "البرمجة",
+  "تكنولوجيا التعليم",
+  "اللغة الإنجليزية",
+  "الجرافيك",
+  "التصميم",
+  "التربية",
+  "الاختبارات",
+  "الملخصات"
+];
+
+
+// شكل ووصف المواد
+function getSubjectInfo(name) {
+
+  const info = {
+    "الحاسب الآلي": ["💻", "تعلم أساسيات الكمبيوتر وتطبيقاته"],
+    "البرمجة": ["⌨️", "تعلم HTML و CSS و JavaScript"],
+    "تكنولوجيا التعليم": ["📚", "تعلم الوسائل والتقنيات التعليمية"],
+    "اللغة الإنجليزية": ["🇬🇧", "تعلم الإنجليزية من البداية"],
+    "الجرافيك": ["🎨", "تعلم التصميم والرسم الرقمي"],
+    "التصميم": ["🖌️", "تعلم التصميم والإبداع"],
+    "التربية": ["📖", "دروس ومعلومات تعليمية"],
+    "الاختبارات": ["📝", "اختبر معلوماتك"],
+    "الملخصات": ["📚", "مراجعات ومذكرات"]
+  };
+
+  return info[name] || ["📘", "دروس تعليمية ومحتوى المادة"];
+}
+
+
+// قائمة المواد
+let allSubjects = [...defaultSubjects];
+
+
+// إنشاء كروت المواد تلقائيًا
+function renderSubjects() {
+
+  const cards = document.getElementById("cards");
+  cards.replaceChildren();
+
+  allSubjects.forEach(function(name) {
+
+    const info = getSubjectInfo(name);
+
+    const card = document.createElement("div");
+    card.className = "card";
+
+    const emoji = document.createElement("div");
+    emoji.className = "emoji";
+    emoji.textContent = info[0];
+
+    const title = document.createElement("h3");
+    title.textContent = name;
+
+    const description = document.createElement("p");
+    description.textContent = info[1];
+
+    const button = document.createElement("button");
+    button.textContent = "دخول القسم";
+
+    button.addEventListener("click", function() {
+      openSubject(name);
+    });
+
+    card.append(emoji, title, description, button);
+    cards.appendChild(card);
+
+  });
+
+  searchSubjects();
+}
+
+
+// تحميل المواد من Firebase
+async function loadSubjects() {
+
+  try {
+
+    const snapshot = await getDocs(collection(db, "subjects"));
+
+    snapshot.forEach(function(doc) {
+
+      const data = doc.data();
+
+      if (
+        data.name &&
+        typeof data.name === "string" &&
+        !allSubjects.includes(data.name)
+      ) {
+        allSubjects.push(data.name);
+      }
+
+    });
+
+  } catch (error) {
+
+    console.error("خطأ تحميل المواد:", error);
+
+  }
+
+  renderSubjects();
+}
+
+
+// تحويل رابط يوتيوب إلى رابط عرض
+function getYouTubeEmbed(url) {
+
+  try {
+
+    const link = new URL(url);
+    let id = "";
+
+    if (link.hostname.includes("youtu.be")) {
+      id = link.pathname.slice(1);
+    } else {
+      id = link.searchParams.get("v") || "";
+    }
+
+    if (!/^[a-zA-Z0-9_-]{11}$/.test(id)) {
+      return "";
+    }
+
+    return "https://www.youtube.com/embed/" + id;
+
+  } catch {
+    return "";
+  }
+}
+
+
+// فتح المادة وعرض الدروس
+window.openSubject = async function(name) {
+
+  const oldPage = document.getElementById("subjectPage");
+
+  if (oldPage) {
+    oldPage.remove();
+  }
+
+  const page = document.createElement("div");
+
+  page.id = "subjectPage";
+
+  page.style.cssText =
+    "position:fixed;inset:0;background:#f3f6fc;z-index:9999;padding:20px;direction:rtl;font-family:Tahoma,Arial;overflow-y:auto;";
+
+  const heading = document.createElement("h1");
+  heading.textContent = "📚 " + name;
+  heading.style.cssText = "color:#173b70;text-align:center;";
+
+  const subtitle = document.createElement("p");
+  subtitle.textContent = "دروس المادة";
+  subtitle.style.textAlign = "center";
+
+  const list = document.createElement("div");
+
+  const content = document.createElement("div");
+  content.className = "lesson-content";
+
+  const back = document.createElement("button");
+  back.textContent = "العودة إلى الصفحة الرئيسية";
+  back.style.cssText =
+    "width:100%;padding:14px;background:#173b70;color:white;border:0;border-radius:10px;margin-top:20px;font-size:17px;";
+
+  back.onclick = function() {
+    page.remove();
+  };
+
+  page.append(heading, subtitle, list, content, back);
+  document.body.appendChild(page);
+
+  list.textContent = "جاري تحميل الدروس...";
+
+  // الاحتفاظ بالدروس القديمة
+  let lessons = [...(subjects[name] || [])];
+
+  try {
+
+    const q = query(
+      collection(db, "lessons"),
+      where("subject", "==", name)
+    );
+
+    const snapshot = await getDocs(q);
+
+    snapshot.forEach(function(doc) {
+
+      const data = doc.data();
+
+      lessons.push({
+        title: data.title || "درس جديد",
+        text: data.text || "",
+        example: "",
+        explanation: "",
+        video: data.video || ""
+      });
+
+    });
+
+  } catch (error) {
+
+    console.error("خطأ تحميل الدروس:", error);
+
+    list.textContent = "تعذر تحميل الدروس. حاول مرة أخرى.";
+
+    return;
+  }
+
+  list.replaceChildren();
+
+  if (lessons.length === 0) {
+    list.textContent = "لا توجد دروس في هذه المادة حاليًا.";
+  }
+
+  lessons.forEach(function(lesson) {
+
+    const button = document.createElement("button");
+
+    button.className = "lesson-button";
+    button.textContent = lesson.title;
+
+    button.onclick = function() {
+
+      content.replaceChildren();
+
+      const title = document.createElement("h2");
+      title.textContent = lesson.title;
+
+      const text = document.createElement("p");
+      text.textContent = lesson.text;
+
+      content.append(title, text);
+
+      if (lesson.example) {
+
+        const exampleTitle = document.createElement("h3");
+        exampleTitle.textContent = "مثال عملي:";
+
+        const code = document.createElement("pre");
+        code.textContent = lesson.example;
+
+        code.style.cssText =
+          "direction:ltr;text-align:left;background:#17243b;color:#fff;padding:15px;border-radius:10px;white-space:pre-wrap;";
+
+        content.append(exampleTitle, code);
+      }
+
+      if (lesson.explanation) {
+
+        const explanation = document.createElement("p");
+        explanation.textContent = "الشرح: " + lesson.explanation;
+
+        content.appendChild(explanation);
+      }
+
+      if (lesson.video) {
+
+        const videoUrl = getYouTubeEmbed(lesson.video);
+
+        if (videoUrl) {
+
+          const iframe = document.createElement("iframe");
+
+          iframe.className = "lesson-video";
+          iframe.src = videoUrl;
+          iframe.allowFullscreen = true;
+          iframe.title = "فيديو الدرس";
+
+          content.appendChild(iframe);
+
+        } else {
+
+          const link = document.createElement("a");
+
+          link.href = lesson.video;
+          link.target = "_blank";
+          link.rel = "noopener noreferrer";
+          link.textContent = "مشاهدة الفيديو";
+
+          content.appendChild(link);
+        }
+      }
+
+      content.scrollIntoView({ behavior: "smooth" });
+
+    };
+
+    list.appendChild(button);
+
+  });
+
+};
+
+
+// البحث عن المواد
+window.searchSubjects = function() {
+
+  const input = document.getElementById("search");
+
+  if (!input) return;
+
+  const value = input.value.trim().toLowerCase();
+
+  const cards = document.querySelectorAll(".card");
+
+  cards.forEach(function(card) {
+
+    const name = card.innerText.toLowerCase();
+
+    card.style.display =
+      name.includes(value) ? "" : "none";
+
+  });
+
+};
+
+
+// تشغيل تحميل المواد
+loadSubjects();
+
+</script>
+
+</body>
+</html>
+
+
