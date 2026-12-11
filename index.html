@@ -6,30 +6,124 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>أكاديمية التفوق التعليمية</title>
 
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
 <style>
-* {
-  box-sizing: border-box;
-}
+* { box-sizing: border-box; }
 
 body {
   margin: 0;
-  font-family: Tahoma, Arial, sans-serif;
+  font-family: 'Cairo', Tahoma, Arial, sans-serif;
   background: #f3f6fc;
   color: #172b4d;
 }
 
+/* شاشة الافتتاح */
+#intro {
+  position: fixed;
+  inset: 0;
+  z-index: 100000;
+  background: linear-gradient(145deg,#102b50,#175cd3);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  padding: 25px;
+  color: white;
+  transition: opacity .8s ease, visibility .8s ease;
+}
+
+#intro.hide {
+  opacity: 0;
+  visibility: hidden;
+}
+
+#intro .bismillah {
+  color: #f2d59a;
+  font-size: clamp(25px,6vw,38px);
+  font-weight: 800;
+  margin-bottom: 25px;
+}
+
+#intro .welcome {
+  font-size: clamp(20px,5vw,28px);
+  font-weight: 700;
+  line-height: 1.9;
+}
+
+#intro .intro-line {
+  width: 90px;
+  height: 3px;
+  background: #d9b66f;
+  border-radius: 10px;
+  margin: 15px auto;
+}
+
+/* الهيدر */
 header {
   background: #102b50;
   color: white;
-  padding: 22px;
+  padding: 18px;
 }
 
-header h2 {
+.header-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.logo {
+  width: 45px;
+  height: 45px;
+  border-radius: 12px;
+  background: #d9b66f;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-size: 25px;
+}
+
+.brand h2 {
   margin: 0;
+  font-size: 19px;
+}
+
+.brand small {
+  color: #cbd8ed;
+  font-size: 11px;
+}
+
+.owner {
+  text-align: right;
+  border-right: 2px solid #d9b66f;
+  padding-right: 10px;
+}
+
+.owner strong {
+  display: block;
+  color: #f2d59a;
+  font-size: 14px;
+}
+
+.owner small {
+  color: #cbd8ed;
+  font-size: 10px;
 }
 
 header p {
   color: #cbd8ed;
+  margin: 12px 0 0;
+  font-size: 13px;
 }
 
 nav {
@@ -55,13 +149,8 @@ nav a {
   border-radius: 18px;
 }
 
-.hero h1 {
-  font-size: 25px;
-}
-
-.hero p {
-  line-height: 1.8;
-}
+.hero h1 { font-size: 25px; }
+.hero p { line-height: 1.8; }
 
 .search {
   width: 100%;
@@ -70,11 +159,10 @@ nav a {
   border-radius: 10px;
   font-size: 15px;
   margin-top: 12px;
+  font-family: inherit;
 }
 
-.section-title {
-  margin: 25px 20px 15px;
-}
+.section-title { margin: 25px 20px 15px; }
 
 .container {
   display: grid;
@@ -91,13 +179,8 @@ nav a {
   box-shadow: 0 3px 12px #0000000c;
 }
 
-.card .emoji {
-  font-size: 35px;
-}
-
-.card h3 {
-  font-size: 16px;
-}
+.card .emoji { font-size: 35px; }
+.card h3 { font-size: 16px; }
 
 .card p {
   font-size: 12px;
@@ -112,11 +195,10 @@ button {
   padding: 10px 16px;
   border-radius: 8px;
   cursor: pointer;
+  font-family: inherit;
 }
 
-.card button {
-  width: 100%;
-}
+.card button { width: 100%; }
 
 .info {
   background: white;
@@ -134,16 +216,21 @@ footer {
   margin-top: 30px;
 }
 
-footer a {
-  color: white;
-}
+footer a { color: white; }
 
-.lesson-video {
+.lesson-video,
+.lesson-pdf {
   width: 100%;
-  aspect-ratio: 16 / 9;
   border: 0;
   border-radius: 12px;
   margin-top: 12px;
+}
+
+.lesson-video { aspect-ratio: 16 / 9; }
+
+.lesson-pdf {
+  height: 600px;
+  background: white;
 }
 
 .lesson-content {
@@ -155,9 +242,7 @@ footer a {
   overflow-wrap: anywhere;
 }
 
-.lesson-content h2 {
-  color: #173b70;
-}
+.lesson-content h2 { color: #173b70; }
 
 .lesson-button {
   display: block;
@@ -178,18 +263,54 @@ footer a {
   color: #475569;
 }
 
+.pdf-link {
+  display: block;
+  margin-top: 12px;
+  padding: 13px;
+  background: #175cd3;
+  color: white;
+  text-align: center;
+  text-decoration: none;
+  border-radius: 9px;
+}
+
 @media(max-width:500px) {
-  .container {
-    grid-template-columns: 1fr;
-  }
+  .container { grid-template-columns: 1fr; }
+  .brand h2 { font-size: 15px; }
+  .owner strong { font-size: 12px; }
+  .owner small { font-size: 9px; }
 }
 </style>
 </head>
 
 <body>
 
+<!-- شاشة البداية -->
+<div id="intro">
+  <div class="bismillah">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div>
+  <div class="intro-line"></div>
+  <div class="welcome">
+    مرحبًا بكم في<br>
+    منصة التفوق التعليمية
+  </div>
+</div>
+
 <header>
-  <h2>🎓 منصة التفوق</h2>
+  <div class="header-top">
+    <div class="brand">
+      <div class="logo">🎓</div>
+      <div>
+        <h2>منصة التفوق</h2>
+        <small>أكاديمية تعليمية</small>
+      </div>
+    </div>
+
+    <div class="owner">
+      <strong>عمر الخواجة</strong>
+      <small>صاحب ومؤسس المنصة</small>
+    </div>
+  </div>
+
   <p>طريقك للعلم والنجاح يبدأ من هنا</p>
 </header>
 
@@ -200,7 +321,7 @@ footer a {
 </nav>
 
 <section class="hero" id="home">
-  <h1>أهلاً بك في منصة التفوق 👋</h1>
+  <h1>أكاديمية التفوق التعليمية ترحب بكم 👋</h1>
   <p>تعلم مهارات جديدة، وراجع دروسك، واختبر معلوماتك في مكان واحد.</p>
 
   <input
@@ -233,6 +354,15 @@ footer a {
   </div>
 </footer>
 
+<script>
+/* إخفاء شاشة الافتتاح */
+window.addEventListener("load", function() {
+  setTimeout(function() {
+    document.getElementById("intro").classList.add("hide");
+  }, 3000);
+});
+</script>
+
 <script type="module">
 
 import { db } from "./firebase.js";
@@ -244,8 +374,6 @@ import {
   where
 } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
 
-
-// الدروس القديمة - محفوظة كما كانت
 const subjects = {
 
   "البرمجة": [
@@ -369,8 +497,6 @@ const subjects = {
   ]
 };
 
-
-// المواد الأساسية الموجودة في الموقع
 const defaultSubjects = [
   "الحاسب الآلي",
   "البرمجة",
@@ -383,8 +509,6 @@ const defaultSubjects = [
   "الملخصات"
 ];
 
-
-// شكل ووصف المواد
 function getSubjectInfo(name) {
 
   const info = {
@@ -402,12 +526,8 @@ function getSubjectInfo(name) {
   return info[name] || ["📘", "دروس تعليمية ومحتوى المادة"];
 }
 
-
-// قائمة المواد
 let allSubjects = [...defaultSubjects];
 
-
-// إنشاء كروت المواد تلقائيًا
 function renderSubjects() {
 
   const cards = document.getElementById("cards");
@@ -416,7 +536,6 @@ function renderSubjects() {
   allSubjects.forEach(function(name) {
 
     const info = getSubjectInfo(name);
-
     const card = document.createElement("div");
     card.className = "card";
 
@@ -439,22 +558,17 @@ function renderSubjects() {
 
     card.append(emoji, title, description, button);
     cards.appendChild(card);
-
   });
 
   searchSubjects();
 }
 
-
-// تحميل المواد من Firebase
 async function loadSubjects() {
 
   try {
-
     const snapshot = await getDocs(collection(db, "subjects"));
 
     snapshot.forEach(function(doc) {
-
       const data = doc.data();
 
       if (
@@ -464,24 +578,18 @@ async function loadSubjects() {
       ) {
         allSubjects.push(data.name);
       }
-
     });
 
   } catch (error) {
-
     console.error("خطأ تحميل المواد:", error);
-
   }
 
   renderSubjects();
 }
 
-
-// تحويل رابط يوتيوب إلى رابط عرض
 function getYouTubeEmbed(url) {
 
   try {
-
     const link = new URL(url);
     let id = "";
 
@@ -502,8 +610,36 @@ function getYouTubeEmbed(url) {
   }
 }
 
+function getPdfPreview(url) {
 
-// فتح المادة وعرض الدروس
+  try {
+    const link = new URL(url);
+
+    if (link.protocol !== "https:") {
+      return "";
+    }
+
+    if (
+      link.hostname === "drive.google.com" ||
+      link.hostname === "www.drive.google.com"
+    ) {
+      const match = link.pathname.match(/\/file\/d\/([a-zA-Z0-9_-]+)/);
+
+      if (match) {
+        return "https://drive.google.com/file/d/" +
+          match[1] + "/preview";
+      }
+
+      return "";
+    }
+
+    return link.href;
+
+  } catch {
+    return "";
+  }
+}
+
 window.openSubject = async function(name) {
 
   const oldPage = document.getElementById("subjectPage");
@@ -513,11 +649,10 @@ window.openSubject = async function(name) {
   }
 
   const page = document.createElement("div");
-
   page.id = "subjectPage";
 
   page.style.cssText =
-    "position:fixed;inset:0;background:#f3f6fc;z-index:9999;padding:20px;direction:rtl;font-family:Tahoma,Arial;overflow-y:auto;";
+    "position:fixed;inset:0;background:#f3f6fc;z-index:9999;padding:20px;direction:rtl;font-family:Cairo,Tahoma,Arial;overflow-y:auto;";
 
   const heading = document.createElement("h1");
   heading.textContent = "📚 " + name;
@@ -528,7 +663,6 @@ window.openSubject = async function(name) {
   subtitle.style.textAlign = "center";
 
   const list = document.createElement("div");
-
   const content = document.createElement("div");
   content.className = "lesson-content";
 
@@ -546,7 +680,6 @@ window.openSubject = async function(name) {
 
   list.textContent = "جاري تحميل الدروس...";
 
-  // الاحتفاظ بالدروس القديمة
   let lessons = [...(subjects[name] || [])];
 
   try {
@@ -567,7 +700,8 @@ window.openSubject = async function(name) {
         text: data.text || "",
         example: "",
         explanation: "",
-        video: data.video || ""
+        video: data.video || "",
+        pdf: data.pdf || ""
       });
 
     });
@@ -575,9 +709,7 @@ window.openSubject = async function(name) {
   } catch (error) {
 
     console.error("خطأ تحميل الدروس:", error);
-
     list.textContent = "تعذر تحميل الدروس. حاول مرة أخرى.";
-
     return;
   }
 
@@ -590,7 +722,6 @@ window.openSubject = async function(name) {
   lessons.forEach(function(lesson) {
 
     const button = document.createElement("button");
-
     button.className = "lesson-button";
     button.textContent = lesson.title;
 
@@ -635,7 +766,6 @@ window.openSubject = async function(name) {
         if (videoUrl) {
 
           const iframe = document.createElement("iframe");
-
           iframe.className = "lesson-video";
           iframe.src = videoUrl;
           iframe.allowFullscreen = true;
@@ -646,7 +776,6 @@ window.openSubject = async function(name) {
         } else {
 
           const link = document.createElement("a");
-
           link.href = lesson.video;
           link.target = "_blank";
           link.rel = "noopener noreferrer";
@@ -656,46 +785,63 @@ window.openSubject = async function(name) {
         }
       }
 
-      content.scrollIntoView({ behavior: "smooth" });
+      if (lesson.pdf) {
 
+        const pdfTitle = document.createElement("h3");
+        pdfTitle.textContent = "📖 كتاب الدرس PDF";
+
+        const pdfUrl = getPdfPreview(lesson.pdf);
+
+        if (pdfUrl) {
+
+          const iframe = document.createElement("iframe");
+          iframe.className = "lesson-pdf";
+          iframe.src = pdfUrl;
+          iframe.title = "كتاب الدرس PDF";
+          iframe.loading = "lazy";
+
+          const openLink = document.createElement("a");
+          openLink.className = "pdf-link";
+          openLink.href = pdfUrl;
+          openLink.target = "_blank";
+          openLink.rel = "noopener noreferrer";
+          openLink.textContent = "فتح الكتاب في صفحة جديدة";
+
+          content.append(pdfTitle, iframe, openLink);
+
+        } else {
+
+          const warning = document.createElement("p");
+          warning.textContent = "رابط الكتاب غير صالح. راجع الرابط من لوحة الإدارة.";
+          content.append(pdfTitle, warning);
+        }
+      }
+
+      content.scrollIntoView({ behavior: "smooth" });
     };
 
     list.appendChild(button);
-
   });
-
 };
 
-
-// البحث عن المواد
 window.searchSubjects = function() {
 
   const input = document.getElementById("search");
-
   if (!input) return;
 
   const value = input.value.trim().toLowerCase();
-
   const cards = document.querySelectorAll(".card");
 
   cards.forEach(function(card) {
-
     const name = card.innerText.toLowerCase();
-
-    card.style.display =
-      name.includes(value) ? "" : "none";
-
+    card.style.display = name.includes(value) ? "" : "none";
   });
-
 };
 
-
-// تشغيل تحميل المواد
 loadSubjects();
 
 </script>
 
 </body>
-</html>
-
-
+  </html>
+  
