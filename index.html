@@ -62,6 +62,114 @@ body {
   margin: 15px auto;
 }
 
+/* شاشة تسجيل الدخول */
+#authGate {
+  position: fixed;
+  inset: 0;
+  z-index: 9000;
+  background: linear-gradient(145deg,#102b50,#175cd3);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+  overflow-y: auto;
+}
+
+.auth-box {
+  background: white;
+  width: 100%;
+  max-width: 420px;
+  padding: 25px;
+  border-radius: 20px;
+  box-shadow: 0 10px 35px #00000030;
+  text-align: center;
+}
+
+.auth-logo {
+  font-size: 42px;
+  margin-bottom: 5px;
+}
+
+.auth-box h2 {
+  color: #102b50;
+  margin: 5px 0;
+}
+
+.auth-welcome {
+  color: #175cd3;
+  font-weight: 700;
+  margin: 5px 0 18px;
+}
+
+.auth-description {
+  color: #667085;
+  font-size: 13px;
+  margin-bottom: 18px;
+}
+
+.auth-input {
+  width: 100%;
+  padding: 13px;
+  margin: 7px 0;
+  border: 1px solid #ccd5e5;
+  border-radius: 10px;
+  font-family: inherit;
+  font-size: 15px;
+  outline: none;
+  direction: ltr;
+  text-align: left;
+}
+
+.auth-input:focus {
+  border-color: #175cd3;
+}
+
+.auth-main-button,
+.auth-guest-button,
+.auth-switch-button {
+  width: 100%;
+  padding: 13px;
+  margin-top: 10px;
+  border-radius: 10px;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.auth-main-button {
+  background: #175cd3;
+  color: white;
+}
+
+.auth-guest-button {
+  background: #102b50;
+  color: white;
+}
+
+.auth-switch-button {
+  background: #edf3ff;
+  color: #175cd3;
+}
+
+#authMessage {
+  font-size: 13px;
+  color: #d92d20;
+  min-height: 22px;
+  margin-top: 10px;
+  line-height: 1.7;
+}
+
+#accountBar {
+  text-align: left;
+  margin-top: 12px;
+}
+
+#accountButton {
+  background: #d9b66f;
+  color: #102b50;
+  font-weight: 700;
+}
+
 /* الهيدر */
 header {
   background: #102b50;
@@ -295,6 +403,51 @@ footer a { color: white; }
   </div>
 </div>
 
+<!-- شاشة الدخول الجديدة -->
+<div id="authGate">
+  <div class="auth-box">
+    <div class="auth-logo">🎓</div>
+    <h2>منصة التفوق التعليمية</h2>
+    <div class="auth-welcome">مرحباً بكم في المنصة، يسعدنا وجودكم 🌟</div>
+    <p class="auth-description" id="authDescription">
+      سجل الدخول بحسابك أو أنشئ حساباً جديداً، ويمكنك أيضاً الدخول كضيف.
+    </p>
+
+    <form id="authForm">
+      <input
+        class="auth-input"
+        id="authEmail"
+        type="email"
+        placeholder="البريد الإلكتروني"
+        autocomplete="email"
+        required>
+
+      <input
+        class="auth-input"
+        id="authPassword"
+        type="password"
+        placeholder="كلمة المرور"
+        autocomplete="current-password"
+        minlength="6"
+        required>
+
+      <button class="auth-main-button" id="authSubmit" type="submit">
+        تسجيل الدخول
+      </button>
+    </form>
+
+    <button class="auth-switch-button" id="authSwitch" type="button">
+      إنشاء حساب جديد
+    </button>
+
+    <button class="auth-guest-button" id="guestButton" type="button">
+      الدخول كضيف
+    </button>
+
+    <div id="authMessage" aria-live="polite"></div>
+  </div>
+</div>
+
 <header>
   <div class="header-top">
     <div class="brand">
@@ -312,6 +465,10 @@ footer a { color: white; }
   </div>
 
   <p>طريقك للعلم والنجاح يبدأ من هنا</p>
+
+  <div id="accountBar">
+    <button id="accountButton" type="button">تسجيل الدخول</button>
+  </div>
 </header>
 
 <nav>
@@ -365,7 +522,14 @@ window.addEventListener("load", function() {
 
 <script type="module">
 
-import { db } from "./firebase.js";
+import { db, auth } from "./firebase.js";
+
+import {
+  createUserWithEmailAndPassword,
+  signInWithEmailAndPassword,
+  onAuthStateChanged,
+  signOut
+} from "https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js";
 
 import {
   collection,
@@ -373,6 +537,162 @@ import {
   query,
   where
 } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
+
+/* نظام حسابات الطلاب */
+const authGate = document.getElementById("authGate");
+const authForm = document.getElementById("authForm");
+const authEmail = document.getElementById("authEmail");
+const authPassword = document.getElementById("authPassword");
+const authSubmit = document.getElementById("authSubmit");
+const authSwitch = document.getElementById("authSwitch");
+const authDescription = document.getElementById("authDescription");
+const authMessage = document.getElementById("authMessage");
+const guestButton = document.getElementById("guestButton");
+const accountButton = document.getElementById("accountButton");
+
+let isRegisterMode = false;
+let guestMode = false;
+let currentUser = null;
+
+function showAuthGate() {
+  authGate.style.display = "flex";
+}
+
+function hideAuthGate() {
+  authGate.style.display = "none";
+}
+
+function showAuthMessage(message, success = false) {
+  authMessage.textContent = message;
+  authMessage.style.color = success ? "#067647" : "#d92d20";
+}
+
+authSwitch.addEventListener("click", function() {
+  isRegisterMode = !isRegisterMode;
+
+  authSubmit.textContent = isRegisterMode
+    ? "إنشاء الحساب"
+    : "تسجيل الدخول";
+
+  authSwitch.textContent = isRegisterMode
+    ? "لديك حساب بالفعل؟ تسجيل الدخول"
+    : "إنشاء حساب جديد";
+
+  authDescription.textContent = isRegisterMode
+    ? "أدخل بريدك الإلكتروني وأنشئ كلمة مرور لا تقل عن 6 أحرف."
+    : "سجل الدخول بحسابك أو أنشئ حساباً جديداً، ويمكنك أيضاً الدخول كضيف.";
+
+  authPassword.autocomplete = isRegisterMode
+    ? "new-password"
+    : "current-password";
+
+  showAuthMessage("");
+});
+
+authForm.addEventListener("submit", async function(event) {
+  event.preventDefault();
+
+  const email = authEmail.value.trim();
+  const password = authPassword.value;
+
+  if (!email || !password) {
+    showAuthMessage("من فضلك أدخل البريد الإلكتروني وكلمة المرور.");
+    return;
+  }
+
+  if (password.length < 6) {
+    showAuthMessage("كلمة المرور يجب ألا تقل عن 6 أحرف.");
+    return;
+  }
+
+  authSubmit.disabled = true;
+  authSubmit.textContent = "جاري التنفيذ...";
+  showAuthMessage("");
+
+  try {
+    if (isRegisterMode) {
+      await createUserWithEmailAndPassword(auth, email, password);
+      showAuthMessage("تم إنشاء الحساب بنجاح.", true);
+    } else {
+      await signInWithEmailAndPassword(auth, email, password);
+      showAuthMessage("تم تسجيل الدخول بنجاح.", true);
+    }
+
+    guestMode = false;
+    hideAuthGate();
+
+  } catch (error) {
+    console.error("خطأ تسجيل الحساب:", error);
+
+    const messages = {
+      "auth/email-already-in-use": "هذا البريد مسجل بالفعل. حاول تسجيل الدخول.",
+      "auth/invalid-email": "البريد الإلكتروني غير صحيح.",
+      "auth/weak-password": "كلمة المرور ضعيفة. استخدم 6 أحرف على الأقل.",
+      "auth/user-not-found": "لا يوجد حساب بهذا البريد. أنشئ حساباً جديداً.",
+      "auth/wrong-password": "كلمة المرور غير صحيحة.",
+      "auth/invalid-credential": "البريد الإلكتروني أو كلمة المرور غير صحيحة.",
+      "auth/network-request-failed": "تحقق من اتصال الإنترنت وحاول مرة أخرى.",
+      "auth/too-many-requests": "محاولات كثيرة. انتظر قليلاً ثم حاول مرة أخرى.",
+      "auth/operation-not-allowed": "تسجيل البريد الإلكتروني غير مفعّل في إعدادات Firebase."
+    };
+
+    showAuthMessage(
+      messages[error.code] || "حدث خطأ أثناء العملية. حاول مرة أخرى."
+    );
+
+  } finally {
+    authSubmit.disabled = false;
+    authSubmit.textContent = isRegisterMode
+      ? "إنشاء الحساب"
+      : "تسجيل الدخول";
+  }
+});
+
+/* الدخول كضيف */
+guestButton.addEventListener("click", function() {
+  guestMode = true;
+  currentUser = null;
+  hideAuthGate();
+  accountButton.textContent = "تسجيل الدخول";
+});
+
+/* مراقبة حالة الحساب */
+onAuthStateChanged(auth, function(user) {
+  currentUser = user;
+
+  if (user) {
+    guestMode = false;
+    hideAuthGate();
+    accountButton.textContent = "تسجيل الخروج";
+  } else {
+    accountButton.textContent = "تسجيل الدخول";
+
+    if (!guestMode) {
+      showAuthGate();
+    }
+  }
+});
+
+/* تسجيل الخروج أو فتح شاشة الدخول */
+accountButton.addEventListener("click", async function() {
+  if (currentUser) {
+    try {
+      await signOut(auth);
+      guestMode = false;
+      showAuthGate();
+      showAuthMessage("تم تسجيل الخروج بنجاح.", true);
+    } catch (error) {
+      console.error(error);
+      alert("تعذر تسجيل الخروج. حاول مرة أخرى.");
+    }
+  } else {
+    guestMode = false;
+    showAuthMessage("");
+    showAuthGate();
+  }
+});
+
+/* المواد والدروس الموجودة في المنصة */
 
 const subjects = {
 
@@ -593,255 +913,4 @@ function getYouTubeEmbed(url) {
     const link = new URL(url);
     let id = "";
 
-    if (link.hostname.includes("youtu.be")) {
-      id = link.pathname.slice(1);
-    } else {
-      id = link.searchParams.get("v") || "";
-    }
-
-    if (!/^[a-zA-Z0-9_-]{11}$/.test(id)) {
-      return "";
-    }
-
-    return "https://www.youtube.com/embed/" + id;
-
-  } catch {
-    return "";
-  }
-}
-
-function getPdfPreview(url) {
-
-  try {
-    const link = new URL(url);
-
-    if (link.protocol !== "https:") {
-      return "";
-    }
-
-    if (
-      link.hostname === "drive.google.com" ||
-      link.hostname === "www.drive.google.com"
-    ) {
-      const match = link.pathname.match(/\/file\/d\/([a-zA-Z0-9_-]+)/);
-
-      if (match) {
-        return "https://drive.google.com/file/d/" +
-          match[1] + "/preview";
-      }
-
-      return "";
-    }
-
-    return link.href;
-
-  } catch {
-    return "";
-  }
-}
-
-window.openSubject = async function(name) {
-
-  const oldPage = document.getElementById("subjectPage");
-
-  if (oldPage) {
-    oldPage.remove();
-  }
-
-  const page = document.createElement("div");
-  page.id = "subjectPage";
-
-  page.style.cssText =
-    "position:fixed;inset:0;background:#f3f6fc;z-index:9999;padding:20px;direction:rtl;font-family:Cairo,Tahoma,Arial;overflow-y:auto;";
-
-  const heading = document.createElement("h1");
-  heading.textContent = "📚 " + name;
-  heading.style.cssText = "color:#173b70;text-align:center;";
-
-  const subtitle = document.createElement("p");
-  subtitle.textContent = "دروس المادة";
-  subtitle.style.textAlign = "center";
-
-  const list = document.createElement("div");
-  const content = document.createElement("div");
-  content.className = "lesson-content";
-
-  const back = document.createElement("button");
-  back.textContent = "العودة إلى الصفحة الرئيسية";
-  back.style.cssText =
-    "width:100%;padding:14px;background:#173b70;color:white;border:0;border-radius:10px;margin-top:20px;font-size:17px;";
-
-  back.onclick = function() {
-    page.remove();
-  };
-
-  page.append(heading, subtitle, list, content, back);
-  document.body.appendChild(page);
-
-  list.textContent = "جاري تحميل الدروس...";
-
-  let lessons = [...(subjects[name] || [])];
-
-  try {
-
-    const q = query(
-      collection(db, "lessons"),
-      where("subject", "==", name)
-    );
-
-    const snapshot = await getDocs(q);
-
-    snapshot.forEach(function(doc) {
-
-      const data = doc.data();
-
-      lessons.push({
-        title: data.title || "درس جديد",
-        text: data.text || "",
-        example: "",
-        explanation: "",
-        video: data.video || "",
-        pdf: data.pdf || ""
-      });
-
-    });
-
-  } catch (error) {
-
-    console.error("خطأ تحميل الدروس:", error);
-    list.textContent = "تعذر تحميل الدروس. حاول مرة أخرى.";
-    return;
-  }
-
-  list.replaceChildren();
-
-  if (lessons.length === 0) {
-    list.textContent = "لا توجد دروس في هذه المادة حاليًا.";
-  }
-
-  lessons.forEach(function(lesson) {
-
-    const button = document.createElement("button");
-    button.className = "lesson-button";
-    button.textContent = lesson.title;
-
-    button.onclick = function() {
-
-      content.replaceChildren();
-
-      const title = document.createElement("h2");
-      title.textContent = lesson.title;
-
-      const text = document.createElement("p");
-      text.textContent = lesson.text;
-
-      content.append(title, text);
-
-      if (lesson.example) {
-
-        const exampleTitle = document.createElement("h3");
-        exampleTitle.textContent = "مثال عملي:";
-
-        const code = document.createElement("pre");
-        code.textContent = lesson.example;
-
-        code.style.cssText =
-          "direction:ltr;text-align:left;background:#17243b;color:#fff;padding:15px;border-radius:10px;white-space:pre-wrap;";
-
-        content.append(exampleTitle, code);
-      }
-
-      if (lesson.explanation) {
-
-        const explanation = document.createElement("p");
-        explanation.textContent = "الشرح: " + lesson.explanation;
-
-        content.appendChild(explanation);
-      }
-
-      if (lesson.video) {
-
-        const videoUrl = getYouTubeEmbed(lesson.video);
-
-        if (videoUrl) {
-
-          const iframe = document.createElement("iframe");
-          iframe.className = "lesson-video";
-          iframe.src = videoUrl;
-          iframe.allowFullscreen = true;
-          iframe.title = "فيديو الدرس";
-
-          content.appendChild(iframe);
-
-        } else {
-
-          const link = document.createElement("a");
-          link.href = lesson.video;
-          link.target = "_blank";
-          link.rel = "noopener noreferrer";
-          link.textContent = "مشاهدة الفيديو";
-
-          content.appendChild(link);
-        }
-      }
-
-      if (lesson.pdf) {
-
-        const pdfTitle = document.createElement("h3");
-        pdfTitle.textContent = "📖 كتاب الدرس PDF";
-
-        const pdfUrl = getPdfPreview(lesson.pdf);
-
-        if (pdfUrl) {
-
-          const iframe = document.createElement("iframe");
-          iframe.className = "lesson-pdf";
-          iframe.src = pdfUrl;
-          iframe.title = "كتاب الدرس PDF";
-          iframe.loading = "lazy";
-
-          const openLink = document.createElement("a");
-          openLink.className = "pdf-link";
-          openLink.href = pdfUrl;
-          openLink.target = "_blank";
-          openLink.rel = "noopener noreferrer";
-          openLink.textContent = "فتح الكتاب في صفحة جديدة";
-
-          content.append(pdfTitle, iframe, openLink);
-
-        } else {
-
-          const warning = document.createElement("p");
-          warning.textContent = "رابط الكتاب غير صالح. راجع الرابط من لوحة الإدارة.";
-          content.append(pdfTitle, warning);
-        }
-      }
-
-      content.scrollIntoView({ behavior: "smooth" });
-    };
-
-    list.appendChild(button);
-  });
-};
-
-window.searchSubjects = function() {
-
-  const input = document.getElementById("search");
-  if (!input) return;
-
-  const value = input.value.trim().toLowerCase();
-  const cards = document.querySelectorAll(".card");
-
-  cards.forEach(function(card) {
-    const name = card.innerText.toLowerCase();
-    card.style.display = name.includes(value) ? "" : "none";
-  });
-};
-
-loadSubjects();
-
-</script>
-
-</body>
-  </html>
-  
+    if (link.hostname.includes("youtu
