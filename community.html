@@ -273,10 +273,10 @@ let firstMessagesSnapshot = true;
 // التحقق من رقم الهاتف قبل فتح المحادثة
 let phoneConfirmation=null, phoneVerifier=null, verifiedPhone="";
 function normalizePhone(value){
-  const raw=value.replace(/[\\s().-]/g,"");
-  if(/^01[0125]\\d{8}$/.test(raw))return "+2"+raw;
-  if(/^201[0125]\\d{8}$/.test(raw))return "+"+raw;
-  if(/^\\+201[0125]\\d{8}$/.test(raw))return raw;
+  const raw=value.replace(/[\s().-]/g,"");
+  if(/^01[0125]\d{8}$/.test(raw))return "+2"+raw;
+  if(/^201[0125]\d{8}$/.test(raw))return "+"+raw;
+  if(/^\+201[0125]\d{8}$/.test(raw))return raw;
   return "";
 }
 window.startChat=async function(){
@@ -304,7 +304,7 @@ window.startChat=async function(){
 window.confirmPhone=async function(){
   const code=document.getElementById("phoneCode").value.trim();
   const button=document.getElementById("confirmPhoneButton");
-  if(!phoneConfirmation||!/^\\d{6}$/.test(code)){showRegisterError("اكتب رمز التحقق المكوّن من 6 أرقام.");return;}
+  if(!phoneConfirmation||!/^\d{6}$/.test(code)){showRegisterError("اكتب رمز التحقق المكوّن من 6 أرقام.");return;}
   button.disabled=true;showRegisterError("جارٍ تأكيد الرقم...");
   try{
     const result=await phoneConfirmation.confirm(code);
