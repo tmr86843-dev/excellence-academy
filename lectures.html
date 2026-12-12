@@ -6,6 +6,24 @@
 import {db,ensureAnonymousLogin} from "./firebase.js";
 import {collection,getDocs,doc,getDoc,addDoc,serverTimestamp} from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
 let lessons=[];
+async function recordStudentActivity(item,activityType){
+ try{
+  const user=await ensureAnonymousLogin();
+  const savedUid=localStorage.getItem("academyUid")||"";
+  if(!savedUid||savedUid!==user.uid)return;
+  const profile=await getDoc(doc(db,"supportChats",user.uid));
+  if(!profile.exists())return;
+  await addDoc(collection(db,"studentActivity"),{
+   studentUid:user.uid,
+   studentName:profile.data().displayName||localStorage.getItem("academyStudentName")||"طالب الأكاديمية",
+   lessonId:item.id,
+   lessonTitle:item.title||"درس",
+   subject:item.subject||"بدون مادة",
+   activityType,
+   createdAt:serverTimestamp()
+  });
+ }catch(error){console.error("Activity tracking error:",error);}
+}
 function safeUrl(raw){try{const u=new URL(raw);return u.protocol==="https:"?u.href:"";}catch{return "";}}
 function videoEmbed(raw){try{const u=new URL(raw);let id=u.hostname.includes("youtu.be")?u.pathname.slice(1):u.searchParams.get("v")||"";return /^[A-Za-z0-9_-]{11}$/.test(id)?"https://www.youtube.com/embed/"+id:"";}catch{return "";}}
 window.render=function(){
