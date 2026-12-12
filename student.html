@@ -117,7 +117,7 @@ photoInput.addEventListener("change",async()=>{
   document.getElementById("profileAvatar").src=url;
   document.getElementById("removePhotoButton").hidden=false;
   status.textContent="تم حفظ صورتك الشخصية بنجاح.";
- }catch(error){console.error(error);status.textContent=error.code==="storage/unauthorized"?"صلاحيات Firebase Storage غير مضبوطة بعد.":"تعذر رفع الصورة. تأكد من تفعيل Firebase Storage.";}
+ }catch(error){console.error(error);status.textContent=error.message==="cloudinary-not-configured"?"أضف اسم Cloudinary واسم Upload Preset في إعدادات الصفحة أولًا.":"تعذر رفع الصورة إلى Cloudinary: "+(error.message||"تحقق من إعدادات الحساب.");}
  finally{button.disabled=false;photoInput.value="";}
 });
 document.getElementById("removePhotoButton").addEventListener("click",async()=>{
