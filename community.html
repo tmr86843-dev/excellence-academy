@@ -13,7 +13,11 @@
 body{
   margin:0;
   font-family:'Cairo',sans-serif;
-  background:#eef3f9;
+  background-color:#eef3f9;
+  background-image:linear-gradient(rgba(5,18,42,.50),rgba(5,18,42,.50)),url("./academy-background.png");
+  background-size:cover;
+  background-position:center;
+  background-attachment:fixed;
   color:#1e293b;
 }
 header{
@@ -82,9 +86,10 @@ button:disabled{opacity:.5;cursor:not-allowed}
   padding:14px;
   margin:12px 0;
   border-radius:13px;
-  background:radial-gradient(circle at 12% 18%,rgba(255,255,255,.75) 0 2px,transparent 3px),radial-gradient(circle at 82% 72%,rgba(255,255,255,.65) 0 3px,transparent 4px),linear-gradient(135deg,#eaf2fa,#dceaf7);
-  background-size:34px 34px,46px 46px,cover;
+  background-image:linear-gradient(rgba(5,18,42,.28),rgba(5,18,42,.28)),url("./academy-background.png");
+  background-size:cover;
   background-position:center;
+  background-attachment:local;
 }
 .message{
   max-width:85%;
@@ -185,6 +190,7 @@ select{
       <div>
         <label for="backgroundSelect" class="status">خلفية المحادثة</label>
         <select id="backgroundSelect" onchange="changeBackground()">
+          <option value="academy" selected>صورة الأكاديمية</option>
           <option value="blue">أزرق هادئ</option>
           <option value="green">أخضر هادئ</option>
           <option value="purple">بنفسجي</option>
@@ -552,11 +558,15 @@ window.addEmoji = function(emoji){
 
 // خلفيات المحادثة
 const backgrounds = {
+  academy:"linear-gradient(rgba(5,18,42,.28),rgba(5,18,42,.28)),url('./academy-background.png')",
   blue:"radial-gradient(circle at 12% 18%,rgba(255,255,255,.78) 0 2px,transparent 3px),radial-gradient(circle at 82% 72%,rgba(255,255,255,.7) 0 3px,transparent 4px),linear-gradient(135deg,#eaf2fa,#dceaf7)",
   green:"radial-gradient(circle at 12% 18%,rgba(255,255,255,.8) 0 2px,transparent 3px),radial-gradient(circle at 82% 72%,rgba(255,255,255,.7) 0 3px,transparent 4px),linear-gradient(135deg,#e8f5e9,#d5ead9)",
   purple:"radial-gradient(circle at 12% 18%,rgba(255,255,255,.8) 0 2px,transparent 3px),radial-gradient(circle at 82% 72%,rgba(255,255,255,.7) 0 3px,transparent 4px),linear-gradient(135deg,#f1eafe,#e3d9f5)",
   cream:"radial-gradient(circle at 12% 18%,rgba(255,255,255,.8) 0 2px,transparent 3px),radial-gradient(circle at 82% 72%,rgba(255,255,255,.7) 0 3px,transparent 4px),linear-gradient(135deg,#fff4e3,#f4e6ce)"
 };
+
+document.getElementById("backgroundSelect").value = "academy";
+document.getElementById("messages").style.background = backgrounds.academy;
 
 window.changeBackground = function(){
 
