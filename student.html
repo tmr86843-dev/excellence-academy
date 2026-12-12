@@ -28,7 +28,7 @@
 </main>
 <script type="module">
 import {auth,db} from "./firebase.js";
-import {createUserWithEmailAndPassword,signInWithEmailAndPassword} from "https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js";
+import {createUserWithEmailAndPassword,signInWithEmailAndPassword,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js";
 import {doc,getDoc,setDoc,collection,getDocs,serverTimestamp} from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
 function setStatus(message){document.getElementById("status").textContent=message;}
 window.emailLogin=async function(){
@@ -88,4 +88,14 @@ async function showDashboard(user,profile){
  document.getElementById("register").classList.add("hide");
  document.getElementById("panel").classList.remove("hide");
 }
+onAuthStateChanged(auth,async user=>{
+ if(!user)return;
+ try{
+  const snap=await getDoc(doc(db,"supportChats",user.uid));
+  const profile=snap.exists()?snap.data():{displayName:user.displayName||localStorage.getItem("academyStudentName")||"طالب الأكاديمية"};
+  localStorage.setItem("academyUid",user.uid);
+  localStorage.setItem("academyStudentName",profile.displayName||"طالب الأكاديمية");
+  await showDashboard(user,profile);
+ }catch(error){console.error("تعذر استعادة جلسة الطالب:",error);}
+});
 </script></body></html>
