@@ -16,6 +16,7 @@ window.enterDashboard=async function(){
  button.disabled=true;status.textContent="جارٍ فتح لوحة الطالب...";
  try{
   student=await ensureAnonymousLogin();
+  localStorage.setItem("academyUid",student.uid);
   const ref=doc(db,"supportChats",student.uid),snap=await getDoc(ref);
   if(!snap.exists()) await setDoc(ref,{ownerUid:student.uid,displayName:name,phone,createdAt:new Date()});
   const profile=snap.exists()?snap.data():{displayName:name,phone};
