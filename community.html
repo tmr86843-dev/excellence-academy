@@ -1,0 +1,316 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>مجتمع التفوق</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;
+  font-family:Cairo,Tahoma,sans-serif;
+  background:#f3f6fc;
+  color:#172b4d;
+}
+header{
+  background:linear-gradient(135deg,#102b50,#175cd3);
+  color:white;
+  padding:28px 18px;
+  text-align:center;
+}
+header h1{margin:0;font-size:26px}
+header p{margin:8px 0 0;color:#dbeafe}
+main{
+  max-width:600px;
+  margin:25px auto;
+  padding:15px;
+}
+.card{
+  background:white;
+  padding:22px;
+  border-radius:16px;
+  box-shadow:0 4px 18px #0000000c;
+  margin-bottom:18px;
+}
+h2{font-size:19px;margin-top:0}
+input{
+  width:100%;
+  padding:13px;
+  border:1px solid #cbd5e1;
+  border-radius:9px;
+  font-family:inherit;
+  font-size:15px;
+  margin:10px 0;
+}
+button{
+  border:0;
+  border-radius:9px;
+  padding:12px 18px;
+  background:#175cd3;
+  color:white;
+  font-family:inherit;
+  font-size:15px;
+  cursor:pointer;
+}
+button:disabled{opacity:.5;cursor:not-allowed}
+.full{width:100%}
+.secondary{
+  background:#e8effb;
+  color:#173b70;
+}
+.status{
+  padding:12px;
+  border-radius:9px;
+  background:#f1f5f9;
+  color:#475569;
+  line-height:1.8;
+  font-size:14px;
+}
+.error{color:#b42318;background:#fef3f2}
+.success{color:#067647;background:#ecfdf3}
+.hidden{display:none}
+.name{
+  color:#175cd3;
+  font-size:23px;
+  font-weight:800;
+  overflow-wrap:anywhere;
+}
+small{color:#64748b;line-height:1.8}
+footer{text-align:center;padding:20px;color:#64748b}
+a{color:#175cd3;text-decoration:none}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>💬 مجتمع التفوق</h1>
+  <p>مساحة تجمع طلاب أكاديمية التفوق</p>
+</header>
+
+<main>
+
+  <div class="card">
+    <h2>👋 أهلاً بك في مجتمع التفوق</h2>
+    <div id="loading" class="status">جاري تجهيز حسابك...</div>
+    <div id="error" class="status error hidden"></div>
+  </div>
+
+  <div class="card hidden" id="createCard">
+    <h2>اختر اسمك في المجتمع</h2>
+    <p>اكتب الاسم الذي سيظهر للطلاب الآخرين.</p>
+    <input id="newName" maxlength="30" placeholder="اكتب اسمك هنا">
+    <button class="full" id="createBtn">حفظ الاسم والدخول</button>
+    <small>يجب أن يكون الاسم من حرفين إلى 30 حرفًا.</small>
+  </div>
+
+  <div class="card hidden" id="profileCard">
+    <h2>حسابك في المجتمع</h2>
+    <p>اسمك الحالي:</p>
+    <div class="name" id="displayName"></div>
+    <p id="changeInfo" class="status"></p>
+
+    <div id="editArea" class="hidden">
+      <input id="editedName" maxlength="30" placeholder="اكتب الاسم الجديد">
+      <button class="full" id="saveEditBtn">حفظ الاسم الجديد</button>
+    </div>
+
+    <button class="full secondary" id="editBtn">تغيير الاسم</button>
+  </div>
+
+  <div class="card">
+    <h2>📚 أكاديمية التفوق</h2>
+    <p>يمكنك العودة إلى الدروس والمواد التعليمية في أي وقت.</p>
+    <button class="full secondary" onclick="location.href='index.html'">
+      العودة إلى الأكاديمية
+    </button>
+  </div>
+
+</main>
+
+<footer>منصة التفوق التعليمية © 2026</footer>
+
+<script type="module">
+import { db, ensureAnonymousLogin } from "./firebase.js";
+
+import {
+  doc,
+  getDoc,
+  setDoc,
+  updateDoc,
+  serverTimestamp
+} from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
+
+const loading = document.getElementById("loading");
+const errorBox = document.getElementById("error");
+const createCard = document.getElementById("createCard");
+const profileCard = document.getElementById("profileCard");
+const createBtn = document.getElementById("createBtn");
+const saveEditBtn = document.getElementById("saveEditBtn");
+const editBtn = document.getElementById("editBtn");
+const editArea = document.getElementById("editArea");
+
+let currentUser = null;
+let profileRef = null;
+let profileData = null;
+
+function showError(message) {
+  errorBox.textContent = message;
+  errorBox.classList.remove("hidden");
+}
+
+function hideError() {
+  errorBox.classList.add("hidden");
+}
+
+function validName(name) {
+  return typeof name === "string" &&
+    name.trim().length >= 2 &&
+    name.trim().length <= 30;
+}
+
+function showCreate() {
+  loading.classList.add("hidden");
+  profileCard.classList.add("hidden");
+  createCard.classList.remove("hidden");
+}
+
+function showProfile(data) {
+  profileData = data;
+  loading.classList.add("hidden");
+  createCard.classList.add("hidden");
+  profileCard.classList.remove("hidden");
+
+  document.getElementById("displayName").textContent =
+    data.displayName;
+
+  editArea.classList.add("hidden");
+  editBtn.classList.remove("hidden");
+
+  const lastChange = data.lastNameChangeAt?.toDate?.();
+
+  if (!lastChange) {
+    document.getElementById("changeInfo").textContent =
+      "يمكنك تغيير اسمك بعد مرور 3 أيام من تاريخ تسجيله.";
+    editBtn.disabled = true;
+    return;
+  }
+
+  const nextChange = lastChange.getTime() + 3 * 24 * 60 * 60 * 1000;
+  const remaining = nextChange - Date.now();
+
+  if (remaining <= 0) {
+    document.getElementById("changeInfo").textContent =
+      "يمكنك تغيير اسمك الآن.";
+    editBtn.disabled = false;
+  } else {
+    const days = Math.floor(remaining / 86400000);
+    const hours = Math.floor((remaining % 86400000) / 3600000);
+    document.getElementById("changeInfo").textContent =
+      `يمكنك تغيير اسمك بعد ${days} يوم و${hours} ساعة تقريبًا.`;
+    editBtn.disabled = true;
+  }
+}
+
+async function start() {
+  try {
+    currentUser = await ensureAnonymousLogin();
+    profileRef = doc(db, "profiles", currentUser.uid);
+
+    const snapshot = await getDoc(profileRef);
+
+    if (snapshot.exists()) {
+      showProfile(snapshot.data());
+    } else {
+      showCreate();
+    }
+
+  } catch (error) {
+    console.error(error);
+    loading.classList.add("hidden");
+    showError("تعذر تجهيز حسابك. تأكد من اتصال الإنترنت وتفعيل تسجيل الدخول المجهول في Firebase. " + error.message);
+  }
+}
+
+createBtn.addEventListener("click", async () => {
+  hideError();
+
+  const name = document.getElementById("newName").value.trim();
+
+  if (!validName(name)) {
+    showError("اكتب اسمًا صحيحًا من حرفين إلى 30 حرفًا.");
+    return;
+  }
+
+  createBtn.disabled = true;
+
+  try {
+    await setDoc(profileRef, {
+      displayName: name,
+      createdAt: serverTimestamp(),
+      lastNameChangeAt: serverTimestamp()
+    });
+
+    const snapshot = await getDoc(profileRef);
+    showProfile(snapshot.data());
+
+  } catch (error) {
+    console.error(error);
+    showError("لم نتمكن من حفظ الاسم. حاول مرة أخرى. " + error.message);
+  } finally {
+    createBtn.disabled = false;
+  }
+});
+
+editBtn.addEventListener("click", () => {
+  if (editBtn.disabled) return;
+
+  document.getElementById("editedName").value =
+    profileData.displayName;
+
+  editArea.classList.remove("hidden");
+  editBtn.classList.add("hidden");
+});
+
+saveEditBtn.addEventListener("click", async () => {
+  hideError();
+
+  const name = document.getElementById("editedName").value.trim();
+
+  if (!validName(name)) {
+    showError("الاسم يجب أن يكون من حرفين إلى 30 حرفًا.");
+    return;
+  }
+
+  if (name === profileData.displayName) {
+    showError("الاسم الجديد مطابق لاسمك الحالي.");
+    return;
+  }
+
+  saveEditBtn.disabled = true;
+
+  try {
+    await updateDoc(profileRef, {
+      displayName: name,
+      lastNameChangeAt: serverTimestamp()
+    });
+
+    const snapshot = await getDoc(profileRef);
+    showProfile(snapshot.data());
+
+  } catch (error) {
+    console.error(error);
+    showError("لم يتم تغيير الاسم. قد لا تكون مهلة الثلاثة أيام قد انتهت. " + error.message);
+  } finally {
+    saveEditBtn.disabled = false;
+  }
+});
+
+start();
+</script>
+
+</body>
+</html>
