@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>الاختبارات - أكاديمية التفوق</title><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet"><style>
+*{box-sizing:border-box}body{margin:0;background:#f2f6fc;color:#17324f;font-family:Cairo,Tahoma,sans-serif}header{background:#102b50;color:white;text-align:center;padding:24px}main{max-width:850px;margin:20px auto;padding:14px}.card{background:white;padding:18px;border-radius:14px;margin:13px 0;box-shadow:0 3px 14px #0000000b}.question{padding:14px;border-bottom:1px solid #e6edf5}.question label{display:block;padding:6px;cursor:pointer}button,.back{font:inherit;background:#175cd3;color:white;border:0;padding:11px 16px;border-radius:9px;cursor:pointer;text-decoration:none;display:inline-block}.result{font-weight:700;font-size:19px;color:#175cd3}
+</style></head><body><header><h1>📝 الاختبارات الإلكترونية</h1><p>اختبر معلوماتك واحصل على نتيجتك فورًا</p></header><main><div class="card"><h2>اختبار أساسيات الحاسب والبرمجة</h2><p>5 أسئلة — درجة النجاح 70%</p><div id="questions"></div><button onclick="submitExam()">إنهاء الاختبار وتصحيح الإجابات</button><p id="result" class="result"></p><p id="certificateLink"></p><a class="back" href="student.html">لوحة الطالب</a></div></main>
+<script>
+const quiz=[
+{q:"ما الوظيفة الأساسية للحاسب؟",a:["معالجة البيانات","زراعة النباتات","توليد الكهرباء فقط"],correct:0},
+{q:"ما المقصود بالخوارزمية؟",a:["مجموعة خطوات مرتبة لحل مشكلة","نوع من الشاشات","لغة طبيعية فقط"],correct:0},
+{q:"أي مما يلي وحدة إدخال؟",a:["الشاشة","لوحة المفاتيح","السماعة"],correct:1},
+{q:"ما وظيفة HTML؟",a:["تنظيم محتوى صفحة الويب","تنظيف الجهاز","زيادة سرعة الإنترنت"],correct:0},
+{q:"أي صيغة تُستخدم غالبًا لملفات المستندات المحمولة؟",a:["MP3","PDF","PNG"],correct:1}
+];
+const box=document.getElementById("questions");
+quiz.forEach((q,i)=>{const section=document.createElement("section");section.className="question";const title=document.createElement("strong");title.textContent=(i+1)+". "+q.q;section.append(title);q.a.forEach((answer,j)=>{const label=document.createElement("label");const radio=document.createElement("input");radio.type="radio";radio.name="q"+i;radio.value=j;label.append(radio,document.createTextNode(" "+answer));section.append(label);});box.append(section);});
+function studentKey(){return localStorage.getItem("academyUid")||"device";}
+window.submitExam=function(){
+ let score=0,answered=0;quiz.forEach((q,i)=>{const chosen=document.querySelector('input[name="q'+i+'"]:checked');if(chosen){answered++;if(Number(chosen.value)===q.correct)score++;}});
+ if(answered!==quiz.length){document.getElementById("result").textContent="أجب عن جميع الأسئلة أولًا.";return;}
+ const percent=Math.round(score/quiz.length*100),key=studentKey();
+ localStorage.setItem("academyLastScore_"+key,String(percent));
+ const old=Number(localStorage.getItem("academyBestScore_"+key)||0);if(percent>old)localStorage.setItem("academyBestScore_"+key,String(percent));
+ document.getElementById("result").textContent="نتيجتك: "+score+" من "+quiz.length+" ("+percent+"%). "+(percent>=70?"أحسنت! اجتزت الاختبار.":"حاول المراجعة ثم أعد المحاولة.");
+ document.getElementById("certificateLink").innerHTML=percent>=70?'<a class="back" href="certificate.html">عرض شهادة الإنجاز</a>':"";
+};
+</script></body></html>
