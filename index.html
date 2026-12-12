@@ -971,5 +971,16 @@ if ("serviceWorker" in navigator) {
   });
 }
 </script>
+<script>
+/* إخفاء شاشة المقدمة تلقائياً بدون تشغيل أي صوت */
+window.addEventListener("DOMContentLoaded", function () {
+  const intro = document.getElementById("intro");
+  if (!intro) return;
+  window.setTimeout(function () {
+    intro.classList.add("hide");
+    window.setTimeout(function () { intro.remove(); }, 900);
+  }, 700);
+});
+</script>
 </body>
 </html>
