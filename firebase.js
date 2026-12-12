@@ -1,6 +1,11 @@
-
 import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
-import { getAuth } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js";
+
+import {
+  getAuth,
+  signInAnonymously,
+  onAuthStateChanged
+} from "https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js";
+
 import { getFirestore } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
 
 const firebaseConfig = {
@@ -16,5 +21,47 @@ const app = initializeApp(firebaseConfig);
 
 export const auth = getAuth(app);
 export const db = getFirestore(app);
+
+// تسجيل دخول مجهول بهوية ثابتة
+let loginPromise = null;
+
+export async function ensureAnonymousLogin() {
+  if (auth.currentUser) {
+    return auth.currentUser;
+  }
+
+  if (!loginPromise) {
+    loginPromise = new Promise((resolve, reject) => {
+      let unsubscribe;
+
+      unsubscribe = onAuthStateChanged(
+        auth,
+        async (user) => {
+          unsubscribe();
+
+          if (user) {
+            resolve(user);
+            return;
+          }
+
+          try {
+            const result = await signInAnonymously(auth);
+            resolve(result.user);
+          } catch (error) {
+            reject(error);
+          }
+        },
+        (error) => {
+          if (unsubscribe) unsubscribe();
+          reject(error);
+        }
+      );
+    }).finally(() => {
+      loginPromise = null;
+    });
+  }
+
+  return loginPromise;
+}
 
 console.log("تم الاتصال بإعدادات أكاديمية التفوق");
