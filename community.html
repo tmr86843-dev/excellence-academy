@@ -21,7 +21,7 @@ button{border:0;border-radius:9px;padding:11px 16px;background:#175cd3;color:whi
 button:disabled{opacity:.5;cursor:not-allowed}
 .full{width:100%}
 .secondary{background:#e8effb;color:#173b70}
-.status{padding:12px;border-radius:9px;background:#f1f5f9;color:#475569;line-height:1.8;font-size:14px}
+.status{padding:12px;border-radius:9px;background:#f1f5f9;color:#475569;line-height:1.8;font-size:14px;overflow-wrap:anywhere}
 .error{color:#b42318;background:#fef3f2}
 .success{color:#067647;background:#ecfdf3}
 .hidden{display:none!important}
@@ -34,10 +34,6 @@ small{color:#64748b;line-height:1.8}
 .person-info small{display:block}
 .conversation{width:100%;text-align:right;color:#172b4d;background:#fff}
 .conversation.active{border-color:#175cd3;background:#eff6ff}
-.chat-layout{display:grid;grid-template-columns:1fr 1.5fr;gap:14px}
-.chat-panel{border:1px solid #e2e8f0;border-radius:12px;overflow:hidden;min-width:0}
-.panel-title{padding:12px;background:#f1f5f9;font-weight:800}
-.panel-content{padding:10px;max-height:390px;overflow-y:auto}
 .messages{height:330px;overflow-y:auto;padding:12px;background:#f8fafc;display:flex;flex-direction:column;gap:10px}
 .message{max-width:85%;padding:10px 13px;border-radius:13px;background:#e2e8f0;align-self:flex-start;overflow-wrap:anywhere}
 .message.mine{background:#dbeafe;align-self:flex-end}
@@ -48,7 +44,6 @@ small{color:#64748b;line-height:1.8}
 .empty{text-align:center;color:#64748b;padding:20px;font-size:14px}
 footer{text-align:center;padding:20px;color:#64748b}
 @media(max-width:650px){
- .chat-layout{grid-template-columns:1fr}
  .messages{height:300px}
 }
 </style>
@@ -135,6 +130,20 @@ footer{text-align:center;padding:20px;color:#64748b}
 
 <footer>منصة التفوق التعليمية © 2026</footer>
 
+<!-- رسالة احتياطية لو ملف JavaScript لم يبدأ -->
+<script>
+window.communityBootTimer = setTimeout(() => {
+  const loading = document.getElementById("loading");
+  const error = document.getElementById("error");
+
+  if (loading && !loading.classList.contains("hidden")) {
+    loading.textContent = "تعذر تشغيل ملف المجتمع. تحقق من رفع ملف firebase.js وcommunity.html ومن اتصال الإنترنت، ثم أعد تحميل الصفحة.";
+    error.classList.remove("hidden");
+    error.textContent = "قد يكون هناك خطأ في تحميل ملفات Firebase أو في مسار firebase.js.";
+  }
+}, 25000);
+</script>
+
 <script type="module">
 import { db, ensureAnonymousLogin } from "./firebase.js";
 
@@ -148,7 +157,6 @@ import {
   onSnapshot,
   query,
   where,
-  orderBy,
   addDoc
 } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
 
@@ -158,12 +166,33 @@ let currentUser = null;
 let profileRef = null;
 let profileData = null;
 let selectedConversationId = null;
-let selectedOtherUid = null;
 let publicStudents = {};
+let conversationData = [];
+
 let communityStarted = false;
 let stopStudentsListener = null;
 let stopConversationsListener = null;
 let stopMessagesListener = null;
+
+// مهلة زمنية حتى لا تظل الصفحة معلقة دون توضيح
+function withTimeout(promise, stepName, milliseconds = 15000) {
+  let timer;
+
+  const timeout = new Promise((resolve, reject) => {
+    timer = setTimeout(() => {
+      reject(new Error("انتهت مهلة الانتظار أثناء: " + stepName));
+    }, milliseconds);
+  });
+
+  return Promise.race([promise, timeout]).finally(() => {
+    clearTimeout(timer);
+  });
+}
+
+function setLoading(message) {
+  $("loading").textContent = message;
+  $("loading").classList.remove("hidden");
+}
 
 function showError(message) {
   $("error").textContent = message;
@@ -177,7 +206,10 @@ function hideError() {
 function showNotice(message) {
   $("notice").textContent = message;
   $("notice").classList.remove("hidden");
-  setTimeout(() => $("notice").classList.add("hidden"), 3500);
+
+  setTimeout(() => {
+    $("notice").classList.add("hidden");
+  }, 3500);
 }
 
 function validName(name) {
@@ -186,6 +218,7 @@ function validName(name) {
     name.trim().length <= 30;
 }
 
+// إظهار صفحة إنشاء الاسم
 function showCreate() {
   $("loading").classList.add("hidden");
   $("profileCard").classList.add("hidden");
@@ -193,13 +226,15 @@ function showCreate() {
   $("createCard").classList.remove("hidden");
 }
 
+// إظهار بيانات الحساب
 function showProfile(data) {
   profileData = data;
+
   $("loading").classList.add("hidden");
   $("createCard").classList.add("hidden");
   $("profileCard").classList.remove("hidden");
 
-  $("displayName").textContent = data.displayName;
+  $("displayName").textContent = data.displayName || "";
   $("editArea").classList.add("hidden");
   $("editBtn").classList.remove("hidden");
 
@@ -207,7 +242,7 @@ function showProfile(data) {
 
   if (!lastChange) {
     $("changeInfo").textContent =
-      "يمكنك تغيير اسمك بعد مرور 3 أيام من تاريخ تسجيله.";
+      "لا يتوفر تاريخ تغيير الاسم لهذا الحساب. لا يمكن تغيير الاسم حاليًا.";
     $("editBtn").disabled = true;
     return;
   }
@@ -221,42 +256,81 @@ function showProfile(data) {
   } else {
     const days = Math.floor(remaining / 86400000);
     const hours = Math.floor((remaining % 86400000) / 3600000);
+
     $("changeInfo").textContent =
       `يمكنك تغيير اسمك بعد ${days} يوم و${hours} ساعة تقريبًا.`;
+
     $("editBtn").disabled = true;
   }
 }
 
-// نشر الاسم الظاهر للطلاب في مجموعة منفصلة
+// نشر اسم الطالب في قائمة الطلاب
 async function syncPublicProfile(name) {
-  await setDoc(doc(db, "publicProfiles", currentUser.uid), {
-    displayName: name
-  });
+  await withTimeout(
+    setDoc(doc(db, "publicProfiles", currentUser.uid), {
+      displayName: name
+    }),
+    "نشر اسم الطالب"
+  );
 }
 
+// بدء تشغيل الصفحة
 async function start() {
+  clearTimeout(window.communityBootTimer);
+
   try {
-    currentUser = await ensureAnonymousLogin();
+    setLoading("الخطوة 1 من 3: جاري تسجيل الدخول...");
+
+    currentUser = await withTimeout(
+      ensureAnonymousLogin(),
+      "تسجيل الدخول إلى Firebase"
+    );
+
+    if (!currentUser) {
+      throw new Error("لم يتم إنشاء حساب مستخدم.");
+    }
+
+    setLoading("الخطوة 2 من 3: تم تسجيل الدخول، جاري تحميل بيانات الحساب...");
+
     profileRef = doc(db, "profiles", currentUser.uid);
 
-    const snapshot = await getDoc(profileRef);
+    const snapshot = await withTimeout(
+      getDoc(profileRef),
+      "تحميل بيانات الحساب من Firestore"
+    );
 
     if (snapshot.exists()) {
       const data = snapshot.data();
+
+      if (!data.displayName) {
+        throw new Error("بيانات الحساب موجودة ولكن الاسم غير مسجل.");
+      }
+
+      setLoading("الخطوة 3 من 3: جاري تجهيز ظهور اسمك في المجتمع...");
+
       await syncPublicProfile(data.displayName);
+
       showProfile(data);
       startCommunity();
+
     } else {
       showCreate();
     }
 
   } catch (error) {
-    console.error(error);
+    console.error("Community startup error:", error);
+
     $("loading").classList.add("hidden");
-    showError("تعذر تجهيز حسابك. تأكد من اتصال الإنترنت وإعدادات Firebase. " + error.message);
+
+    showError(
+      "تعذر تجهيز حسابك. تفاصيل الخطأ: " +
+      (error.code ? error.code + " - " : "") +
+      error.message
+    );
   }
 }
 
+// إنشاء حساب الطالب
 $("createBtn").addEventListener("click", async () => {
   hideError();
 
@@ -270,26 +344,51 @@ $("createBtn").addEventListener("click", async () => {
   $("createBtn").disabled = true;
 
   try {
-    await setDoc(profileRef, {
-      displayName: name,
-      createdAt: serverTimestamp(),
-      lastNameChangeAt: serverTimestamp()
-    });
+    setLoading("جاري حفظ اسمك...");
+
+    await withTimeout(
+      setDoc(profileRef, {
+        displayName: name,
+        createdAt: serverTimestamp(),
+        lastNameChangeAt: serverTimestamp()
+      }),
+      "حفظ بيانات الحساب"
+    );
+
+    setLoading("جاري نشر اسمك في المجتمع...");
 
     await syncPublicProfile(name);
 
-    const snapshot = await getDoc(profileRef);
+    const snapshot = await withTimeout(
+      getDoc(profileRef),
+      "قراءة بيانات الحساب بعد الحفظ"
+    );
+
+    if (!snapshot.exists()) {
+      throw new Error("لم يتم العثور على الحساب بعد الحفظ.");
+    }
+
     showProfile(snapshot.data());
     startCommunity();
 
+    showNotice("تم إنشاء حسابك بنجاح.");
+
   } catch (error) {
     console.error(error);
-    showError("لم نتمكن من حفظ الاسم. حاول مرة أخرى. " + error.message);
+    $("loading").classList.add("hidden");
+
+    showError(
+      "لم نتمكن من حفظ الاسم: " +
+      (error.code ? error.code + " - " : "") +
+      error.message
+    );
+
   } finally {
     $("createBtn").disabled = false;
   }
 });
 
+// فتح تغيير الاسم
 $("editBtn").addEventListener("click", () => {
   if ($("editBtn").disabled) return;
 
@@ -298,6 +397,7 @@ $("editBtn").addEventListener("click", () => {
   $("editBtn").classList.add("hidden");
 });
 
+// حفظ الاسم الجديد
 $("saveEditBtn").addEventListener("click", async () => {
   hideError();
 
@@ -316,40 +416,54 @@ $("saveEditBtn").addEventListener("click", async () => {
   $("saveEditBtn").disabled = true;
 
   try {
-    await updateDoc(profileRef, {
-      displayName: name,
-      lastNameChangeAt: serverTimestamp()
-    });
+    await withTimeout(
+      updateDoc(profileRef, {
+        displayName: name,
+        lastNameChangeAt: serverTimestamp()
+      }),
+      "تحديث الاسم في الحساب"
+    );
 
     await syncPublicProfile(name);
 
-    const snapshot = await getDoc(profileRef);
+    const snapshot = await withTimeout(
+      getDoc(profileRef),
+      "تحميل الاسم الجديد"
+    );
+
     showProfile(snapshot.data());
     showNotice("تم تحديث اسمك بنجاح.");
 
   } catch (error) {
     console.error(error);
-    showError("لم يتم تغيير الاسم. تأكد من انتهاء مهلة الثلاثة أيام. " + error.message);
+
+    showError(
+      "لم يتم تغيير الاسم: " +
+      (error.code ? error.code + " - " : "") +
+      error.message
+    );
+
   } finally {
     $("saveEditBtn").disabled = false;
   }
 });
 
-// تشغيل أقسام المجتمع
+// تشغيل المجتمع
 function startCommunity() {
   if (communityStarted) return;
-  communityStarted = true;
 
+  communityStarted = true;
   $("communityArea").classList.remove("hidden");
 
   listenToStudents();
   listenToConversations();
 }
 
-// عرض الطلاب والبحث بالاسم
+// تحميل قائمة الطلاب
 function listenToStudents() {
   stopStudentsListener = onSnapshot(
     collection(db, "publicProfiles"),
+
     snapshot => {
       publicStudents = {};
 
@@ -360,6 +474,7 @@ function listenToStudents() {
       renderStudents();
       renderConversations();
     },
+
     error => {
       console.error(error);
       showError("تعذر تحميل قائمة الطلاب: " + error.message);
@@ -367,16 +482,21 @@ function listenToStudents() {
   );
 }
 
+// عرض الطلاب
 function renderStudents() {
   const search = $("studentSearch").value.trim().toLowerCase();
   const container = $("studentsList");
+
   container.innerHTML = "";
 
-  const students = Object.entries(publicStudents)
-    .filter(([uid, data]) => {
-      return uid !== currentUser.uid &&
-        (data.displayName || "").toLowerCase().includes(search);
-    });
+  const students = Object.entries(publicStudents).filter(([uid, data]) => {
+    const name = typeof data.displayName === "string"
+      ? data.displayName
+      : "";
+
+    return uid !== currentUser.uid &&
+      name.toLowerCase().includes(search);
+  });
 
   if (!students.length) {
     container.innerHTML =
@@ -421,25 +541,33 @@ async function startConversation(otherUid) {
   const conversationRef = doc(db, "conversations", conversationId);
 
   try {
-    let snapshot = await getDoc(conversationRef);
+    let snapshot = await withTimeout(
+      getDoc(conversationRef),
+      "البحث عن المحادثة"
+    );
 
     if (!snapshot.exists()) {
       try {
-        await setDoc(conversationRef, {
-          participants,
-          createdAt: serverTimestamp(),
-          updatedAt: serverTimestamp(),
-          lastMessage: ""
-        });
+        await withTimeout(
+          setDoc(conversationRef, {
+            participants,
+            createdAt: serverTimestamp(),
+            updatedAt: serverTimestamp(),
+            lastMessage: ""
+          }),
+          "إنشاء المحادثة"
+        );
+
       } catch (createError) {
-        // قد يكون الطرف الآخر أنشأ المحادثة في نفس اللحظة
         const retrySnapshot = await getDoc(conversationRef);
-        if (!retrySnapshot.exists()) throw createError;
+
+        if (!retrySnapshot.exists()) {
+          throw createError;
+        }
       }
     }
 
     selectedConversationId = conversationId;
-    selectedOtherUid = otherUid;
 
     const otherName =
       publicStudents[otherUid]?.displayName || "طالب";
@@ -450,7 +578,10 @@ async function startConversation(otherUid) {
     listenToMessages(conversationId);
     renderConversations();
 
-    $("chatCard").scrollIntoView({ behavior: "smooth", block: "start" });
+    $("chatCard").scrollIntoView({
+      behavior: "smooth",
+      block: "start"
+    });
 
   } catch (error) {
     console.error(error);
@@ -458,7 +589,7 @@ async function startConversation(otherUid) {
   }
 }
 
-// قائمة المحادثات الخاصة
+// تحميل قائمة المحادثات
 function listenToConversations() {
   const q = query(
     collection(db, "conversations"),
@@ -467,39 +598,10 @@ function listenToConversations() {
 
   stopConversationsListener = onSnapshot(
     q,
-    () => renderConversationsFromServer(),
-    error => {
-      console.error(error);
-      showError("تعذر تحميل المحادثات: " + error.message);
-    }
-  );
-}
 
-let conversationData = [];
-
-function renderConversationsFromServer() {
-  const q = query(
-    collection(db, "conversations"),
-    where("participants", "array-contains", currentUser.uid)
-  );
-
-  // يتم تحديث القائمة من خلال المستمع المباشر
-  if (stopConversationsListener) {
-    // البيانات تُحمّل في المستمع أدناه
-  }
-}
-
-// مستمع القائمة الفعلي
-function listenToConversations() {
-  const q = query(
-    collection(db, "conversations"),
-    where("participants", "array-contains", currentUser.uid)
-  );
-
-  stopConversationsListener = onSnapshot(
-    q,
     snapshot => {
       conversationData = [];
+
       snapshot.forEach(item => {
         conversationData.push({
           id: item.id,
@@ -509,6 +611,7 @@ function listenToConversations() {
 
       renderConversations();
     },
+
     error => {
       console.error(error);
       showError("تعذر تحميل المحادثات: " + error.message);
@@ -516,13 +619,16 @@ function listenToConversations() {
   );
 }
 
+// عرض المحادثات
 function renderConversations() {
   const container = $("conversationsList");
+
   container.innerHTML = "";
 
   conversationData.sort((a, b) => {
     const ta = a.updatedAt?.toMillis?.() || 0;
     const tb = b.updatedAt?.toMillis?.() || 0;
+
     return tb - ta;
   });
 
@@ -533,11 +639,19 @@ function renderConversations() {
   }
 
   conversationData.forEach(data => {
-    const otherUid = data.participants.find(uid => uid !== currentUser.uid);
+    const participants = Array.isArray(data.participants)
+      ? data.participants
+      : [];
+
+    const otherUid = participants.find(uid => uid !== currentUser.uid);
+
+    if (!otherUid) return;
+
     const otherName =
       publicStudents[otherUid]?.displayName || "طالب";
 
     const button = document.createElement("button");
+
     button.className = "conversation" +
       (data.id === selectedConversationId ? " active" : "");
 
@@ -553,12 +667,15 @@ function renderConversations() {
     info.append(name, last);
     button.appendChild(info);
 
-    button.addEventListener("click", () => startConversation(otherUid));
+    button.addEventListener("click", () => {
+      startConversation(otherUid);
+    });
+
     container.appendChild(button);
   });
 }
 
-// الرسائل المباشرة
+// تحميل الرسائل
 function listenToMessages(conversationId) {
   if (stopMessagesListener) {
     stopMessagesListener();
@@ -575,6 +692,7 @@ function listenToMessages(conversationId) {
 
   stopMessagesListener = onSnapshot(
     q,
+
     snapshot => {
       const container = $("messagesList");
       container.innerHTML = "";
@@ -589,6 +707,7 @@ function listenToMessages(conversationId) {
         const data = item.data();
 
         const bubble = document.createElement("div");
+
         bubble.className = "message" +
           (data.senderId === currentUser.uid ? " mine" : "");
 
@@ -613,6 +732,7 @@ function listenToMessages(conversationId) {
 
       container.scrollTop = container.scrollHeight;
     },
+
     error => {
       console.error(error);
       showError("تعذر تحميل الرسائل: " + error.message);
@@ -639,41 +759,19 @@ async function sendMessage() {
     const conversationRef =
       doc(db, "conversations", selectedConversationId);
 
-    await addDoc(
-      collection(db, "conversations", selectedConversationId, "messages"),
-      {
-        senderId: currentUser.uid,
-        text,
-        createdAt: serverTimestamp()
-      }
+    await withTimeout(
+      addDoc(
+        collection(db, "conversations", selectedConversationId, "messages"),
+        {
+          senderId: currentUser.uid,
+          text,
+          createdAt: serverTimestamp()
+        }
+      ),
+      "إرسال الرسالة"
     );
 
-    await updateDoc(conversationRef, {
-      lastMessage: text.slice(0, 200),
-      updatedAt: serverTimestamp()
-    });
-
-    $("messageInput").value = "";
-
-  } catch (error) {
-    console.error(error);
-    showError("تعذر إرسال الرسالة: " + error.message);
-  } finally {
-    $("sendBtn").disabled = false;
-  }
-}
-
-$("sendBtn").addEventListener("click", sendMessage);
-
-$("messageInput").addEventListener("keydown", event => {
-  if (event.key === "Enter") {
-    event.preventDefault();
-    sendMessage();
-  }
-});
-
-start();
-</script>
-
-</body>
-</html>
+    await withTimeout(
+      updateDoc(conversationRef, {
+        lastMessage: text.slice(0, 200),
+        updatedAt: serverTimestam
