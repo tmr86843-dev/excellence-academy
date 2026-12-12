@@ -33,10 +33,7 @@ header p{margin:5px 0 0;font-size:13px}
   margin-bottom:15px;
 }
 h2{color:#174b80;margin-top:0}
-input,button,select{
-  font-family:inherit;
-  font-size:14px;
-}
+input,button,select{font-family:inherit;font-size:14px}
 input[type=text],input[type=tel]{
   width:100%;
   padding:13px;
@@ -98,14 +95,8 @@ button:disabled{opacity:.5;cursor:not-allowed}
   overflow-wrap:anywhere;
   box-shadow:0 2px 5px #0000000b;
 }
-.student{
-  background:#d9ebff;
-  margin-right:auto;
-}
-.admin{
-  background:#fff;
-  margin-left:auto;
-}
+.student{background:#d9ebff;margin-right:auto}
+.admin{background:#fff;margin-left:auto}
 .message-text{white-space:pre-wrap}
 .message-time{
   font-size:10px;
@@ -120,38 +111,13 @@ button:disabled{opacity:.5;cursor:not-allowed}
 }
 img.attachment{max-height:260px;object-fit:contain}
 video.attachment{max-height:280px}
-.composer{
-  display:flex;
-  gap:8px;
-  align-items:center;
-}
-.composer input[type=text]{
-  flex:1;
-  min-width:0;
-  margin:0;
-}
-.tools{
-  display:flex;
-  flex-wrap:wrap;
-  gap:7px;
-  margin:10px 0;
-}
+.composer{display:flex;gap:8px;align-items:center}
+.composer input[type=text]{flex:1;min-width:0;margin:0}
+.tools{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0}
 .tool-button{
   background:#edf4fb;
   color:#174b80;
   border:1px solid #d5e3f2;
-}
-#fileInput{display:none}
-#filePreview{
-  font-size:13px;
-  color:#1769aa;
-  margin:8px 0;
-  overflow-wrap:anywhere;
-}
-#uploadProgress{
-  width:100%;
-  height:8px;
-  margin:8px 0;
 }
 #emojiPanel{
   display:flex;
@@ -229,12 +195,9 @@ select{
       <p class="status">جارٍ تحميل المحادثة...</p>
     </div>
 
-    <div id="filePreview"></div>
-    <progress id="uploadProgress" class="hidden" value="0" max="100"></progress>
-
     <div class="tools">
-      <button class="tool-button" onclick="document.getElementById('fileInput').click()">
-        <span>📎 إرفاق صورة أو فيديو</span>
+      <button class="tool-button" onclick="attachmentNotice()">
+        📎 إرفاق صورة أو فيديو
       </button>
 
       <button class="tool-button" onclick="toggleEmoji()">
@@ -256,13 +219,6 @@ select{
       <button class="emoji" onclick="addEmoji('🔥')">🔥</button>
       <button class="emoji" onclick="addEmoji('✨')">✨</button>
     </div>
-
-    <input
-      id="fileInput"
-      type="file"
-      accept="image/*,video/mp4,video/webm,video/quicktime"
-      onchange="selectAttachment(event)"
-    >
 
     <div class="composer">
       <input
@@ -296,18 +252,7 @@ import {
   serverTimestamp
 } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
 
-import {
-  getStorage,
-  ref,
-  uploadBytesResumable,
-  getDownloadURL
-} from "https://www.gstatic.com/firebasejs/11.0.1/firebase-storage.js";
-
-
-const storage = getStorage();
-
 let student = null;
-let selectedFile = null;
 let stopMessages = null;
 
 
@@ -367,6 +312,7 @@ window.startChat = async function(){
   }catch(error){
 
     console.error(error);
+
     showRegisterError(
       "تعذر فتح المحادثة. تأكد من إعدادات Firebase وقواعد Firestore."
     );
@@ -383,13 +329,15 @@ window.startChat = async function(){
 
 // رسالة خطأ التسجيل
 function showRegisterError(message){
+
   const box = document.getElementById("registerStatus");
   box.textContent = message;
   box.classList.remove("hidden");
+
 }
 
 
-// الاستماع إلى الرسائل
+// الاستماع إلى الرسائل الجديدة والقديمة
 function startMessagesListener(){
 
   if(stopMessages) stopMessages();
@@ -405,7 +353,10 @@ function startMessagesListener(){
     box.innerHTML = "";
 
     if(snapshot.empty){
-      box.innerHTML = '<p class="status">مرحبًا بك! اكتب رسالتك للإدارة.</p>';
+
+      box.innerHTML =
+        '<p class="status">مرحبًا بك! اكتب رسالتك للإدارة.</p>';
+
       return;
     }
 
@@ -419,18 +370,22 @@ function startMessagesListener(){
         "message " + (data.sender === "admin" ? "admin" : "student");
 
       const sender = document.createElement("strong");
+
       sender.textContent =
         data.sender === "admin" ? "إدارة الأكاديمية" : "أنت";
 
       message.appendChild(sender);
 
       if(data.text){
+
         const text = document.createElement("div");
         text.className = "message-text";
         text.textContent = data.text;
         message.appendChild(text);
+
       }
 
+      // عرض المرفقات القديمة إن وجدت
       if(data.attachmentUrl){
 
         if(data.attachmentType === "image"){
@@ -459,7 +414,10 @@ function startMessagesListener(){
       time.className = "message-time";
 
       if(data.createdAt && data.createdAt.toDate){
-        time.textContent = data.createdAt.toDate().toLocaleString("ar-EG");
+
+        time.textContent =
+          data.createdAt.toDate().toLocaleString("ar-EG");
+
       }
 
       message.appendChild(time);
@@ -472,6 +430,7 @@ function startMessagesListener(){
   },(error)=>{
 
     console.error("Messages error:",error);
+
     document.getElementById("chatStatus").textContent =
       "حدث خطأ في تحميل الرسائل. راجع قواعد Firestore.";
 
@@ -480,43 +439,15 @@ function startMessagesListener(){
 }
 
 
-// اختيار صورة أو فيديو
-window.selectAttachment = function(event){
+// زر المرفقات
+window.attachmentNotice = function(){
 
-  const file = event.target.files[0];
-
-  if(!file) return;
-
-  const isImage = file.type.startsWith("image/");
-  const isVideo = file.type.startsWith("video/");
-
-  if(!isImage && !isVideo){
-    alert("المسموح به الصور والفيديوهات فقط.");
-    event.target.value = "";
-    return;
-  }
-
-  if(isImage && file.size > 10 * 1024 * 1024){
-    alert("حجم الصورة يجب ألا يزيد عن 10 ميجابايت.");
-    event.target.value = "";
-    return;
-  }
-
-  if(isVideo && file.size > 50 * 1024 * 1024){
-    alert("حجم الفيديو يجب ألا يزيد عن 50 ميجابايت.");
-    event.target.value = "";
-    return;
-  }
-
-  selectedFile = file;
-
-  document.getElementById("filePreview").textContent =
-    "المرفق المحدد: " + file.name;
+  alert("إرسال الصور والفيديوهات غير متاح حاليًا، وسيتم تفعيله لاحقًا.");
 
 };
 
 
-// إرسال الرسالة
+// إرسال الرسائل النصية فقط
 window.sendMessage = async function(){
 
   if(!student) return;
@@ -524,7 +455,7 @@ window.sendMessage = async function(){
   const input = document.getElementById("messageInput");
   const text = input.value.trim();
 
-  if(!text && !selectedFile) return;
+  if(!text) return;
 
   const button = document.getElementById("sendButton");
   const status = document.getElementById("chatStatus");
@@ -534,77 +465,16 @@ window.sendMessage = async function(){
 
   try{
 
-    let attachmentUrl = null;
-    let attachmentType = null;
-    let attachmentName = null;
-
-    if(selectedFile){
-
-      const file = selectedFile;
-
-      attachmentType = file.type.startsWith("image/") ? "image" : "video";
-      attachmentName = file.name;
-
-      const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
-
-      const filePath =
-        "supportChats/" + student.uid + "/" +
-        Date.now() + "_" + safeName;
-
-      const fileRef = ref(storage,filePath);
-
-      const uploadTask = uploadBytesResumable(fileRef,file);
-
-      const progress = document.getElementById("uploadProgress");
-      progress.classList.remove("hidden");
-
-      await new Promise((resolve,reject)=>{
-
-        uploadTask.on("state_changed",
-
-          (snapshot)=>{
-
-            progress.value =
-              (snapshot.bytesTransferred / snapshot.totalBytes) * 100;
-
-            status.textContent =
-              "جارٍ رفع المرفق: " + Math.round(progress.value) + "%";
-
-          },
-
-          reject,
-
-          resolve
-
-        );
-
-      });
-
-      attachmentUrl = await getDownloadURL(uploadTask.snapshot.ref);
-
-      progress.classList.add("hidden");
-      progress.value = 0;
-
-    }
-
     await addDoc(
       collection(db,"supportChats",student.uid,"messages"),
       {
         sender:"student",
         text:text,
-        createdAt:serverTimestamp(),
-        attachmentUrl:attachmentUrl,
-        attachmentType:attachmentType,
-        attachmentName:attachmentName
+        createdAt:serverTimestamp()
       }
     );
 
     input.value = "";
-    selectedFile = null;
-
-    document.getElementById("fileInput").value = "";
-    document.getElementById("filePreview").textContent = "";
-
     status.textContent = "تم إرسال الرسالة بنجاح.";
 
   }catch(error){
@@ -612,13 +482,12 @@ window.sendMessage = async function(){
     console.error("Send message error:",error);
 
     status.textContent =
-      "فشل الإرسال. تأكد من إعدادات Firebase Storage وقواعد Firestore.";
-
-    document.getElementById("uploadProgress").classList.add("hidden");
+      "فشل إرسال الرسالة. تأكد من اتصال الإنترنت وقواعد Firestore.";
 
   }finally{
 
     button.disabled = false;
+    input.focus();
 
   }
 
@@ -657,30 +526,40 @@ window.changeBackground = function(){
     backgrounds[value] || backgrounds.blue;
 
   try{
+
     localStorage.setItem("academyChatBackground",value);
+
   }catch(error){
+
     console.log(error);
+
   }
 
 };
 
+
+// استعادة الخلفية المحفوظة
 try{
 
   const savedBackground =
     localStorage.getItem("academyChatBackground");
 
   if(savedBackground && backgrounds[savedBackground]){
+
     document.getElementById("backgroundSelect").value = savedBackground;
+
     document.getElementById("messages").style.background =
       backgrounds[savedBackground];
+
   }
 
 }catch(error){
+
   console.log(error);
+
 }
 
 </script>
 
 </body>
 </html>
-
