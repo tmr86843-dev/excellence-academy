@@ -430,8 +430,25 @@ footer a { color: white; }
     }, 3000);
   });
 
+  function onFirstUserInteraction() {
+    if (!introFinished || audioStarted) return;
+    tryWelcomeAudio();
+    if (audioStarted) {
+      ["pointerdown", "keydown", "touchstart"].forEach(function (eventName) {
+        document.removeEventListener(eventName, onFirstUserInteraction);
+      });
+    }
+  }
+
   ["pointerdown", "keydown", "touchstart"].forEach(function (eventName) {
-    document.addEventListener(eventName, tryWelcomeAudio, { once: true, passive: true });
+    document.addEventListener(eventName, onFirstUserInteraction, { passive: true });
+  });
+
+  welcomeAudio.addEventListener("playing", function () {
+    audioStarted = true;
+    ["pointerdown", "keydown", "touchstart"].forEach(function (eventName) {
+      document.removeEventListener(eventName, onFirstUserInteraction);
+    });
   });
 })();
 </script>>
