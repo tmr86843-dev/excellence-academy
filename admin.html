@@ -205,6 +205,12 @@ button:disabled{opacity:.5;cursor:not-allowed}
       <label>رابط ملف PDF</label>
       <input id="lessonPdf" type="url" placeholder="رابط ملف PDF">
 
+      <label>أسئلة اختبار الكتاب (5 أسئلة)</label>
+      <textarea id="lessonQuiz" placeholder="اكتب كل سؤال في سطر بهذا الشكل:
+السؤال|اختيار 1|اختيار 2|اختيار 3|اختيار 4|رقم الإجابة الصحيحة من 1 إلى 4
+كرر ذلك في 5 أسطر."></textarea>
+      <p class="status">يمكن تركه فارغًا مؤقتًا، لكن لن يظهر اختبار للكتاب إلا بعد إضافة الأسئلة.</p>
+
       <button onclick="addLesson()">حفظ الدرس</button>
 
       <div id="lessonMessage" class="message hidden"></div>
@@ -540,16 +546,32 @@ window.addLesson = async function() {
   const text = document.getElementById("lessonText").value.trim();
   const video = document.getElementById("lessonVideo").value.trim();
   const pdf = document.getElementById("lessonPdf").value.trim();
+  const quizText = document.getElementById("lessonQuiz").value.trim();
+  let quiz = [];
+  if (quizText) {
+    const lines = quizText.split("\n").map(line => line.trim()).filter(Boolean);
+    if (lines.length !== 5) return alert("الاختبار يجب أن يحتوي على 5 أسئلة بالضبط.");
+    for (const line of lines) {
+      const parts = line.split("|").map(part => part.trim());
+      if (parts.length !== 6 || parts.slice(0,5).some(part => !part)) {
+        return alert("راجع تنسيق الأسئلة: السؤال ثم 4 اختيارات ثم رقم الإجابة الصحيحة، وافصل بينها بعلامة |");
+      }
+      const correct = Number(parts[5]) - 1;
+      if (!Number.isInteger(correct) || correct < 0 || correct > 3) return alert("رقم الإجابة الصحيحة يجب أن يكون من 1 إلى 4.");
+      quiz.push({q:parts[0],a:parts.slice(1,5),c:correct});
+    }
+  }
   if (!subject || !title) return alert("اختر المادة واكتب عنوان الدرس.");
   try {
     await addDoc(collection(db,"lessons"),{
-      subject,title,text,video,pdf,createdAt:new Date().toISOString()
+      subject,title,text,video,pdf,quiz,createdAt:new Date().toISOString()
     });
     document.getElementById("lessonTitle").value = "";
     document.getElementById("lessonText").value = "";
     document.getElementById("lessonVideo").value = "";
     document.getElementById("lessonPdf").value = "";
-    showMessage("lessonMessage","تم حفظ الدرس بنجاح.");
+    document.getElementById("lessonQuiz").value = "";
+    showMessage("lessonMessage",quiz.length ? "تم حفظ الدرس واختباره بنجاح." : "تم حفظ الدرس. أضف اختبارًا له عند تحديثه.");
     await loadLessons();
   } catch (error) {
     console.error(error);
