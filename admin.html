@@ -281,7 +281,7 @@ import { db, auth } from "./firebase.js";
 
 import {
   collection, collectionGroup, addDoc, getDocs, query, orderBy, onSnapshot,
-  doc, getDoc, setDoc, deleteDoc, serverTimestamp
+  doc, getDoc, setDoc, updateDoc, deleteDoc, serverTimestamp
 } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
 
 import {
@@ -598,6 +598,12 @@ async function loadLessons() {
       title.textContent = (data.subject || "بدون مادة") + " — " + (data.title || "درس بدون عنوان");
       row.appendChild(title);
       if (canManageLessons()) {
+        const quizButton = document.createElement("button");
+        quizButton.textContent = data.quiz && data.quiz.length === 5 ? "تعديل اختبار الكتاب" : "إضافة اختبار الكتاب";
+        quizButton.className = "success";
+        quizButton.style.cssText = "float:left;margin-left:8px";
+        quizButton.onclick = () => saveLessonQuiz(item.id, data.quiz || []);
+        row.appendChild(quizButton);
         const del = document.createElement("button");
         del.textContent = "حذف الدرس";
         del.className = "danger";
@@ -610,6 +616,33 @@ async function loadLessons() {
   } catch (error) {
     console.error(error);
     list.textContent = "تعذر تحميل الدروس.";
+  }
+}
+
+async function saveLessonQuiz(id, existingQuiz) {
+  if (!canManageLessons()) return;
+  const example = (existingQuiz || []).length === 5
+    ? existingQuiz.map(q => [q.q,...q.a,String(q.c+1)].join("|")).join("\n")
+    : "السؤال|اختيار 1|اختيار 2|اختيار 3|اختيار 4|رقم الإجابة الصحيحة من 1 إلى 4";
+  const raw = prompt("اكتب 5 أسئلة، كل سؤال في سطر، وافصل بين السؤال والاختيارات بعلامة |.\nمثال:\n"+example, example);
+  if (raw === null) return;
+  const lines = raw.split("\n").map(line => line.trim()).filter(Boolean);
+  if (lines.length !== 5) return alert("يجب إدخال 5 أسئلة بالضبط.");
+  const quiz = [];
+  for (const line of lines) {
+    const parts = line.split("|").map(part => part.trim());
+    if (parts.length !== 6 || parts.slice(0,5).some(part => !part)) return alert("راجع تنسيق كل سؤال: السؤال و4 اختيارات ورقم الإجابة الصحيحة.");
+    const correct = Number(parts[5])-1;
+    if (!Number.isInteger(correct) || correct < 0 || correct > 3) return alert("رقم الإجابة الصحيحة يجب أن يكون من 1 إلى 4.");
+    quiz.push({q:parts[0],a:parts.slice(1,5),c:correct});
+  }
+  try {
+    await updateDoc(doc(db,"lessons",id),{quiz});
+    showMessage("lessonMessage","تم حفظ اختبار الكتاب بنجاح.");
+    await loadLessons();
+  } catch (error) {
+    console.error(error);
+    showMessage("lessonMessage","تعذر حفظ الاختبار. قد تحتاج قواعد Firestore للسماح بحقل quiz.");
   }
 }
 
