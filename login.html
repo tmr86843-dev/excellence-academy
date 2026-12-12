@@ -43,7 +43,7 @@ import {auth,db} from "./firebase.js";
 import {createUserWithEmailAndPassword,signInWithEmailAndPassword,onAuthStateChanged,setPersistence,browserLocalPersistence,browserSessionPersistence,updateProfile} from "https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js";
 import {doc,getDoc,setDoc,serverTimestamp} from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
 const form=document.getElementById("authForm"),nameWrap=document.getElementById("nameWrap"),nameInput=document.getElementById("studentName"),emailInput=document.getElementById("email"),passwordInput=document.getElementById("password"),button=document.getElementById("submitButton"),status=document.getElementById("status"),switchMode=document.getElementById("switchMode");
-let createMode=true,redirecting=false;
+let createMode=true,redirecting=false,submitting=false;
 function setMode(create){
  createMode=create;nameWrap.hidden=!create;
  document.getElementById("introText").textContent=create?"أنشئ حسابك مرة واحدة، واحتفظ بدخولك على هذا الجهاز.":"أدخل بيانات حسابك للعودة إلى منصة التفوق.";
@@ -53,14 +53,14 @@ function setMode(create){
 }
 switchMode.addEventListener("click",()=>setMode(!createMode));
 onAuthStateChanged(auth,user=>{
- if(user&&!redirecting){redirecting=true;location.replace("./index.html");}
+ if(user&&!redirecting&&!submitting){redirecting=true;location.replace("./index.html");}
 });
 form.addEventListener("submit",async event=>{
  event.preventDefault();status.textContent="";
  const email=emailInput.value.trim().toLowerCase(),password=passwordInput.value,name=nameInput.value.trim();
  if(createMode&&(name.length<2||name.length>60)){status.textContent="اكتب اسمًا صحيحًا من حرفين إلى 60 حرفًا.";return;}
  if(password.length<6){status.textContent="كلمة المرور يجب ألا تقل عن 6 أحرف.";return;}
- button.disabled=true;
+ button.disabled=true;submitting=true;
  try{
   const persistence=document.getElementById("remember").checked?browserLocalPersistence:browserSessionPersistence;
   await setPersistence(auth,persistence);
@@ -79,7 +79,7 @@ form.addEventListener("submit",async event=>{
  }catch(error){
   const messages={"auth/email-already-in-use":"هذا البريد مسجل بالفعل. اختر تسجيل الدخول.","auth/invalid-email":"البريد الإلكتروني غير صحيح.","auth/weak-password":"كلمة المرور ضعيفة؛ استخدم 6 أحرف على الأقل.","auth/invalid-credential":"البريد الإلكتروني أو كلمة المرور غير صحيحة.","auth/user-not-found":"لا يوجد حساب بهذا البريد. أنشئ حسابًا جديدًا أولًا.","auth/wrong-password":"كلمة المرور غير صحيحة.","auth/too-many-requests":"محاولات كثيرة. انتظر قليلًا ثم حاول.","auth/network-request-failed":"تحقق من اتصال الإنترنت."};
   status.style.color="#b42318";status.textContent=messages[error.code]||"تعذر إكمال العملية: "+(error.code||"خطأ غير معروف");
- }finally{button.disabled=false;}
+ }finally{button.disabled=false;submitting=false;}
 });
 </script>
 </body>
