@@ -56,7 +56,7 @@ window.emailLogin=async function(){
   let profile;
   if(snap.exists()){profile=snap.data();}
   else{
-   profile={ownerUid:user.uid,displayName:name,email:user.email,phone:"",createdAt:new Date()};
+   profile={ownerUid:user.uid,displayName:name,phone:"",createdAt:new Date()};
    await setDoc(profileRef,profile);
   }
   localStorage.setItem("academyUid",user.uid);
