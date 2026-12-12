@@ -5,10 +5,10 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#07142f">
-<meta name="description" content="أكاديمية النخبة التعليمية - منصة للتعلم والاختبارات">
+<meta name="description" content="منصة التفوق - منصة للتعلم والاختبارات">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" type="image/svg+xml" href="./academy-icon.svg">
-<title>أكاديمية النخبة التعليمية</title>
+<title>منصة التفوق</title>
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -21,7 +21,7 @@ body {
   margin: 0;
   font-family: 'Cairo', Tahoma, Arial, sans-serif;
   background-color: #f3f6fc;
-  background-image: linear-gradient(rgba(5,18,42,.48),rgba(5,18,42,.48)),url("./academy-background.png");
+  background-image: linear-gradient(rgba(5,18,42,.48),rgba(5,18,42,.48)),url("./academy-background(2).png");
   background-size: cover;
   background-position: center center;
   background-attachment: fixed;
@@ -329,7 +329,7 @@ footer a { color: white; }
   <div class="hadith-source">رواه مسلم</div>
   <div class="welcome">
     مرحبًا بكم في<br>
-    أكاديمية النخبة التعليمية
+    منصة التفوق
   </div>
 </div>
 
@@ -338,7 +338,7 @@ footer a { color: white; }
     <div class="brand">
       <div class="logo">🎓</div>
       <div>
-        <h2>أكاديمية النخبة</h2>
+        <h2>منصة التفوق</h2>
         <small>أكاديمية تعليمية</small>
       </div>
     </div>
@@ -356,7 +356,7 @@ footer a { color: white; }
   <a href="#home">الرئيسية</a>
   <a href="#subjects">المواد</a>
   <a href="#about">عن المنصة</a>
-  <a href="community.html">💬 مجتمع النخبة</a>
+  <a href="community.html">💬 مجتمع التفوق</a>
   <a href="student.html">👤 لوحة الطالب</a>
   <a href="lectures.html">📚 المحاضرات</a>
   <a href="third-secondary.html">🎓 ثالثة ثانوي</a>
@@ -365,7 +365,7 @@ footer a { color: white; }
 </nav>
 
 <section class="hero" id="home">
-  <h1>أكاديمية النخبة التعليمية ترحب بكم 👋</h1>
+  <h1>منصة التفوق ترحب بكم 👋</h1>
   <p>تعلم مهارات جديدة، وراجع دروسك، واختبر معلوماتك في مكان واحد.</p>
 
   <input
@@ -391,7 +391,7 @@ footer a { color: white; }
 </section>
 
 <section class="info" id="about">
-  <h3>🌟 عن أكاديمية النخبة</h3>
+  <h3>🌟 عن منصة التفوق</h3>
   <p>
     منصة تعليمية تهدف إلى مساعدة الطلاب على التعلم
     وتطوير مهاراتهم والوصول إلى مستوى أفضل من المعرفة.
@@ -399,7 +399,7 @@ footer a { color: white; }
 </section>
 
 <footer>
-  <p>أكاديمية النخبة التعليمية</p>
+  <p>منصة التفوق</p>
   <p>جميع الحقوق محفوظة © 2026</p>
   <div style="padding:15px;">
     <a href="admin.html">🔐 دخول الإدارة</a>
@@ -407,58 +407,6 @@ footer a { color: white; }
 </footer>
 
 <script>
-(function () {
-  const intro = document.getElementById("intro");
-  const welcomeAudio = new Audio("./academy_welcome_clean.mp3");
-  welcomeAudio.preload = "auto";
-  let introFinished = false;
-  let audioStarted = false;
-
-  function tryWelcomeAudio() {
-    if (!introFinished || audioStarted) return;
-    welcomeAudio.currentTime = 0;
-    const result = welcomeAudio.play();
-    if (result && typeof result.then === "function") {
-      result.then(() => {
-        audioStarted = true;
-      }).catch(() => {
-        // بعض المتصفحات تمنع التشغيل التلقائي؛ ستتم إعادة المحاولة
-        // تلقائيًا عند أول تفاعل عادي من الزائر مع الصفحة.
-      });
-    }
-  }
-
-  window.addEventListener("load", function () {
-    setTimeout(function () {
-      intro.classList.add("hide");
-      setTimeout(function () {
-        introFinished = true;
-        tryWelcomeAudio();
-      }, 850);
-    }, 3000);
-  });
-
-  function onFirstUserInteraction() {
-    if (!introFinished || audioStarted) return;
-    tryWelcomeAudio();
-    if (audioStarted) {
-      ["pointerdown", "keydown", "touchstart"].forEach(function (eventName) {
-        document.removeEventListener(eventName, onFirstUserInteraction);
-      });
-    }
-  }
-
-  ["pointerdown", "keydown", "touchstart"].forEach(function (eventName) {
-    document.addEventListener(eventName, onFirstUserInteraction, { passive: true });
-  });
-
-  welcomeAudio.addEventListener("playing", function () {
-    audioStarted = true;
-    ["pointerdown", "keydown", "touchstart"].forEach(function (eventName) {
-      document.removeEventListener(eventName, onFirstUserInteraction);
-    });
-  });
-})();
 </script>>
 
 <script type="module">
