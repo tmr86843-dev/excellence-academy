@@ -265,7 +265,7 @@ window.startChat=async function(){
   catch(error){if(error.code==="auth/email-already-in-use")student=(await signInWithEmailAndPassword(auth,email,password)).user;else throw error;}
   const ref=doc(db,"supportChats",student.uid),snap=await getDoc(ref);
   let profile;
-  if(!snap.exists()){profile={ownerUid:student.uid,displayName:name,email:student.email,phone:"",createdAt:serverTimestamp()};await setDoc(ref,profile);}
+  if(!snap.exists()){profile={ownerUid:student.uid,displayName:name,phone:"",createdAt:serverTimestamp()};await setDoc(ref,profile);}
   else profile=snap.data();
   document.getElementById("studentName").value=profile.displayName||name;
   localStorage.setItem("academyUid",student.uid);
