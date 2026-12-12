@@ -89,7 +89,7 @@ async function showDashboard(user,profile){
  document.getElementById("panel").classList.remove("hide");
 }
 onAuthStateChanged(auth,async user=>{
- if(!user)return;
+ if(!user||user.isAnonymous)return;
  try{
   const snap=await getDoc(doc(db,"supportChats",user.uid));
   const profile=snap.exists()?snap.data():{displayName:user.displayName||localStorage.getItem("academyStudentName")||"طالب الأكاديمية"};
