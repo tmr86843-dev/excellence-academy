@@ -2,7 +2,9 @@
 <html lang="ar" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>الاختبارات - أكاديمية التفوق</title><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet"><style>
 *{box-sizing:border-box}body{margin:0;background:#f2f6fc;color:#17324f;font-family:Cairo,Tahoma,sans-serif}header{background:#102b50;color:white;text-align:center;padding:24px}main{max-width:850px;margin:20px auto;padding:14px}.card{background:white;padding:18px;border-radius:14px;margin:13px 0;box-shadow:0 3px 14px #0000000b}.question{padding:14px;border-bottom:1px solid #e6edf5}.question label{display:block;padding:6px;cursor:pointer}button,.back{font:inherit;background:#175cd3;color:white;border:0;padding:11px 16px;border-radius:9px;cursor:pointer;text-decoration:none;display:inline-block}.result{font-weight:700;font-size:19px;color:#175cd3}
 </style></head><body><header><h1>📝 الاختبارات الإلكترونية</h1><p>اختبر معلوماتك واحصل على نتيجتك فورًا</p></header><main><div class="card"><h2>اختبار أساسيات الحاسب والبرمجة</h2><p>5 أسئلة — درجة النجاح 70%</p><div id="questions"></div><button onclick="submitExam()">إنهاء الاختبار وتصحيح الإجابات</button><p id="result" class="result"></p><p id="certificateLink"></p><a class="back" href="student.html">لوحة الطالب</a></div></main>
-<script>
+<script type="module">
+import { db, ensureAnonymousLogin } from "./firebase.js";
+import { doc, getDoc, collection, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
 const quiz=[
 {q:"ما الوظيفة الأساسية للحاسب؟",a:["معالجة البيانات","زراعة النباتات","توليد الكهرباء فقط"],correct:0},
 {q:"ما المقصود بالخوارزمية؟",a:["مجموعة خطوات مرتبة لحل مشكلة","نوع من الشاشات","لغة طبيعية فقط"],correct:0},
@@ -21,5 +23,26 @@ window.submitExam=function(){
  const old=Number(localStorage.getItem("academyBestScore_"+key)||0);if(percent>old)localStorage.setItem("academyBestScore_"+key,String(percent));
  document.getElementById("result").textContent="نتيجتك: "+score+" من "+quiz.length+" ("+percent+"%). "+(percent>=70?"أحسنت! اجتزت الاختبار.":"حاول المراجعة ثم أعد المحاولة.");
  document.getElementById("certificateLink").innerHTML=percent>=70?'<a class="back" href="certificate.html">عرض شهادة الإنجاز</a>':"";
+ saveExamResult(score,percent,key);
 };
+async function saveExamResult(score,percent,key){
+ const result=document.getElementById("result");
+ try{
+  const student=await ensureAnonymousLogin();
+  if(!key||key==="device"||key!==student.uid){
+   result.textContent += " افتح لوحة الطالب وسجّل دخولك أولًا حتى تُحفظ نتيجتك في سجل الإدارة.";
+   return;
+  }
+  const profile=await getDoc(doc(db,"supportChats",student.uid));
+  const studentName=profile.exists()?(profile.data().displayName||localStorage.getItem("academyStudentName")||"طالب الأكاديمية"):(localStorage.getItem("academyStudentName")||"طالب الأكاديمية");
+  await addDoc(collection(db,"examResults"),{
+   studentUid:student.uid,studentName,examTitle:"اختبار أساسيات الحاسب والبرمجة",
+   score,total:quiz.length,percent,passed:percent>=70,createdAt:serverTimestamp()
+  });
+  result.textContent += " تم حفظ نتيجتك في سجل الإدارة.";
+ }catch(error){
+  console.error("Save exam result error:",error);
+  result.textContent += " تعذر حفظ النتيجة في سجل الإدارة؛ تحقق من قواعد Firestore والاتصال.";
+ }
+}
 </script></body></html>
