@@ -321,6 +321,7 @@ function applyPermissions() {
   document.getElementById("lessonPdf").disabled = !canManageLessons();
   document.querySelector('#adminContent button[onclick="addLesson()"]').disabled = !canManageLessons();
   document.getElementById("studentSupportSection").classList.toggle("hidden", currentRole !== "owner");
+  document.getElementById("examResultsSection").classList.toggle("hidden", currentRole !== "owner");
   document.getElementById("roleWelcome").textContent =
     currentRole === "owner" ? "تم تسجيل الدخول بصلاحيات المالك الكاملة." : "تم تسجيل الدخول كمشرف. المحادثات الخاصة بالطلاب غير متاحة لهذا الحساب.";
 }
