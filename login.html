@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#102b50">
+<title>تسجيل الدخول - منصة التفوق</title>
+<link rel="icon" href="./academy-icon.svg">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:18px;font-family:Cairo,Tahoma,sans-serif;background:linear-gradient(#07142f99,#07142fbb),url("./academy-background(2).png") center/cover fixed;color:#17324f}
+.card{width:min(100%,460px);background:#fff;border-radius:22px;padding:26px;box-shadow:0 18px 55px #0005}
+.logo{text-align:center;font-size:42px}.card h1{text-align:center;color:#173b70;margin:5px 0}.sub{text-align:center;color:#64748b;font-size:14px;line-height:1.8}
+label{display:block;font-weight:700;margin:13px 0 5px}input{width:100%;padding:13px;border:1px solid #cbd5e1;border-radius:10px;font:inherit}
+button{width:100%;padding:13px;border:0;border-radius:10px;background:#175cd3;color:white;font:700 16px Cairo;cursor:pointer;margin-top:15px}
+button:disabled{opacity:.55}.switch{text-align:center;margin-top:17px;color:#175cd3;cursor:pointer;font-weight:700}.status{min-height:26px;color:#b42318;font-size:13px;line-height:1.7;margin-top:10px}.remember{display:flex;align-items:center;gap:8px;font-size:13px;color:#475569;margin-top:12px}.remember input{width:auto}
+.home{text-align:center;margin-top:16px}.home a{color:#175cd3}
+</style>
+</head>
+<body>
+<main class="card">
+  <div class="logo">🎓</div>
+  <h1>منصة التفوق</h1>
+  <p class="sub" id="introText">سجّل دخولك مرة واحدة، وسيظل حسابك محفوظًا على هذا الجهاز.</p>
+  <form id="authForm">
+    <div id="nameWrap">
+      <label for="studentName">اسم الطالب</label>
+      <input id="studentName" autocomplete="name" maxlength="60" placeholder="اكتب اسمك">
+    </div>
+    <label for="email">البريد الإلكتروني</label>
+    <input id="email" type="email" autocomplete="username" required placeholder="example@email.com">
+    <label for="password">كلمة المرور</label>
+    <input id="password" type="password" autocomplete="current-password" minlength="6" required placeholder="6 أحرف على الأقل">
+    <label class="remember"><input id="remember" type="checkbox" checked> تذكرني على هذا الجهاز</label>
+    <button id="submitButton" type="submit">إنشاء حساب جديد</button>
+  </form>
+  <div class="switch" id="switchMode">لديك حساب بالفعل؟ تسجيل الدخول</div>
+  <div class="status" id="status" role="status" aria-live="polite"></div>
+  <div class="home"><a href="./index.html">العودة إلى الرئيسية</a></div>
+</main>
+<script type="module">
+import {auth,db} from "./firebase.js";
+import {createUserWithEmailAndPassword,signInWithEmailAndPassword,onAuthStateChanged,setPersistence,browserLocalPersistence,browserSessionPersistence,updateProfile} from "https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js";
+import {doc,getDoc,setDoc,serverTimestamp} from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
+const form=document.getElementById("authForm"),nameWrap=document.getElementById("nameWrap"),nameInput=document.getElementById("studentName"),emailInput=document.getElementById("email"),passwordInput=document.getElementById("password"),button=document.getElementById("submitButton"),status=document.getElementById("status"),switchMode=document.getElementById("switchMode");
+let createMode=true,redirecting=false;
+function setMode(create){
+ createMode=create;nameWrap.hidden=!create;
+ document.getElementById("introText").textContent=create?"أنشئ حسابك مرة واحدة، واحتفظ بدخولك على هذا الجهاز.":"أدخل بيانات حسابك للعودة إلى منصة التفوق.";
+ button.textContent=create?"إنشاء حساب جديد":"تسجيل الدخول";
+ switchMode.textContent=create?"لديك حساب بالفعل؟ تسجيل الدخول":"ليس لديك حساب؟ إنشاء حساب جديد";
+ passwordInput.autocomplete=create?"new-password":"current-password";status.textContent="";
+}
+switchMode.addEventListener("click",()=>setMode(!createMode));
+onAuthStateChanged(auth,user=>{
+ if(user&&!redirecting){redirecting=true;location.replace("./index.html");}
+});
+form.addEventListener("submit",async event=>{
+ event.preventDefault();status.textContent="";
+ const email=emailInput.value.trim().toLowerCase(),password=passwordInput.value,name=nameInput.value.trim();
+ if(createMode&&(name.length<2||name.length>60)){status.textContent="اكتب اسمًا صحيحًا من حرفين إلى 60 حرفًا.";return;}
+ if(password.length<6){status.textContent="كلمة المرور يجب ألا تقل عن 6 أحرف.";return;}
+ button.disabled=true;
+ try{
+  const persistence=document.getElementById("remember").checked?browserLocalPersistence:browserSessionPersistence;
+  await setPersistence(auth,persistence);
+  let user;
+  if(createMode){
+   const credential=await createUserWithEmailAndPassword(auth,email,password);user=credential.user;
+   await updateProfile(user,{displayName:name});
+   const profileRef=doc(db,"supportChats",user.uid);
+   const existing=await getDoc(profileRef);
+   if(!existing.exists()) await setDoc(profileRef,{ownerUid:user.uid,displayName:name,phone:"",createdAt:serverTimestamp()});
+  }else{
+   user=(await signInWithEmailAndPassword(auth,email,password)).user;
+  }
+  status.style.color="#16834a";status.textContent="تم بنجاح، جارٍ فتح المنصة...";
+  redirecting=true;location.replace("./index.html");
+ }catch(error){
+  const messages={"auth/email-already-in-use":"هذا البريد مسجل بالفعل. اختر تسجيل الدخول.","auth/invalid-email":"البريد الإلكتروني غير صحيح.","auth/weak-password":"كلمة المرور ضعيفة؛ استخدم 6 أحرف على الأقل.","auth/invalid-credential":"البريد الإلكتروني أو كلمة المرور غير صحيحة.","auth/user-not-found":"لا يوجد حساب بهذا البريد. أنشئ حسابًا جديدًا أولًا.","auth/wrong-password":"كلمة المرور غير صحيحة.","auth/too-many-requests":"محاولات كثيرة. انتظر قليلًا ثم حاول.","auth/network-request-failed":"تحقق من اتصال الإنترنت."};
+  status.style.color="#b42318";status.textContent=messages[error.code]||"تعذر إكمال العملية: "+(error.code||"خطأ غير معروف");
+ }finally{button.disabled=false;}
+});
+</script>
+</body>
+</html>
