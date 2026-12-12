@@ -53,7 +53,7 @@ function setMode(create){
 }
 switchMode.addEventListener("click",()=>setMode(!createMode));
 onAuthStateChanged(auth,user=>{
- if(user&&!redirecting&&!submitting){redirecting=true;location.replace("./index.html");}
+ if(user&&!user.isAnonymous&&!redirecting&&!submitting){redirecting=true;location.replace("./index.html");}
 });
 form.addEventListener("submit",async event=>{
  event.preventDefault();status.textContent="";
