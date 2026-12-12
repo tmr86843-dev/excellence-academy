@@ -313,7 +313,7 @@ window.confirmPhone=async function(){
     const chatRef=doc(db,"supportChats",student.uid);
     const chatSnap=await getDoc(chatRef);
     if(!chatSnap.exists()){
-      await setDoc(chatRef,{ownerUid:student.uid,displayName:name,phone:verifiedPhone,phoneVerified:true,createdAt:serverTimestamp()});
+      await setDoc(chatRef,{ownerUid:student.uid,displayName:name,phone:verifiedPhone,createdAt:serverTimestamp()});
     }
     const profile=chatSnap.exists()?chatSnap.data():{displayName:name,phone:verifiedPhone};
     document.getElementById("studentName").value=profile.displayName||name;
