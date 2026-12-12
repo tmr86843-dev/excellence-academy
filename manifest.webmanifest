@@ -1,0 +1,22 @@
+{
+  "id": "./",
+  "name": "أكاديمية التفوق التعليمية",
+  "short_name": "أكاديمية التفوق",
+  "description": "منصة أكاديمية التفوق التعليمية",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f3f6fc",
+  "theme_color": "#102b50",
+  "icons": [
+    {
+      "src": "./academy-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
