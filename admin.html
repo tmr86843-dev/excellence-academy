@@ -4,131 +4,120 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>لوحة إدارة منصة التفوق</title>
+<title>لوحة إدارة أكاديمية التفوق</title>
 
-<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
 <style>
 *{box-sizing:border-box}
-
 body{
   margin:0;
-  padding:15px;
-  font-family:'Cairo',Tahoma,Arial;
-  background:#f1f5fb;
-  color:#173b70;
+  font-family:'Cairo',sans-serif;
+  background:#f2f5fb;
+  color:#1e293b;
 }
-
 header{
-  background:linear-gradient(135deg,#102b50,#175cd3);
+  background:linear-gradient(135deg,#123b70,#1769aa);
   color:white;
-  padding:25px 15px;
+  padding:20px;
   text-align:center;
-  border-radius:16px;
 }
-
 header h1{margin:0;font-size:23px}
-header p{margin:8px 0 0;color:#dce8ff}
-
-.container{
-  max-width:650px;
-  margin:20px auto;
-}
-
+.container{max-width:1100px;margin:25px auto;padding:15px}
 .card{
   background:white;
   padding:20px;
-  margin:16px 0;
-  border-radius:15px;
-  box-shadow:0 3px 15px #0000000c;
+  border-radius:16px;
+  box-shadow:0 4px 18px #0000000d;
+  margin-bottom:20px;
 }
-
-h2{font-size:21px}
-
-label{
-  display:block;
-  margin-top:15px;
-  font-weight:700;
-}
-
-input,textarea,select,button{
-  width:100%;
-  padding:14px;
-  margin-top:8px;
-  border-radius:10px;
-  font-size:15px;
-  font-family:inherit;
-}
-
+h2{font-size:20px;color:#174b80;margin-top:0}
 input,textarea,select{
-  border:1px solid #ccd5e5;
-  background:#fff;
-  color:#173b70;
-}
-
-textarea{min-height:120px;resize:vertical}
-
-button{
-  border:0;
-  background:#173b70;
-  color:white;
-  cursor:pointer;
-  font-weight:700;
-}
-
-button:disabled{opacity:.6}
-
-.pdf-box{
-  background:#fff7f7;
-  border:2px solid #e8a4a4;
-  padding:16px;
-  margin-top:18px;
-  border-radius:12px;
-}
-
-.pdf-box h3{
-  color:#b42318;
-  margin:0 0 8px;
-}
-
-.pdf-box p{
-  font-size:13px;
-  line-height:1.8;
-  color:#667085;
-}
-
-.pdf-input{
-  border:2px solid #d92d20;
+  width:100%;
+  padding:12px;
+  border:1px solid #d6deea;
+  border-radius:10px;
+  font-family:inherit;
+  font-size:15px;
+  margin:7px 0 13px;
   background:white;
 }
-
-.save-button{
-  background:#167647;
-  font-size:18px;
-  padding:16px;
-  margin-top:20px;
+textarea{min-height:100px;resize:vertical}
+button{
+  border:0;
+  border-radius:10px;
+  padding:11px 18px;
+  background:#1769aa;
+  color:white;
+  font-family:inherit;
+  font-size:15px;
+  font-weight:700;
+  cursor:pointer;
 }
-
+button:hover{opacity:.9}
+button:disabled{opacity:.5;cursor:not-allowed}
+.secondary{background:#64748b}
+.danger{background:#dc3545}
+.success{background:#16834a}
+.hidden{display:none!important}
 .message{
-  color:#167647;
-  font-size:14px;
-  line-height:1.8;
-}
-
-.error{color:#b42318}
-
-.back{background:#64748b}
-
-.subject-item{
-  background:#f1f5fb;
   padding:12px;
-  margin:7px 0;
-  border-radius:8px;
+  border-radius:10px;
+  margin:10px 0;
+  font-size:14px;
+  background:#fff4e5;
+  color:#8a4b00;
 }
-
-.small-note{
-  color:#667085;
-  font-size:12px;
+.subject-item,.student-item{
+  padding:12px;
+  border:1px solid #e1e8f0;
+  border-radius:10px;
+  margin:8px 0;
+  cursor:pointer;
+}
+.subject-item:hover,.student-item:hover{background:#f0f7ff}
+.chat-layout{
+  display:grid;
+  grid-template-columns:300px 1fr;
+  gap:15px;
+}
+.students-list{
+  max-height:500px;
+  overflow:auto;
+}
+.chat-box{
+  border:1px solid #e1e8f0;
+  border-radius:12px;
+  padding:12px;
+  min-height:300px;
+  max-height:430px;
+  overflow:auto;
+  background:#f8fafc;
+}
+.chat-message{
+  padding:10px 13px;
+  border-radius:12px;
+  margin:8px 0;
+  max-width:85%;
+  overflow-wrap:anywhere;
+}
+.student-message{
+  background:#e0edff;
+  margin-left:auto;
+}
+.admin-message{
+  background:#dcfce7;
+  margin-right:auto;
+}
+.chat-time{font-size:11px;color:#64748b;margin-top:4px}
+.chat-send{display:flex;gap:8px;margin-top:10px}
+.chat-send input{margin:0}
+.chat-send button{white-space:nowrap}
+.status{font-size:13px;color:#64748b}
+@media(max-width:700px){
+  .chat-layout{grid-template-columns:1fr}
+  .students-list{max-height:220px}
+  .container{padding:10px}
 }
 </style>
 </head>
@@ -136,336 +125,571 @@ button:disabled{opacity:.6}
 <body>
 
 <header>
-  <h1>🎓 أكاديمية التفوق التعليمية</h1>
-  <p>لوحة تحكم الإدارة</p>
+  <h1>لوحة إدارة أكاديمية التفوق التعليمية</h1>
+  <p>إدارة المواد والدروس ورسائل الطلاب</p>
 </header>
 
-<div class="card" style="max-width:430px;margin:20px auto;text-align:center">
-  <h2>🔐 تسجيل دخول الإدارة</h2>
+<div class="container">
 
-  <input id="adminEmail" type="email" placeholder="البريد الإلكتروني">
+  <!-- تسجيل الدخول -->
+  <section id="loginSection" class="card">
+    <h2>تسجيل دخول الإدارة</h2>
 
-  <input id="adminPassword" type="password" placeholder="كلمة المرور">
+    <label>البريد الإلكتروني</label>
+    <input id="adminEmail" type="email" placeholder="البريد الإلكتروني">
 
-  <button id="loginButton" onclick="adminLogin()">دخول الإدارة</button>
+    <label>كلمة المرور</label>
+    <input id="adminPassword" type="password" placeholder="كلمة المرور">
 
-  <p id="loginMessage" class="message"></p>
-</div>
+    <button id="loginButton" onclick="adminLogin()">دخول الإدارة</button>
 
-<div class="container" id="adminContent" style="display:none">
+    <div id="loginMessage" class="message hidden"></div>
+  </section>
 
-  <!-- إدارة المواد -->
-  <div class="card">
-    <h2>📚 إدارة المواد</h2>
+  <!-- محتوى الإدارة -->
+  <main id="adminContent" class="hidden">
 
-    <label>اسم المادة الجديدة:</label>
-    <input id="subjectName" placeholder="مثال: الحاسب الآلي">
-
-    <button onclick="addSubject()">➕ إضافة مادة جديدة</button>
-
-    <p id="subjectsMessage" class="message"></p>
-
-    <h3>المواد الموجودة:</h3>
-    <div id="subjectsList">جاري تحميل المواد...</div>
-  </div>
-
-  <!-- إضافة درس -->
-  <div class="card">
-    <h2>📝 إضافة درس جديد</h2>
-
-    <label>اختر المادة:</label>
-    <select id="lessonSubject">
-      <option value="">جاري تحميل المواد...</option>
-    </select>
-
-    <label>عنوان الدرس:</label>
-    <input id="lessonTitle" placeholder="اكتب عنوان الدرس">
-
-    <label>شرح الدرس:</label>
-    <textarea id="lessonText" placeholder="اكتب شرح الدرس هنا"></textarea>
-
-    <label>🎥 رابط فيديو يوتيوب:</label>
-    <input id="videoLink" type="url" placeholder="ضع رابط الفيديو هنا (اختياري)">
-
-    <!-- خانة PDF الأساسية -->
-    <div class="pdf-box">
-      <h3>📕 إضافة كتاب أو ملف PDF</h3>
-
-      <p>
-        أضف رابط الكتاب أو المذكرة بصيغة PDF.
-        سيظهر الملف للطلاب داخل الدرس في الموقع الرئيسي.
-      </p>
-
-      <label>رابط ملف PDF:</label>
-
-      <input
-        id="pdfLink"
-        class="pdf-input"
-        type="url"
-        placeholder="ضع رابط ملف PDF هنا"
-      >
-
-      <p class="small-note">
-        يجب أن يكون الرابط مباشرًا أو رابط مشاركة صالحًا للملف.
-        يمكن استخدام رابط Google Drive مع إتاحة الوصول للمشاهدين.
-      </p>
+    <div class="card">
+      <h2>مرحبًا بك في لوحة الإدارة</h2>
+      <p class="status">تم تسجيل الدخول إلى حساب الإدارة.</p>
+      <button class="danger" onclick="adminLogout()">تسجيل الخروج</button>
     </div>
 
-    <button class="save-button" id="saveLessonButton" onclick="addLesson()">
-      💾 حفظ الدرس والفيديو وملف PDF
-    </button>
+    <!-- إدارة المواد -->
+    <section class="card">
+      <h2>إدارة المواد</h2>
 
-    <p id="lessonMessage" class="message"></p>
-  </div>
+      <label>اسم المادة الجديدة</label>
+      <input id="subjectName" type="text" placeholder="مثال: الحاسب الآلي">
 
-  <!-- توضيح إدارة المحتوى -->
-  <div class="card">
-    <h2>📊 إدارة المحتوى</h2>
-    <p>يمكن إضافة شرح وفيديو وكتاب PDF لكل درس.</p>
-    <p>يتم حفظ بيانات الدروس والملفات في Firebase Firestore.</p>
-  </div>
+      <button onclick="addSubject()">إضافة المادة</button>
 
-  <button class="back" onclick="location.href='index.html'">
-    العودة للموقع الرئيسي
-  </button>
+      <h3>المواد الموجودة</h3>
+      <div id="subjectsList">جارٍ تحميل المواد...</div>
+    </section>
 
+    <!-- إضافة الدروس -->
+    <section class="card">
+      <h2>إضافة درس جديد</h2>
+
+      <label>اختر المادة</label>
+      <select id="lessonSubject">
+        <option value="">اختر المادة</option>
+      </select>
+
+      <label>عنوان الدرس</label>
+      <input id="lessonTitle" type="text" placeholder="عنوان الدرس">
+
+      <label>وصف الدرس أو الشرح</label>
+      <textarea id="lessonText" placeholder="اكتب وصف الدرس هنا"></textarea>
+
+      <label>رابط فيديو YouTube</label>
+      <input id="lessonVideo" type="url" placeholder="https://www.youtube.com/...">
+
+      <label>رابط ملف PDF</label>
+      <input id="lessonPdf" type="url" placeholder="رابط ملف PDF">
+
+      <button onclick="addLesson()">حفظ الدرس</button>
+
+      <div id="lessonMessage" class="message hidden"></div>
+    </section>
+
+    <!-- رسائل الطلاب -->
+    <section class="card">
+      <h2>رسائل الطلاب والتواصل مع الإدارة</h2>
+      <p class="status">هنا تظهر محادثات الطلاب. الطالب لا يرى محادثات الطلاب الآخرين.</p>
+
+      <div class="chat-layout">
+
+        <div>
+          <h3>قائمة الطلاب</h3>
+          <div id="studentsList" class="students-list">
+            جارٍ تحميل الطلاب...
+          </div>
+        </div>
+
+        <div>
+          <h3 id="chatTitle">اختر طالبًا لعرض المحادثة</h3>
+
+          <div id="chatMessages" class="chat-box">
+            <p class="status">لم يتم اختيار محادثة بعد.</p>
+          </div>
+
+          <div class="chat-send">
+            <input id="adminReply" type="text" placeholder="اكتب ردك هنا..." disabled>
+            <button id="sendReplyButton" onclick="sendAdminReply()" disabled>إرسال</button>
+          </div>
+
+          <div id="chatStatus" class="status"></div>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
 </div>
 
 <script type="module">
 
-import {db,auth} from "./firebase.js";
+import { db, auth } from "./firebase.js";
 
 import {
   collection,
   addDoc,
-  getDocs
+  getDocs,
+  query,
+  orderBy,
+  onSnapshot,
+  doc,
+  serverTimestamp
 } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
 
 import {
-  signInWithEmailAndPassword
+  signInWithEmailAndPassword,
+  signOut,
+  onAuthStateChanged
 } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js";
 
-const defaultSubjects=[
-  "البرمجة",
-  "التصميم",
-  "الحاسب الآلي",
-  "تكنولوجيا التعليم",
-  "اللغة الإنجليزية",
-  "الجرافيك",
-  "التربية",
-  "الاختبارات",
-  "الملخصات"
-];
 
-let subjects=[...defaultSubjects];
+const ADMIN_EMAIL = "tmr86843@gmail.com";
 
-window.adminLogin=async function(){
+let selectedStudentId = null;
+let selectedStudentName = "";
+let stopStudentsListener = null;
+let stopMessagesListener = null;
+let currentUser = null;
 
-  const email=document.getElementById("adminEmail").value.trim();
-  const password=document.getElementById("adminPassword").value;
-  const message=document.getElementById("loginMessage");
-  const button=document.getElementById("loginButton");
 
-  if(!email||!password){
-    message.textContent="اكتب البريد الإلكتروني وكلمة المرور";
-    message.className="message error";
+// التحقق من حساب الإدارة
+function isAdminUser(user){
+  return !!user && user.email === ADMIN_EMAIL;
+}
+
+
+// عرض رسالة
+function showMessage(elementId, message){
+  const element = document.getElementById(elementId);
+  element.textContent = message;
+  element.classList.remove("hidden");
+}
+
+
+// تسجيل الدخول
+window.adminLogin = async function(){
+
+  const email = document.getElementById("adminEmail").value.trim();
+  const password = document.getElementById("adminPassword").value;
+  const button = document.getElementById("loginButton");
+
+  if(!email || !password){
+    showMessage("loginMessage","اكتب البريد الإلكتروني وكلمة المرور.");
     return;
   }
 
-  button.disabled=true;
-  message.textContent="جاري تسجيل الدخول...";
+  button.disabled = true;
+  button.textContent = "جارٍ تسجيل الدخول...";
 
   try{
 
-    await signInWithEmailAndPassword(auth,email,password);
+    const result = await signInWithEmailAndPassword(auth,email,password);
 
-    message.textContent="تم تسجيل الدخول بنجاح";
-    message.className="message";
+    if(!isAdminUser(result.user)){
+      await signOut(auth);
+      throw new Error("هذا الحساب غير مصرح له بدخول لوحة الإدارة.");
+    }
 
-    document.getElementById("adminContent").style.display="block";
-
-    await loadSubjects();
+    document.getElementById("loginMessage").classList.add("hidden");
 
   }catch(error){
 
-    message.textContent="فشل تسجيل الدخول: "+error.code;
-    message.className="message error";
+    console.error("Login error:",error);
+
+    let message = "فشل تسجيل الدخول.";
+
+    if(error.code === "auth/invalid-credential"){
+      message = "البريد الإلكتروني أو كلمة المرور غير صحيحة.";
+    }else if(error.code === "auth/user-not-found"){
+      message = "حساب الإدارة غير موجود.";
+    }else if(error.code === "auth/wrong-password"){
+      message = "كلمة المرور غير صحيحة.";
+    }else if(error.code === "auth/too-many-requests"){
+      message = "محاولات كثيرة. حاول مرة أخرى لاحقًا.";
+    }else if(error.code === "auth/network-request-failed"){
+      message = "تحقق من اتصال الإنترنت.";
+    }else if(error.message.includes("غير مصرح")){
+      message = error.message;
+    }
+
+    showMessage("loginMessage",message);
 
   }finally{
-    button.disabled=false;
+
+    button.disabled = false;
+    button.textContent = "دخول الإدارة";
+
   }
 };
 
-function displaySubjects(){
 
-  const list=document.getElementById("subjectsList");
-  const select=document.getElementById("lessonSubject");
+// متابعة حالة تسجيل الدخول
+onAuthStateChanged(auth, async (user)=>{
 
-  list.replaceChildren();
-  select.replaceChildren();
+  if(user && isAdminUser(user)){
 
-  const emptyOption=document.createElement("option");
-  emptyOption.value="";
-  emptyOption.textContent="اختر المادة";
-  select.appendChild(emptyOption);
+    currentUser = user;
 
-  subjects.forEach(name=>{
+    document.getElementById("loginSection").classList.add("hidden");
+    document.getElementById("adminContent").classList.remove("hidden");
 
-    const item=document.createElement("div");
-    item.className="subject-item";
-    item.textContent="📘 "+name;
-    list.appendChild(item);
+    loadSubjects();
+    startStudentsListener();
 
-    const option=document.createElement("option");
-    option.value=name;
-    option.textContent=name;
-    select.appendChild(option);
+  }else{
 
-  });
+    currentUser = null;
 
-  if(subjects.length===0){
-    list.textContent="لا توجد مواد حتى الآن";
+    document.getElementById("adminContent").classList.add("hidden");
+    document.getElementById("loginSection").classList.remove("hidden");
+
+    stopStudentsListener?.();
+    stopMessagesListener?.();
+
+    selectedStudentId = null;
+
   }
-}
 
+});
+
+
+// تسجيل الخروج
+window.adminLogout = async function(){
+
+  try{
+    await signOut(auth);
+  }catch(error){
+    console.error(error);
+    alert("تعذر تسجيل الخروج.");
+  }
+
+};
+
+
+// تحميل المواد
 async function loadSubjects(){
 
-  const message=document.getElementById("subjectsMessage");
-  message.textContent="جاري تحميل المواد...";
+  const list = document.getElementById("subjectsList");
+  const select = document.getElementById("lessonSubject");
+
+  list.textContent = "جارٍ تحميل المواد...";
+  select.innerHTML = '<option value="">اختر المادة</option>';
 
   try{
 
-    const snapshot=await getDocs(collection(db,"subjects"));
+    const snapshot = await getDocs(collection(db,"subjects"));
 
-    snapshot.forEach(doc=>{
+    list.innerHTML = "";
 
-      const data=doc.data();
+    if(snapshot.empty){
+      list.textContent = "لا توجد مواد حتى الآن.";
+      return;
+    }
 
-      if(data.name&&!subjects.includes(data.name)){
-        subjects.push(data.name);
-      }
+    snapshot.forEach((item)=>{
+
+      const data = item.data();
+      const name = data.name || data.title || data.subject || "مادة بدون اسم";
+
+      const div = document.createElement("div");
+      div.className = "subject-item";
+      div.textContent = name;
+      list.appendChild(div);
+
+      const option = document.createElement("option");
+      option.value = name;
+      option.textContent = name;
+      select.appendChild(option);
 
     });
 
-    displaySubjects();
-    message.textContent="تم تحميل المواد بنجاح";
-
   }catch(error){
 
-    displaySubjects();
-    message.textContent="تعذر تحميل المواد: "+error.code;
-    message.className="message error";
+    console.error(error);
+    list.textContent = "تعذر تحميل المواد. راجع قواعد Firestore.";
 
   }
+
 }
 
-window.addSubject=async function(){
 
-  const input=document.getElementById("subjectName");
-  const name=input.value.trim();
-  const message=document.getElementById("subjectsMessage");
+// إضافة مادة
+window.addSubject = async function(){
+
+  const input = document.getElementById("subjectName");
+  const name = input.value.trim();
 
   if(!name){
-    alert("اكتب اسم المادة أولاً");
-    return;
-  }
-
-  if(subjects.includes(name)){
-    alert("هذه المادة موجودة بالفعل");
+    alert("اكتب اسم المادة أولًا.");
     return;
   }
 
   try{
 
     await addDoc(collection(db,"subjects"),{
-      name:name
+      name:name,
+      createdAt:serverTimestamp()
     });
 
-    subjects.push(name);
-    displaySubjects();
+    input.value = "";
+    alert("تمت إضافة المادة بنجاح.");
 
-    input.value="";
-    message.textContent="تمت إضافة المادة بنجاح";
-    message.className="message";
+    await loadSubjects();
 
   }catch(error){
 
-    message.textContent="تعذر حفظ المادة: "+error.code;
-    message.className="message error";
+    console.error(error);
+    alert("تعذرت إضافة المادة. تأكد من صلاحيات الإدارة.");
 
   }
+
 };
 
-window.addLesson=async function(){
 
-  const subject=document.getElementById("lessonSubject").value;
-  const title=document.getElementById("lessonTitle").value.trim();
-  const text=document.getElementById("lessonText").value.trim();
-  const video=document.getElementById("videoLink").value.trim();
-  const pdf=document.getElementById("pdfLink").value.trim();
+// إضافة درس
+window.addLesson = async function(){
 
-  const message=document.getElementById("lessonMessage");
-  const button=document.getElementById("saveLessonButton");
+  const subject = document.getElementById("lessonSubject").value;
+  const title = document.getElementById("lessonTitle").value.trim();
+  const text = document.getElementById("lessonText").value.trim();
+  const video = document.getElementById("lessonVideo").value.trim();
+  const pdf = document.getElementById("lessonPdf").value.trim();
 
-  if(!subject){
-    alert("اختر المادة أولاً");
+  if(!subject || !title){
+    alert("اختر المادة واكتب عنوان الدرس.");
     return;
   }
-
-  if(!title||!text){
-    alert("اكتب عنوان الدرس والشرح");
-    return;
-  }
-
-  if(video&&!/^https?:\/\//i.test(video)){
-    alert("رابط الفيديو غير صحيح");
-    return;
-  }
-
-  if(pdf&&!/^https?:\/\//i.test(pdf)){
-    alert("رابط PDF غير صحيح");
-    return;
-  }
-
-  button.disabled=true;
-  message.textContent="جاري حفظ الدرس والملف...";
 
   try{
 
     await addDoc(collection(db,"lessons"),{
-
       subject:subject,
       title:title,
       text:text,
       video:video,
       pdf:pdf,
       createdAt:new Date().toISOString()
-
     });
 
-    message.textContent="✅ تم حفظ الدرس ورابط PDF بنجاح";
-    message.className="message";
+    document.getElementById("lessonTitle").value = "";
+    document.getElementById("lessonText").value = "";
+    document.getElementById("lessonVideo").value = "";
+    document.getElementById("lessonPdf").value = "";
 
-    alert("تم حفظ الدرس بنجاح، وتم حفظ رابط PDF معه.");
-
-    document.getElementById("lessonTitle").value="";
-    document.getElementById("lessonText").value="";
-    document.getElementById("videoLink").value="";
-    document.getElementById("pdfLink").value="";
+    showMessage("lessonMessage","تم حفظ الدرس بنجاح.");
 
   }catch(error){
 
-    message.textContent="تعذر حفظ الدرس: "+error.code;
-    message.className="message error";
+    console.error(error);
+    showMessage("lessonMessage","حدث خطأ أثناء حفظ الدرس. راجع صلاحيات Firestore.");
+
+  }
+
+};
+
+
+// تحميل قائمة الطلاب مباشرة
+function startStudentsListener(){
+
+  if(stopStudentsListener){
+    stopStudentsListener();
+  }
+
+  const list = document.getElementById("studentsList");
+  list.textContent = "جارٍ تحميل الطلاب...";
+
+  const chatsQuery = query(
+    collection(db,"supportChats"),
+    orderBy("createdAt","desc")
+  );
+
+  stopStudentsListener = onSnapshot(chatsQuery,(snapshot)=>{
+
+    list.innerHTML = "";
+
+    if(snapshot.empty){
+      list.textContent = "لا توجد رسائل من الطلاب حتى الآن.";
+      return;
+    }
+
+    snapshot.forEach((item)=>{
+
+      const data = item.data();
+
+      const name = data.displayName || "طالب";
+      const phone = data.phone || "";
+
+      const div = document.createElement("div");
+      div.className = "student-item";
+
+      const title = document.createElement("strong");
+      title.textContent = name;
+
+      const details = document.createElement("div");
+      details.className = "status";
+      details.textContent = phone;
+
+      div.appendChild(title);
+      div.appendChild(details);
+
+      div.addEventListener("click",()=>{
+        openStudentChat(item.id,name);
+      });
+
+      list.appendChild(div);
+
+    });
+
+  },(error)=>{
+
+    console.error("Students listener error:",error);
+    list.textContent = "تعذر تحميل الطلاب. راجع قواعد Firestore.";
+
+  });
+
+}
+
+
+// فتح محادثة طالب
+function openStudentChat(uid,name){
+
+  selectedStudentId = uid;
+  selectedStudentName = name;
+
+  document.getElementById("chatTitle").textContent = "المحادثة مع: " + name;
+
+  document.getElementById("adminReply").disabled = false;
+  document.getElementById("sendReplyButton").disabled = false;
+
+  document.getElementById("chatMessages").textContent = "جارٍ تحميل الرسائل...";
+
+  if(stopMessagesListener){
+    stopMessagesListener();
+  }
+
+  const messagesQuery = query(
+    collection(db,"supportChats",uid,"messages"),
+    orderBy("createdAt","asc")
+  );
+
+  stopMessagesListener = onSnapshot(messagesQuery,(snapshot)=>{
+
+    const box = document.getElementById("chatMessages");
+    box.innerHTML = "";
+
+    if(snapshot.empty){
+      box.textContent = "لا توجد رسائل في هذه المحادثة.";
+      return;
+    }
+
+    snapshot.forEach((item)=>{
+
+      const data = item.data();
+
+      const message = document.createElement("div");
+
+      message.className = "chat-message " +
+        (data.sender === "admin" ? "admin-message" : "student-message");
+
+      const sender = document.createElement("strong");
+      sender.textContent = data.sender === "admin" ? "الإدارة" : selectedStudentName;
+
+      const content = document.createElement("div");
+      content.textContent = data.text || "";
+
+      const time = document.createElement("div");
+      time.className = "chat-time";
+
+      if(data.createdAt && data.createdAt.toDate){
+        time.textContent = data.createdAt.toDate().toLocaleString("ar-EG");
+      }
+
+      message.appendChild(sender);
+      message.appendChild(content);
+      message.appendChild(time);
+
+      box.appendChild(message);
+
+    });
+
+    box.scrollTop = box.scrollHeight;
+
+  },(error)=>{
+
+    console.error("Messages listener error:",error);
+    document.getElementById("chatMessages").textContent =
+      "تعذر تحميل الرسائل. راجع قواعد Firestore.";
+
+  });
+
+}
+
+
+// إرسال رد الإدارة
+window.sendAdminReply = async function(){
+
+  if(!selectedStudentId){
+    alert("اختر طالبًا أولًا.");
+    return;
+  }
+
+  const input = document.getElementById("adminReply");
+  const text = input.value.trim();
+
+  if(!text) return;
+
+  const button = document.getElementById("sendReplyButton");
+  button.disabled = true;
+
+  try{
+
+    await addDoc(
+      collection(db,"supportChats",selectedStudentId,"messages"),
+      {
+        sender:"admin",
+        text:text,
+        createdAt:serverTimestamp()
+      }
+    );
+
+    input.value = "";
+    document.getElementById("chatStatus").textContent = "تم إرسال الرد.";
+
+  }catch(error){
+
+    console.error("Send reply error:",error);
+    document.getElementById("chatStatus").textContent =
+      "تعذر إرسال الرد. راجع قواعد Firestore.";
 
   }finally{
 
-    button.disabled=false;
+    button.disabled = false;
 
   }
+
 };
+
+
+// إرسال الرد بالضغط على Enter
+document.getElementById("adminReply").addEventListener("keydown",(event)=>{
+
+  if(event.key === "Enter"){
+    event.preventDefault();
+    window.sendAdminReply();
+  }
+
+});
 
 </script>
 
 </body>
 </html>
+
