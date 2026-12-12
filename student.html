@@ -67,7 +67,7 @@ window.sendCode=async function(){
    "auth/invalid-phone-number":"رقم الهاتف غير صحيح.",
    "auth/captcha-check-failed":"تعذر التحقق الأمني. حدّث الصفحة وحاول مجددًا."
   };
-  setStatus(messages[error.code]||"تعذر إرسال الرمز. راجع تفعيل تسجيل الهاتف والنطاق المصرح به في Firebase.");
+  setStatus((messages[error.code]||"تعذر إرسال الرمز.")+" رمز الخطأ: "+(error.code||"غير معروف")+".");
  }finally{button.disabled=false;}
 };
 window.verifyCode=async function(){
