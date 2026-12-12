@@ -3,8 +3,8 @@
 *{box-sizing:border-box}body{margin:0;background:#f2f6fc;color:#17324f;font-family:Cairo,Tahoma,sans-serif}header{background:#102b50;color:white;text-align:center;padding:24px}main{max-width:950px;margin:20px auto;padding:14px}.lesson{background:white;border-radius:14px;padding:18px;margin:13px 0;box-shadow:0 3px 14px #0000000b}.lesson h3{margin-top:0;color:#175cd3}.lesson iframe{width:100%;border:0;border-radius:10px;aspect-ratio:16/9;margin-top:10px}.lesson .pdf{height:520px;aspect-ratio:auto}.filters{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}select,input{font:inherit;padding:10px;border:1px solid #ccd6e5;border-radius:9px;background:white}button,.back{font:inherit;background:#175cd3;color:white;border:0;padding:10px 15px;border-radius:9px;cursor:pointer;text-decoration:none;display:inline-block}.muted{color:#64748b;font-size:14px}
 </style></head><body><header><h1>📚 المحاضرات والدروس</h1><p>فيديوهات وملفات تعليمية من الأكاديمية</p></header><main><div class="filters"><input id="search" placeholder="ابحث عن درس..." oninput="render()"><select id="subject" onchange="render()"><option value="">كل المواد</option></select><a class="back" href="student.html">لوحة الطالب</a></div><p id="status" class="muted">جارٍ تحميل المحاضرات...</p><div id="list"></div></main>
 <script type="module">
-import {db} from "./firebase.js";
-import {collection,getDocs} from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
+import {db,ensureAnonymousLogin} from "./firebase.js";
+import {collection,getDocs,doc,getDoc,addDoc,serverTimestamp} from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
 let lessons=[];
 function safeUrl(raw){try{const u=new URL(raw);return u.protocol==="https:"?u.href:"";}catch{return "";}}
 function videoEmbed(raw){try{const u=new URL(raw);let id=u.hostname.includes("youtu.be")?u.pathname.slice(1):u.searchParams.get("v")||"";return /^[A-Za-z0-9_-]{11}$/.test(id)?"https://www.youtube.com/embed/"+id:"";}catch{return "";}}
@@ -22,9 +22,46 @@ window.render=function(){
   else if(safeUrl(item.video||"")){const a=document.createElement("a");a.href=safeUrl(item.video);a.target="_blank";a.rel="noopener";a.className="back";a.textContent="مشاهدة الفيديو";card.append(a);}
   const pdf=safeUrl(item.pdf||"");
   if(pdf){const f=document.createElement("iframe");f.src=pdf;f.className="pdf";f.title="ملف PDF";f.loading="lazy";card.append(f);const a=document.createElement("a");a.href=pdf;a.target="_blank";a.rel="noopener";a.className="back";a.textContent="فتح ملف PDF";card.append(a);}
+  const examButton=document.createElement("button");
+  examButton.style.cssText="margin:12px 8px 0 0;background:#16834a";
+  examButton.textContent="📝 اختبار هذا الكتاب";
+  const examArea=document.createElement("div");
+  examArea.style.cssText="display:none;margin-top:14px;padding:14px;background:#f2f6fc;border-radius:12px";
+  examButton.onclick=()=>{
+   if(!Array.isArray(item.quiz)||item.quiz.length!==5){examArea.style.display="block";examArea.textContent="اختبار هذا الكتاب لم يُضف بعد. ستتم إضافته من لوحة الإدارة.";return;}
+   examArea.style.display=examArea.style.display==="none"?"block":"none";
+   if(examArea.dataset.ready==="1")return;
+   examArea.dataset.ready="1";
+   const heading=document.createElement("h4");heading.textContent="اختبار: "+(item.title||"الكتاب");examArea.append(heading);
+   item.quiz.forEach((q,i)=>{
+    const wrap=document.createElement("div");wrap.style.cssText="padding:10px 0;border-bottom:1px solid #d8e1ee";
+    const question=document.createElement("strong");question.textContent=(i+1)+". "+q.q;wrap.append(question);
+    q.a.forEach((answer,j)=>{const label=document.createElement("label");label.style.cssText="display:block;padding:6px";const radio=document.createElement("input");radio.type="radio";radio.name="book_"+item.id+"_"+i;radio.value=String(j);radio.style.marginLeft="7px";label.append(radio,document.createTextNode(answer));wrap.append(label);});
+    examArea.append(wrap);
+   });
+   const grade=document.createElement("button");grade.textContent="تصحيح الاختبار";grade.style.marginTop="12px";
+   const result=document.createElement("p");result.style.fontWeight="700";
+   grade.onclick=async()=>{
+    const answers=item.quiz.map((q,i)=>examArea.querySelector('input[name="book_'+item.id+'_'+i+'"]:checked'));
+    if(answers.some(x=>!x)){result.textContent="جاوب عن الأسئلة الخمسة أولًا.";return;}
+    let score=0;item.quiz.forEach((q,i)=>{if(Number(answers[i].value)===q.c)score++;});
+    const percent=score*20;result.textContent="نتيجتك: "+score+" من 5 ("+percent+"%)"+(percent>=70?" — أحسنت، اجتزت الاختبار!":" — راجع الكتاب وحاول مرة أخرى.");
+    grade.disabled=true;examArea.querySelectorAll("input").forEach(x=>x.disabled=true);
+    try{
+     const user=await ensureAnonymousLogin(),savedUid=localStorage.getItem("academyUid")||"";
+     if(savedUid===user.uid){
+      const profile=await getDoc(doc(db,"supportChats",user.uid));
+      const studentName=profile.exists()?(profile.data().displayName||"طالب الأكاديمية"):"طالب الأكاديمية";
+      await addDoc(collection(db,"examResults"),{studentUid:user.uid,studentName,examTitle:"اختبار الكتاب: "+(item.title||"درس"),score,total:5,percent,passed:percent>=70,createdAt:serverTimestamp()});
+      result.textContent+=" وتم حفظ النتيجة في سجل الإدارة.";
+     }else result.textContent+=" افتح لوحة الطالب أولًا لتسجيل نتيجتك.";
+    }catch(error){console.error(error);result.textContent+=" تعذر حفظ النتيجة في سجل الإدارة.";}
+   };
+   examArea.append(grade,result);
+  };
   const done=document.createElement("button");done.style.margin="12px 8px 0 0";done.textContent="✓ تحديد كمكتمل";
   done.onclick=()=>{const key="academyProgress_"+(localStorage.getItem("academyUid")||"device");let arr=JSON.parse(localStorage.getItem(key)||"[]");if(!arr.includes(item.id)){arr.push(item.id);localStorage.setItem(key,JSON.stringify(arr));done.textContent="تم تسجيل الإكمال";}else done.textContent="مكتمل بالفعل";};
-  card.append(done);list.append(card);
+  card.append(examButton,examArea,done);list.append(card);
  });
 };
 try{
