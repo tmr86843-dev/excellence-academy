@@ -1105,16 +1105,29 @@ if ("serviceWorker" in navigator) {
 }
 </script>
 <script type="module">
-import { auth } from "./firebase.js";
+import { auth, db } from "./firebase.js";
 import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js";
+import { doc, getDoc } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
 window.academyAccessReady = new Promise(resolve => {
   let first = true;
-  onAuthStateChanged(auth, user => {
+  onAuthStateChanged(auth, async user => {
     const loggedIn = !!user && !user.isAnonymous;
     const status = document.getElementById("authStatus");
-    if(status && loggedIn){ status.textContent = "✓ تم تسجيل الدخول"; status.href = "student.html"; }
-    else if(status && localStorage.getItem("academyGuestMode")==="yes"){ status.textContent = "👤 دخول كضيف"; status.href = "login.html"; }
-    if(first){ first=false; resolve({loggedIn}); }
+    let studentName = "";
+    if(loggedIn){
+      try {
+        const profileSnap = await getDoc(doc(db, "supportChats", user.uid));
+        const profile = profileSnap.exists() ? profileSnap.data() : {};
+        studentName = profile.displayName || user.displayName || (user.email ? user.email.split("@")[0] : "طالب");
+      } catch(error) {
+        console.warn("تعذر تحميل اسم الطالب:", error);
+        studentName = user.displayName || (user.email ? user.email.split("@")[0] : "طالب");
+      }
+      if(status){ status.textContent = "👋 أهلًا، " + studentName; status.href = "student.html"; status.title = "تم تسجيل الدخول باسم " + studentName; }
+    } else if(status && localStorage.getItem("academyGuestMode")==="yes"){
+      status.textContent = "👤 دخول كضيف"; status.href = "login.html";
+    }
+    if(first){ first=false; resolve({loggedIn, studentName}); }
   });
 });
 </script>
