@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>المحاضرات - أكاديمية التفوق</title><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet"><style>
+*{box-sizing:border-box}body{margin:0;background:#f2f6fc;color:#17324f;font-family:Cairo,Tahoma,sans-serif}header{background:#102b50;color:white;text-align:center;padding:24px}main{max-width:950px;margin:20px auto;padding:14px}.lesson{background:white;border-radius:14px;padding:18px;margin:13px 0;box-shadow:0 3px 14px #0000000b}.lesson h3{margin-top:0;color:#175cd3}.lesson iframe{width:100%;border:0;border-radius:10px;aspect-ratio:16/9;margin-top:10px}.lesson .pdf{height:520px;aspect-ratio:auto}.filters{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}select,input{font:inherit;padding:10px;border:1px solid #ccd6e5;border-radius:9px;background:white}button,.back{font:inherit;background:#175cd3;color:white;border:0;padding:10px 15px;border-radius:9px;cursor:pointer;text-decoration:none;display:inline-block}.muted{color:#64748b;font-size:14px}
+</style></head><body><header><h1>📚 المحاضرات والدروس</h1><p>فيديوهات وملفات تعليمية من الأكاديمية</p></header><main><div class="filters"><input id="search" placeholder="ابحث عن درس..." oninput="render()"><select id="subject" onchange="render()"><option value="">كل المواد</option></select><a class="back" href="student.html">لوحة الطالب</a></div><p id="status" class="muted">جارٍ تحميل المحاضرات...</p><div id="list"></div></main>
+<script type="module">
+import {db} from "./firebase.js";
+import {collection,getDocs} from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
+let lessons=[];
+function safeUrl(raw){try{const u=new URL(raw);return u.protocol==="https:"?u.href:"";}catch{return "";}}
+function videoEmbed(raw){try{const u=new URL(raw);let id=u.hostname.includes("youtu.be")?u.pathname.slice(1):u.searchParams.get("v")||"";return /^[A-Za-z0-9_-]{11}$/.test(id)?"https://www.youtube.com/embed/"+id:"";}catch{return "";}}
+window.render=function(){
+ const term=document.getElementById("search").value.trim().toLowerCase(),subject=document.getElementById("subject").value,list=document.getElementById("list");list.replaceChildren();
+ const rows=lessons.filter(x=>(!subject||x.subject===subject)&&((x.title+" "+x.text+" "+x.subject).toLowerCase().includes(term)));
+ if(!rows.length){list.textContent="لا توجد محاضرات مطابقة حاليًا.";return;}
+ rows.forEach(item=>{
+  const card=document.createElement("article");card.className="lesson";
+  const h=document.createElement("h3");h.textContent=(item.subject||"مادة") +" — "+(item.title||"درس");
+  const p=document.createElement("p");p.textContent=item.text||"";
+  card.append(h,p);
+  const video=videoEmbed(item.video||"");
+  if(video){const f=document.createElement("iframe");f.src=video;f.title="فيديو المحاضرة";f.allowFullscreen=true;card.append(f);}
+  else if(safeUrl(item.video||"")){const a=document.createElement("a");a.href=safeUrl(item.video);a.target="_blank";a.rel="noopener";a.className="back";a.textContent="مشاهدة الفيديو";card.append(a);}
+  const pdf=safeUrl(item.pdf||"");
+  if(pdf){const f=document.createElement("iframe");f.src=pdf;f.className="pdf";f.title="ملف PDF";f.loading="lazy";card.append(f);const a=document.createElement("a");a.href=pdf;a.target="_blank";a.rel="noopener";a.className="back";a.textContent="فتح ملف PDF";card.append(a);}
+  const done=document.createElement("button");done.style.margin="12px 8px 0 0";done.textContent="✓ تحديد كمكتمل";
+  done.onclick=()=>{const key="academyProgress_"+(localStorage.getItem("academyUid")||"device");let arr=JSON.parse(localStorage.getItem(key)||"[]");if(!arr.includes(item.id)){arr.push(item.id);localStorage.setItem(key,JSON.stringify(arr));done.textContent="تم تسجيل الإكمال";}else done.textContent="مكتمل بالفعل";};
+  card.append(done);list.append(card);
+ });
+};
+try{
+ const snap=await getDocs(collection(db,"lessons"));
+ lessons=snap.docs.map(d=>({id:d.id,...d.data()}));
+ const subjects=[...new Set(lessons.map(x=>x.subject).filter(Boolean))];
+ subjects.forEach(s=>{const o=document.createElement("option");o.value=s;o.textContent=s;document.getElementById("subject").append(o);});
+ document.getElementById("status").textContent="عدد الدروس المتاحة: "+lessons.length;render();
+}catch(e){console.error(e);document.getElementById("status").textContent="تعذر تحميل المحاضرات. راجع قواعد قراءة الدروس.";}
+</script></body></html>
