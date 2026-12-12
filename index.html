@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#102b50">
+<meta name="theme-color" content="#07142f">
 <meta name="description" content="أكاديمية التفوق التعليمية - منصة للتعلم والاختبارات">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" type="image/svg+xml" href="./academy-icon.svg">
@@ -978,10 +978,44 @@ loadSubjects();
 
 <script>
 if ("serviceWorker" in navigator) {
-  window.addEventListener("load", function () {
-    navigator.serviceWorker.register("./service-worker.js").catch(function (error) {
+  window.addEventListener("load", async function () {
+    try {
+      const registration = await navigator.serviceWorker.register("./service-worker.js");
+      await registration.update();
+
+      function showUpdateNotice(worker) {
+        if (!worker) return;
+        const notice = document.createElement("button");
+        notice.type = "button";
+        notice.textContent = "✨ تحديث جديد متاح — اضغط للتحديث";
+        notice.style.cssText = "position:fixed;bottom:18px;left:50%;transform:translateX(-50%);z-index:100001;border:1px solid #f5c64e;border-radius:28px;padding:13px 20px;background:#07142f;color:#fff;font:700 14px Cairo,Tahoma,sans-serif;box-shadow:0 8px 28px #0006;cursor:pointer";
+        notice.addEventListener("click", function () {
+          worker.postMessage({ type: "SKIP_WAITING" });
+          notice.textContent = "جارٍ تحديث الأكاديمية...";
+        });
+        document.body.appendChild(notice);
+      }
+
+      if (registration.waiting) showUpdateNotice(registration.waiting);
+      registration.addEventListener("updatefound", function () {
+        const installing = registration.installing;
+        if (!installing) return;
+        installing.addEventListener("statechange", function () {
+          if (installing.state === "installed" && navigator.serviceWorker.controller) {
+            showUpdateNotice(registration.waiting || installing);
+          }
+        });
+      });
+
+      let refreshing = false;
+      navigator.serviceWorker.addEventListener("controllerchange", function () {
+        if (refreshing) return;
+        refreshing = true;
+        window.location.reload();
+      });
+    } catch (error) {
       console.error("تعذر تسجيل خدمة التطبيق:", error);
-    });
+    }
   });
 }
 </script>
