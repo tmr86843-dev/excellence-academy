@@ -12,14 +12,13 @@
 <main>
 <section class="card" id="register">
 <h2>إنشاء حساب أو الدخول</h2>
-<p class="muted">اكتب اسمك ورقم هاتفك المصري. سنرسل رمز تحقق برسالة SMS للتأكد من ملكيتك للرقم. رقم الهاتف الواحد مرتبط بحساب واحد في Firebase Authentication.</p>
+<p class="muted">أنشئ حسابك بالبريد الإلكتروني وكلمة المرور، أو استخدم بيانات حسابك للدخول. كل بريد إلكتروني يرتبط بحساب واحد.</p>
 <label for="name">اسم الطالب</label><input id="name" autocomplete="name" maxlength="60" placeholder="الاسم بالكامل">
-<label for="phone">رقم الهاتف</label><input id="phone" inputmode="tel" autocomplete="tel" placeholder="مثال: 01012345678">
-<div id="recaptcha-container"></div>
-<button id="sendCode" onclick="sendCode()">إرسال رمز التحقق</button>
-<div id="codeArea" class="hide"><label for="otp">رمز التحقق المرسل برسالة SMS</label><input id="otp" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="اكتب الرمز المكوّن من 6 أرقام"><button id="verifyCode" onclick="verifyCode()">تأكيد الرقم والدخول</button></div>
+<label for="email">البريد الإلكتروني</label><input id="email" type="email" autocomplete="email" placeholder="example@email.com">
+<label for="password">كلمة المرور</label><input id="password" type="password" autocomplete="current-password" minlength="6" placeholder="6 أحرف على الأقل">
+<button id="emailButton" onclick="emailLogin()">إنشاء حساب أو الدخول</button>
 <p id="status" class="muted" aria-live="polite"></p>
-<p class="hint muted">لا تشارك رمز التحقق مع أي شخص. قد تُطبق حدود إرسال ورسوم رسائل حسب إعدادات مزود الخدمة.</p>
+<p class="hint muted">استخدم بريدك الحقيقي وكلمة مرور لا تشاركها مع أي شخص. لا توجد رسوم رسائل تحقق.</p>
 </section>
 <section id="panel" class="hide">
 <div class="card"><h2 id="welcome">مرحبًا</h2><p id="uid" class="muted"></p><div class="grid"><div class="stat"><strong id="lessonCount">—</strong>درس متاح</div><div class="stat"><strong id="doneCount">0</strong>درس تمت مراجعته</div><div class="stat"><strong id="bestScore">—</strong>أفضل نتيجة اختبار</div></div></div>
@@ -29,76 +28,52 @@
 </main>
 <script type="module">
 import {auth,db} from "./firebase.js";
-import {RecaptchaVerifier,signInWithPhoneNumber} from "https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js";
+import {createUserWithEmailAndPassword,signInWithEmailAndPassword} from "https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js";
 import {doc,getDoc,setDoc,collection,getDocs} from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
-let confirmationResult=null,recaptchaVerifier=null,verifiedPhone="";
-function normalizeEgyptianPhone(value){
- const raw=value.replace(/[\s().-]/g,"");
- if(/^01[0125]\d{8}$/.test(raw))return "+2"+raw;
- if(/^201[0125]\d{8}$/.test(raw))return "+"+raw;
- if(/^\+201[0125]\d{8}$/.test(raw))return raw;
- return "";
-}
 function setStatus(message){document.getElementById("status").textContent=message;}
-async function makeRecaptcha(){
- if(recaptchaVerifier){try{recaptchaVerifier.clear();}catch{}recaptchaVerifier=null;}
- recaptchaVerifier=new RecaptchaVerifier(auth,"recaptcha-container",{size:"normal"});
- await recaptchaVerifier.render();
-}
-window.sendCode=async function(){
+window.emailLogin=async function(){
  const name=document.getElementById("name").value.trim();
- const phone=normalizeEgyptianPhone(document.getElementById("phone").value);
- const button=document.getElementById("sendCode");
+ const email=document.getElementById("email").value.trim().toLowerCase();
+ const password=document.getElementById("password").value;
+ const button=document.getElementById("emailButton");
  if(name.length<2||name.length>60){setStatus("اكتب اسمًا صحيحًا من حرفين إلى 60 حرفًا.");return;}
- if(!phone){setStatus("اكتب رقم هاتف مصري صحيح يبدأ بـ 010 أو 011 أو 012 أو 015.");return;}
- button.disabled=true;setStatus("جارٍ تجهيز التحقق وإرسال الرسالة...");
+ if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){setStatus("اكتب بريدًا إلكترونيًا صحيحًا.");return;}
+ if(password.length<6){setStatus("كلمة المرور يجب ألا تقل عن 6 أحرف.");return;}
+ button.disabled=true;setStatus("جارٍ إنشاء الحساب أو تسجيل الدخول...");
  try{
-  await makeRecaptcha();
-  confirmationResult=await signInWithPhoneNumber(auth,phone,recaptchaVerifier);
-  verifiedPhone=phone;
-  document.getElementById("codeArea").classList.remove("hide");
-  setStatus("تم إرسال رمز التحقق. اكتب الرمز المكوّن من 6 أرقام.");
- }catch(error){
-  console.error("Phone verification send error:",error);
-  if(recaptchaVerifier){try{recaptchaVerifier.clear();}catch{}recaptchaVerifier=null;}
-  const messages={
-   "auth/operation-not-allowed":"تسجيل الهاتف غير مفعّل في Firebase Authentication.",
-   "auth/too-many-requests":"تم طلب رسائل كثيرة. انتظر قليلًا ثم حاول مرة أخرى.",
-   "auth/invalid-phone-number":"رقم الهاتف غير صحيح.",
-   "auth/captcha-check-failed":"تعذر التحقق الأمني. حدّث الصفحة وحاول مجددًا."
-  };
-  setStatus((messages[error.code]||"تعذر إرسال الرمز.")+" رمز الخطأ: "+(error.code||"غير معروف")+".");
- }finally{button.disabled=false;}
-};
-window.verifyCode=async function(){
- const code=document.getElementById("otp").value.trim();
- const button=document.getElementById("verifyCode");
- if(!confirmationResult||!/^\d{6}$/.test(code)){setStatus("اكتب رمز التحقق المكوّن من 6 أرقام.");return;}
- button.disabled=true;setStatus("جارٍ التحقق من الرقم وفتح الحساب...");
- try{
-  const result=await confirmationResult.confirm(code);
-  const user=result.user;
+  let user;
+  try{
+   const result=await createUserWithEmailAndPassword(auth,email,password);
+   user=result.user;
+  }catch(error){
+   if(error.code==="auth/email-already-in-use"){
+    const result=await signInWithEmailAndPassword(auth,email,password);
+    user=result.user;
+   }else{throw error;}
+  }
   const profileRef=doc(db,"supportChats",user.uid);
   const snap=await getDoc(profileRef);
   let profile;
-  if(snap.exists()){
-   profile=snap.data();
-   if(profile.phone&&profile.phone!==verifiedPhone){setStatus("يوجد اختلاف في بيانات الحساب. تواصل مع الإدارة.");return;}
-  }else{
-   profile={ownerUid:user.uid,displayName:document.getElementById("name").value.trim(),phone:verifiedPhone,createdAt:new Date()};
+  if(snap.exists()){profile=snap.data();}
+  else{
+   profile={ownerUid:user.uid,displayName:name,email:user.email,phone:"",createdAt:new Date()};
    await setDoc(profileRef,profile);
   }
   localStorage.setItem("academyUid",user.uid);
-  localStorage.setItem("academyStudentName",profile.displayName||document.getElementById("name").value.trim());
+  localStorage.setItem("academyStudentName",profile.displayName||name);
   await showDashboard(user,profile);
  }catch(error){
-  console.error("Phone verification confirm error:",error);
+  console.error("Email authentication error:",error);
   const messages={
-   "auth/invalid-verification-code":"رمز التحقق غير صحيح. راجعه وحاول مرة أخرى.",
-   "auth/code-expired":"انتهت صلاحية الرمز. اطلب رمزًا جديدًا.",
-   "auth/credential-already-in-use":"رقم الهاتف مرتبط بالفعل بحساب آخر. استخدم الدخول بالحساب المرتبط به."
+   "auth/invalid-email":"البريد الإلكتروني غير صحيح.",
+   "auth/weak-password":"كلمة المرور ضعيفة؛ استخدم 6 أحرف على الأقل.",
+   "auth/invalid-credential":"البريد أو كلمة المرور غير صحيحة.",
+   "auth/wrong-password":"كلمة المرور غير صحيحة.",
+   "auth/user-not-found":"لا يوجد حساب بهذا البريد. اضغط إنشاء حساب أولًا.",
+   "auth/too-many-requests":"محاولات كثيرة. انتظر قليلًا ثم حاول مرة أخرى.",
+   "auth/network-request-failed":"تحقق من اتصال الإنترنت وحاول مرة أخرى."
   };
-  setStatus(messages[error.code]||"فشل التحقق. تأكد من الرمز وحاول مرة أخرى.");
+  setStatus(messages[error.code]||"تعذر إكمال التسجيل. رمز الخطأ: "+(error.code||"غير معروف"));
  }finally{button.disabled=false;}
 };
 async function showDashboard(user,profile){
