@@ -400,52 +400,41 @@ footer a { color: white; }
 
 <script>
 (function () {
-  const phrase = "سُبْحَانَ الَّذِي سَخَّرَ لَنَا هَذَا";
-  let hasPlayed = false;
+  const intro = document.getElementById("intro");
+  const welcomeAudio = new Audio("./academy_welcome.mp3");
+  welcomeAudio.preload = "auto";
+  let attempted = false;
 
-  function playWelcomeVoice() {
-    if (hasPlayed || !("speechSynthesis" in window)) return;
-    hasPlayed = true;
-
-    const speak = () => {
-      window.speechSynthesis.cancel();
-      const message = new SpeechSynthesisUtterance(phrase);
-      message.lang = "ar-EG";
-      message.rate = 0.82;
-      message.pitch = 1;
-      const voices = window.speechSynthesis.getVoices();
-      const arabicVoice = voices.find(voice => voice.lang && voice.lang.toLowerCase().startsWith("ar"));
-      if (arabicVoice) message.voice = arabicVoice;
-      window.speechSynthesis.speak(message);
-    };
-
-    speak();
-    // بعض المتصفحات تمنع الصوت التلقائي؛ نُظهر زرًا صغيرًا للتشغيل اليدوي عند الحاجة.
-    setTimeout(() => {
-      if (!window.speechSynthesis.speaking) {
-        hasPlayed = false;
+  function playWelcomeAudio() {
+    if (attempted) return;
+    attempted = true;
+    welcomeAudio.currentTime = 0;
+    const result = welcomeAudio.play();
+    if (result && typeof result.catch === "function") {
+      result.catch(() => {
         const button = document.createElement("button");
         button.type = "button";
-        button.textContent = "🔊 تشغيل العبارة الترحيبية";
-        button.setAttribute("aria-label", "تشغيل العبارة الترحيبية");
+        button.textContent = "🔊 تشغيل صوت الترحيب";
+        button.setAttribute("aria-label", "تشغيل صوت الترحيب");
         button.style.cssText = "position:fixed;bottom:18px;left:50%;transform:translateX(-50%);z-index:99999;padding:12px 18px;border-radius:24px;background:#102b50;color:white;border:1px solid #d9b66f;font-family:Cairo,Tahoma,sans-serif;box-shadow:0 4px 16px #0003";
         button.addEventListener("click", () => {
-          playWelcomeVoice();
-          button.remove();
-        }, { once: true });
+          welcomeAudio.play().then(() => button.remove()).catch(() => {
+            attempted = false;
+          });
+        });
         document.body.appendChild(button);
-      }
-    }, 900);
+      });
+    }
   }
 
   window.addEventListener("load", function () {
     setTimeout(function () {
-      document.getElementById("intro").classList.add("hide");
-      setTimeout(playWelcomeVoice, 850);
+      intro.classList.add("hide");
+      setTimeout(playWelcomeAudio, 850);
     }, 3000);
   });
 })();
-</script>
+</script>>
 
 <script type="module">
 
