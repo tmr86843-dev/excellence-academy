@@ -20,7 +20,6 @@ body {
   color: #172b4d;
 }
 
-/* شاشة الافتتاح */
 #intro {
   position: fixed;
   inset: 0;
@@ -62,7 +61,6 @@ body {
   margin: 15px auto;
 }
 
-/* الهيدر */
 header {
   background: #102b50;
   color: white;
@@ -139,6 +137,10 @@ nav a {
   color: white;
   text-decoration: none;
   font-size: 14px;
+}
+
+nav a:hover {
+  color: #f2d59a;
 }
 
 .hero {
@@ -285,7 +287,6 @@ footer a { color: white; }
 
 <body>
 
-<!-- شاشة البداية -->
 <div id="intro">
   <div class="bismillah">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div>
   <div class="intro-line"></div>
@@ -318,6 +319,7 @@ footer a { color: white; }
   <a href="#home">الرئيسية</a>
   <a href="#subjects">المواد</a>
   <a href="#about">عن المنصة</a>
+  <a href="community.html">💬 مجتمع التفوق</a>
 </nav>
 
 <section class="hero" id="home">
@@ -355,7 +357,6 @@ footer a { color: white; }
 </footer>
 
 <script>
-/* إخفاء شاشة الافتتاح */
 window.addEventListener("load", function() {
   setTimeout(function() {
     document.getElementById("intro").classList.add("hide");
