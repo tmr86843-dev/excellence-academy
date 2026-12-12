@@ -82,8 +82,8 @@ button:disabled{opacity:.5;cursor:not-allowed}
   padding:14px;
   margin:12px 0;
   border-radius:13px;
-  background:#eaf2fa;
-  background-size:cover;
+  background:radial-gradient(circle at 12% 18%,rgba(255,255,255,.75) 0 2px,transparent 3px),radial-gradient(circle at 82% 72%,rgba(255,255,255,.65) 0 3px,transparent 4px),linear-gradient(135deg,#eaf2fa,#dceaf7);
+  background-size:34px 34px,46px 46px,cover;
   background-position:center;
 }
 .message{
@@ -620,10 +620,10 @@ window.addEmoji = function(emoji){
 
 // خلفيات المحادثة
 const backgrounds = {
-  blue:"#eaf2fa",
-  green:"#e8f5e9",
-  purple:"#f1eafe",
-  cream:"#fff4e3"
+  blue:"radial-gradient(circle at 12% 18%,rgba(255,255,255,.78) 0 2px,transparent 3px),radial-gradient(circle at 82% 72%,rgba(255,255,255,.7) 0 3px,transparent 4px),linear-gradient(135deg,#eaf2fa,#dceaf7)",
+  green:"radial-gradient(circle at 12% 18%,rgba(255,255,255,.8) 0 2px,transparent 3px),radial-gradient(circle at 82% 72%,rgba(255,255,255,.7) 0 3px,transparent 4px),linear-gradient(135deg,#e8f5e9,#d5ead9)",
+  purple:"radial-gradient(circle at 12% 18%,rgba(255,255,255,.8) 0 2px,transparent 3px),radial-gradient(circle at 82% 72%,rgba(255,255,255,.7) 0 3px,transparent 4px),linear-gradient(135deg,#f1eafe,#e3d9f5)",
+  cream:"radial-gradient(circle at 12% 18%,rgba(255,255,255,.8) 0 2px,transparent 3px),radial-gradient(circle at 82% 72%,rgba(255,255,255,.7) 0 3px,transparent 4px),linear-gradient(135deg,#fff4e3,#f4e6ce)"
 };
 
 window.changeBackground = function(){
