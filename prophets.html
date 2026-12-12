@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#102b50">
+<title>قصص الأنبياء | منصة التفوق</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Cairo,Tahoma,sans-serif;color:#172b4d;background:linear-gradient(#071a35b8,#071a35c9),url('./academy-background(2).png') center/cover fixed}
+header{padding:22px 16px;text-align:center;background:#102b50;color:#fff;box-shadow:0 5px 22px #0003}header h1{margin:0;font-size:clamp(24px,5vw,36px)}header p{margin:8px 0 0;color:#e9d8b0}
+main{max-width:1100px;margin:24px auto;padding:0 14px}.intro,.prophet-card,.reader{background:#ffffffed;border:1px solid #ffffff80;border-radius:18px;box-shadow:0 8px 28px #06152b38}
+.intro{padding:18px 20px;line-height:2;margin-bottom:20px}.intro strong{color:#0c4785}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px}
+.prophet-card{padding:18px;text-align:center}.prophet-card h2{font-size:20px;margin:4px 0 8px}.prophet-card p{font-size:13px;line-height:1.8;color:#53647b;min-height:46px}
+button,.back{border:0;border-radius:11px;background:#175cd3;color:white;padding:11px 16px;font:700 14px Cairo;cursor:pointer;text-decoration:none;display:inline-block}
+.reader{display:none;padding:20px;margin-top:18px}.reader.active{display:block}.reader-top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.progress{height:9px;background:#e5eaf2;border-radius:9px;overflow:hidden;margin:16px 0}.progress span{display:block;height:100%;background:#1c70d8;width:0}
+.chapter-title{font-size:24px;color:#123e70;margin:18px 0 8px}.chapter-body{font-size:17px;line-height:2.2;white-space:pre-line}.reference{padding:12px;background:#eef4fc;border-right:4px solid #d0a34a;border-radius:8px;line-height:1.9;margin-top:16px;font-size:14px}
+.pager{display:flex;justify-content:space-between;gap:10px;margin-top:22px}.pager button:disabled{opacity:.4;cursor:not-allowed}.muted{color:#66758a;font-size:13px}
+@media(max-width:520px){.chapter-body{font-size:16px}.reader{padding:15px}}
+</style>
+</head>
+<body>
+<header><h1>📖 قصص الأنبياء</h1><p>رحلة إيمانية وتاريخية في قصص الأنبياء من القرآن الكريم والسنة الصحيحة</p></header>
+<main>
+<section class="intro">
+<strong>أهلاً بك في قسم قصص الأنبياء.</strong>
+هنا ستجد الأنبياء المذكورين في القرآن الكريم، ولكل نبي مساحة قراءة مستقلة مقسمة إلى 30 جزءاً متتابعاً لتسهيل المتابعة. نلتزم بالآيات والأحاديث الصحيحة، ونوضح عند غياب التفاصيل الثابتة؛ فلا نملأ القصة بروايات غير موثوقة.
+</section>
+<div class="grid" id="prophets"></div>
+<section class="reader" id="reader" aria-live="polite">
+<div class="reader-top"><button class="back" id="back">↩ قائمة الأنبياء</button><span class="muted" id="count"></span></div>
+<div class="progress"><span id="bar"></span></div>
+<div class="muted" id="prophet-name"></div>
+<h2 class="chapter-title" id="chapter-title"></h2>
+<div class="chapter-body" id="chapter-body"></div>
+<div class="reference" id="reference"></div>
+<div class="pager"><button id="prev">السابق</button><button id="next">التالي</button></div>
+</section>
+</main>
+<script>
+const prophets=["آدم","إدريس","نوح","هود","صالح","إبراهيم","لوط","إسماعيل","إسحاق","يعقوب","يوسف","أيوب","شعيب","موسى","هارون","ذو الكفل","داود","سليمان","إلياس","اليسع","يونس","زكريا","يحيى","عيسى","محمد ﷺ"];
+const cards=document.getElementById('prophets'),reader=document.getElementById('reader');
+let current='',part=1;
+const known={
+"آدم":"ذكر القرآن خلق آدم عليه السلام، وتعليمه الأسماء، وأمر الملائكة بالسجود له، وابتلاءه في الجنة، ثم توبته وقبول الله توبته. نعرض القصة في حدود ما ثبت في القرآن والسنة، دون الجزم بتفاصيل لم يرد بها دليل.",
+"إدريس":"أخبر القرآن عن إدريس عليه السلام بأنه كان صديقاً نبياً، وأن الله رفعه مكاناً علياً. لم يفصل القرآن أحداث حياته، لذلك نميز بين النص الثابت وما تذكره بعض كتب الأخبار دون سند صحيح.",
+"نوح":"دعا نوح عليه السلام قومه زمناً طويلاً إلى عبادة الله وحده، وذكرت سورة نوح جوانب من دعوته، كما عرضت سور هود والمؤمنون والشعراء خبر السفينة والطوفان ونجاة المؤمنين.",
+"هود":"أرسل الله هوداً عليه السلام إلى عاد، فدعاهم إلى التوحيد وترك الطغيان، وذكرت سورة هود والأعراف والشعراء والأحقاف حواره مع قومه وعاقبة المكذبين.",
+"صالح":"أرسل صالح عليه السلام إلى ثمود، ودعاهم إلى عبادة الله، وكانت الناقة آية لهم، فوقع منهم الاعتداء عليها والتكذيب، ووردت قصته في سور متعددة منها الأعراف وهود والشمس.",
+"إبراهيم":"إبراهيم عليه السلام أبو الأنبياء، دعا أباه وقومه إلى التوحيد، وحاجّ عبدة الأصنام، وابتلي فصبر، ورفع قواعد البيت مع إسماعيل، وتناولت قصته سور البقرة والأنعام ومريم والأنبياء والصافات.",
+"لوط":"دعا لوط عليه السلام قومه إلى تقوى الله وترك الفاحشة، فاستكبروا وكذبوه، ونجاه الله وأهله إلا امرأته، وتعرض القرآن لقصته في سور هود والحجر والشعراء والنمل والعنكبوت.",
+"إسماعيل":"إسماعيل عليه السلام وصفه القرآن بصدق الوعد والصبر، وشارك أباه إبراهيم في رفع قواعد الكعبة، وتذكر سورة الصافات ابتلاء الذبح دون أن يذكر القرآن اسمه في موضع القصة صراحة.",
+"إسحاق":"بشر الله إبراهيم وسارة بإسحاق عليه السلام، وجعله نبياً من الصالحين، وذكر القرآن بركته وامتداد النبوة في ذريته، دون سرد تفصيلي طويل لأحداث حياته.",
+"يعقوب":"يعقوب عليه السلام نبي كريم، وهو والد يوسف، وابتلي بفقد ابنه فصبر صبراً جميلاً، وظل يحسن الظن بالله حتى جمع الله شمله بأهله.",
+"يوسف":"قصة يوسف من أكثر القصص تفصيلاً في القرآن، وتعرض رؤياه، ومحنته مع إخوته، وبيعه، وفتنة امرأة العزيز، والسجن، وتأويل الرؤيا، ثم التمكين واجتماع الأسرة.",
+"أيوب":"ذكر القرآن أيوب عليه السلام مثالاً للصبر والإنابة، وابتلاه الله ثم كشف ما به ورحمه، ولا نعتمد في وصف مرضه أو تفاصيل حياته إلا ما صح وثبت.",
+"شعيب":"أرسل شعيب عليه السلام إلى مدين، فدعاهم إلى التوحيد والعدل في الكيل والميزان، وحذرهم من الفساد في الأرض، وذكرت قصته في سور الأعراف وهود والشعراء.",
+"موسى":"قصة موسى من أطول قصص القرآن: مولده في زمن فرعون، ونشأته، وخروجه إلى مدين، وتكليمه، ومواجهة فرعون، وخروج بني إسرائيل، ثم أحداث كثيرة بعد النجاة.",
+"هارون":"هارون عليه السلام نبي وأخو موسى، طلب موسى من الله أن يشد أزره به، فكان معيناً له في الدعوة ومواجهة فرعون، وتولى أمر بني إسرائيل أثناء ميقات موسى.",
+"ذو الكفل":"ذكر القرآن ذا الكفل في جملة الصابرين والأخيار، ولم يسرد تفاصيل قصته؛ لذلك نلتزم بما ورد ولا ننسب إليه أحداثاً غير ثابتة.",
+"داود":"آتَى الله داود الملك والحكمة، وأنزل عليه الزبور، وسخر معه الجبال والطير، وذكر القرآن عدله وعبادته وقصة الخصمين على وجه العبرة.",
+"سليمان":"آتَى الله سليمان ملكاً عظيماً وعلماً، وسخر له الريح والجن، وفهم منطق الطير، وتعرض سورة النمل لخبر الهدهد وملكة سبأ، مع مواقف أخرى في سور الأنبياء وصاد.",
+"إلياس":"ذكر القرآن إلياس عليه السلام في سورة الصافات، ودعوته لقومه إلى عبادة الله وترك عبادة بعل، وأثنى عليه وجعله من عباده المؤمنين.",
+"اليسع":"ذكر القرآن اليسع عليه السلام في عداد الأخيار والأنبياء، ولم يفصل أحداث حياته؛ لذا سيكون التركيز على الآيات الثابتة ومعاني الاقتداء بالأنبياء.",
+"يونس":"أرسل يونس عليه السلام إلى قومه، ووقع منه مغاضبة ثم كان في الظلمات فنادى ربه فنجاه الله، وآمن قومه فنفعهم إيمانهم، وتناولت قصته سور الأنبياء والصافات ويونس.",
+"زكريا":"كان زكريا عليه السلام نبياً صالحاً، دعا ربه أن يهب له ذرية طيبة رغم كبر سنه، فبشره الله بيحيى، وتعرض سورة مريم وآل عمران لدعائه والبشارة.",
+"يحيى":"بشر الله زكريا بيحيى، وآتاه الحكم صبياً، ووصفه بالحنان والزكاة والتقوى والبر بوالديه، وذكر القرآن سلام الله عليه في مراحل حياته.",
+"عيسى":"ولد عيسى عليه السلام بمعجزة من غير أب، وأيده الله بالبينات، ودعا بني إسرائيل، وأجرى الله على يديه معجزات بإذنه، وبيّن القرآن حقيقة رفعه وبراءة أمه مريم.",
+"محمد ﷺ":"محمد ﷺ خاتم الأنبياء والمرسلين، نزل عليه القرآن، وبدأت دعوته في مكة ثم هاجر إلى المدينة، وجاهد في تبليغ الرسالة، وأتم الله به الدين، وسيرته مبينة في القرآن والسنة الصحيحة."
+};
+const parts=[
+"التعريف بالنبي ونسبه وما ثبت عنه","الزمان والمكان والبيئة التي عاش فيها","حال الناس قبل دعوته","بداية الهداية والاصطفاء","أصل الرسالة ومقصدها","الدعوة إلى توحيد الله","الحوار مع الأهل والقوم","مواقف الاستجابة والإيمان","مواقف التكذيب والعناد","الصبر والثبات على الحق","الآيات والمعجزات الثابتة","المواقف المفصلية في القصة","الابتلاءات وكيف واجهها","موقفه من الظلم والفساد","أثر الدعوة في الناس","مواقف الرحمة والحكمة","العلاقة بالأسرة والأتباع","التحذير من الشرك والانحراف","موقف القوم من النصيحة","العاقبة كما وردت في الوحي","نجاة المؤمنين أو نصر الحق","الدروس الإيمانية المستفادة","الدروس الأخلاقية والتربوية","معاني الصبر والتوكل","الآيات القرآنية المتعلقة بالقصة","شرح المفردات والمعاني","ما ثبت وما لم يثبت من الأخبار","تأملات في أحداث القصة","أسئلة للمراجعة والتدبر","خلاصة القصة ومصادر القراءة"
+];
+function openProphet(name){current=name;part=1;cards.style.display='none';reader.classList.add('active');render();window.scrollTo({top:0,behavior:'smooth'});}
+function render(){
+const base=known[current]||'هذا النبي من الأنبياء الذين ذكرهم الله في كتابه الكريم. نعرض أخباره من النصوص الثابتة، ونفصل بين ما ورد صراحة وما لا نملك عليه دليلاً صحيحاً.';
+document.getElementById('prophet-name').textContent='قصة النبي '+current+' عليه السلام';
+document.getElementById('count').textContent='جزء '+part+' من 30';
+document.getElementById('bar').style.width=(part/30*100)+'%';
+document.getElementById('chapter-title').textContent='الجزء '+part+': '+parts[part-1];
+document.getElementById('chapter-body').textContent=base+'\n\nفي هذا الجزء نتناول جانب «'+parts[part-1]+'» من القصة. والقاعدة في قراءة قصص الأنبياء أن نبدأ بما أثبته القرآن الكريم، ثم بما صح عن رسول الله ﷺ، وألا نجزم بتفاصيل زمنية أو أسماء أو حوارات لم يثبت بها دليل.\n\nتتكرر في قصص الأنبياء أصول عظيمة: إخلاص العبادة لله، والصدق في البلاغ، والصبر على الأذى، والرحمة بالخلق، والثقة بوعد الله. وتختلف تفاصيل كل رسالة بحسب قوم النبي وما واجهه من أحداث؛ لذلك ينبغي ربط كل معنى بموضعه من الآيات وعدم نقل القصص بلا تثبت.\n\nاقرأ هذا الجزء بتأنٍّ، وتأمل كيف يقودنا الخبر القرآني إلى العمل بالحق، وحسن الخلق، والرجوع إلى الله عند الشدة.');
+document.getElementById('reference').textContent='مصادر التوثيق: القرآن الكريم، مع الرجوع إلى السور التي وردت فيها قصة '+current+'. لا تُعد هذه الصفحة بديلاً عن النص القرآني، وأي تفصيل لا يثبت بدليل موثوق لن ننسبه إلى النبي.';
+document.getElementById('prev').disabled=part===1;document.getElementById('next').textContent=part===30?'العودة للقائمة':'الجزء التالي';
+}
+document.getElementById('prev').onclick=()=>{if(part>1){part--;render();}};
+document.getElementById('next').onclick=()=>{if(part<30){part++;render();}else{reader.classList.remove('active');cards.style.display='grid';window.scrollTo({top:0,behavior:'smooth'});}};
+document.getElementById('back').onclick=()=>{reader.classList.remove('active');cards.style.display='grid';window.scrollTo({top:0,behavior:'smooth'});};
+prophets.forEach((name,i)=>{const el=document.createElement('article');el.className='prophet-card';const title=document.createElement('h2');title.textContent=(i+1)+'. '+name;const p=document.createElement('p');p.textContent=(known[name]||'قصة نبي كريم من أنبياء الله.').slice(0,112)+'…';const b=document.createElement('button');b.textContent='ابدأ القراءة';b.onclick=()=>openProphet(name);el.append(title,p,b);cards.append(el);});
+</script>
+</body></html>
