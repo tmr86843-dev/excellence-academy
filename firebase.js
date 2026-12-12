@@ -25,13 +25,26 @@ export const auth = getAuth(app);
 export const db = getFirestore(app);
 
 export async function ensureAnonymousLogin() {
+  console.log("1 - بدء تسجيل الدخول");
+
   if (auth.currentUser) {
+    console.log("2 - المستخدم مسجل بالفعل");
     return auth.currentUser;
   }
 
-  const result = await signInAnonymously(auth);
+  console.log("2 - جاري تسجيل الدخول المجهول");
 
-  return result.user;
+  try {
+    const result = await signInAnonymously(auth);
+
+    console.log("3 - تم تسجيل الدخول بنجاح");
+
+    return result.user;
+
+  } catch (error) {
+    console.error("خطأ تسجيل الدخول:", error);
+    throw error;
+  }
 }
 
-console.log("تم تشغيل Firebase بنجاح");
+console.log("Firebase initialized successfully");
