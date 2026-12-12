@@ -1,36 +1,116 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>لوحة الطالب - أكاديمية التفوق</title><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet"><style>
-*{box-sizing:border-box}body{margin:0;background:#f2f6fc;color:#17324f;font-family:Cairo,Tahoma,sans-serif}header{background:linear-gradient(135deg,#102b50,#175cd3);color:white;padding:25px;text-align:center}main{max-width:900px;margin:22px auto;padding:14px}.card{background:white;border-radius:16px;padding:20px;margin:14px 0;box-shadow:0 4px 16px #102b5010}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}.stat{background:#f1f6ff;border-radius:12px;padding:16px;text-align:center}.stat strong{display:block;font-size:27px;color:#175cd3}input,button{font:inherit;padding:12px;border-radius:9px}input{width:100%;border:1px solid #ccd6e5;margin:7px 0 12px}button,.link{background:#175cd3;color:white;border:0;text-decoration:none;display:inline-block;padding:11px 16px;border-radius:9px;cursor:pointer}.muted{color:#64748b;font-size:14px}.hide{display:none!important}.actions{display:flex;gap:10px;flex-wrap:wrap}a.back{color:#175cd3}
-</style></head><body><header><h1>🎓 لوحة الطالب</h1><p>مساحتك لمتابعة التعلم والإنجاز</p></header><main>
-<section class="card" id="register"><h2>الدخول إلى حساب الطالب</h2><p class="muted">اكتب نفس الاسم ورقم الهاتف المستخدمين في صفحة مجتمع التفوق إن كان لديك حساب بالفعل.</p><label>اسم الطالب</label><input id="name" autocomplete="name" placeholder="الاسم بالكامل"><label>رقم الهاتف</label><input id="phone" inputmode="tel" autocomplete="tel" placeholder="رقم الهاتف"><button id="enter" onclick="enterDashboard()">دخول لوحة الطالب</button><p id="status" class="muted"></p></section>
-<section id="panel" class="hide"><div class="card"><h2 id="welcome">مرحبًا</h2><p id="uid" class="muted"></p><div class="grid"><div class="stat"><strong id="lessonCount">—</strong>درس متاح</div><div class="stat"><strong id="doneCount">0</strong>درس تمت مراجعته</div><div class="stat"><strong id="bestScore">—</strong>أفضل نتيجة اختبار</div></div></div>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>تسجيل الطالب - أكاديمية التفوق</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f6fc;color:#17324f;font-family:Cairo,Tahoma,sans-serif}header{background:linear-gradient(135deg,#102b50,#175cd3);color:white;padding:25px;text-align:center}main{max-width:900px;margin:22px auto;padding:14px}.card{background:white;border-radius:16px;padding:20px;margin:14px 0;box-shadow:0 4px 16px #102b5010}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}.stat{background:#f1f6ff;border-radius:12px;padding:16px;text-align:center}.stat strong{display:block;font-size:27px;color:#175cd3}input,button{font:inherit;padding:12px;border-radius:9px}input{width:100%;border:1px solid #ccd6e5;margin:7px 0 12px}button,.link{background:#175cd3;color:white;border:0;text-decoration:none;display:inline-block;padding:11px 16px;border-radius:9px;cursor:pointer}button:disabled{opacity:.55;cursor:not-allowed}.muted{color:#64748b;font-size:14px}.hide{display:none!important}.actions{display:flex;gap:10px;flex-wrap:wrap}a.back{color:#175cd3}.hint{background:#f1f6ff;border-radius:10px;padding:12px;line-height:1.8}
+</style></head>
+<body>
+<header><h1>🎓 لوحة الطالب</h1><p>تسجيل موثّق لمتابعة التعلم والإنجاز</p></header>
+<main>
+<section class="card" id="register">
+<h2>إنشاء حساب أو الدخول</h2>
+<p class="muted">اكتب اسمك ورقم هاتفك المصري. سنرسل رمز تحقق برسالة SMS للتأكد من ملكيتك للرقم. رقم الهاتف الواحد مرتبط بحساب واحد في Firebase Authentication.</p>
+<label for="name">اسم الطالب</label><input id="name" autocomplete="name" maxlength="60" placeholder="الاسم بالكامل">
+<label for="phone">رقم الهاتف</label><input id="phone" inputmode="tel" autocomplete="tel" placeholder="مثال: 01012345678">
+<div id="recaptcha-container"></div>
+<button id="sendCode" onclick="sendCode()">إرسال رمز التحقق</button>
+<div id="codeArea" class="hide"><label for="otp">رمز التحقق المرسل برسالة SMS</label><input id="otp" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="اكتب الرمز المكوّن من 6 أرقام"><button id="verifyCode" onclick="verifyCode()">تأكيد الرقم والدخول</button></div>
+<p id="status" class="muted" aria-live="polite"></p>
+<p class="hint muted">لا تشارك رمز التحقق مع أي شخص. قد تُطبق حدود إرسال ورسوم رسائل حسب إعدادات مزود الخدمة.</p>
+</section>
+<section id="panel" class="hide">
+<div class="card"><h2 id="welcome">مرحبًا</h2><p id="uid" class="muted"></p><div class="grid"><div class="stat"><strong id="lessonCount">—</strong>درس متاح</div><div class="stat"><strong id="doneCount">0</strong>درس تمت مراجعته</div><div class="stat"><strong id="bestScore">—</strong>أفضل نتيجة اختبار</div></div></div>
 <div class="card"><h2>اختصاراتك</h2><div class="actions"><a class="link" href="lectures.html">📚 المحاضرات</a><a class="link" href="exams.html">📝 الاختبارات</a><a class="link" href="certificate.html">🏅 شهاداتي</a><a class="link" href="community.html">💬 تواصل مع الإدارة</a></div></div>
-<div class="card"><h3>متابعة التعلم</h3><p class="muted">عند فتح درس من قسم المحاضرات، يمكنك تحديده كمكتمل وسيظهر هنا. يتم حفظ المتابعة على هذا الجهاز.</p><a class="back" href="index.html">العودة للرئيسية</a></div></section>
-</main><script type="module">
-import {db,ensureAnonymousLogin} from "./firebase.js";
+<div class="card"><h3>متابعة التعلم</h3><p class="muted">عند فتح درس من قسم المحاضرات، يمكنك تحديده كمكتمل وسيظهر هنا. يتم حفظ المتابعة على هذا الجهاز.</p><a class="back" href="index.html">العودة للرئيسية</a></div>
+</section>
+</main>
+<script type="module">
+import {auth,db} from "./firebase.js";
+import {RecaptchaVerifier,signInWithPhoneNumber} from "https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js";
 import {doc,getDoc,setDoc,collection,getDocs} from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
-let student=null;
-window.enterDashboard=async function(){
- const name=document.getElementById("name").value.trim(),phone=document.getElementById("phone").value.trim(),status=document.getElementById("status"),button=document.getElementById("enter");
- if(name.length<2||phone.length<7){status.textContent="اكتب الاسم ورقم الهاتف بشكل صحيح.";return;}
- button.disabled=true;status.textContent="جارٍ فتح لوحة الطالب...";
+let confirmationResult=null,recaptchaVerifier=null,verifiedPhone="";
+function normalizeEgyptianPhone(value){
+ const raw=value.replace(/[\\s().-]/g,"");
+ if(/^01[0125]\\d{8}$/.test(raw))return "+2"+raw;
+ if(/^201[0125]\\d{8}$/.test(raw))return "+"+raw;
+ if(/^\\+201[0125]\\d{8}$/.test(raw))return raw;
+ return "";
+}
+function setStatus(message){document.getElementById("status").textContent=message;}
+async function makeRecaptcha(){
+ if(recaptchaVerifier){try{recaptchaVerifier.clear();}catch{}recaptchaVerifier=null;}
+ recaptchaVerifier=new RecaptchaVerifier(auth,"recaptcha-container",{size:"normal"});
+ await recaptchaVerifier.render();
+}
+window.sendCode=async function(){
+ const name=document.getElementById("name").value.trim();
+ const phone=normalizeEgyptianPhone(document.getElementById("phone").value);
+ const button=document.getElementById("sendCode");
+ if(name.length<2||name.length>60){setStatus("اكتب اسمًا صحيحًا من حرفين إلى 60 حرفًا.");return;}
+ if(!phone){setStatus("اكتب رقم هاتف مصري صحيح يبدأ بـ 010 أو 011 أو 012 أو 015.");return;}
+ button.disabled=true;setStatus("جارٍ تجهيز التحقق وإرسال الرسالة...");
  try{
-  student=await ensureAnonymousLogin();
-  localStorage.setItem("academyUid",student.uid);
-  const ref=doc(db,"supportChats",student.uid),snap=await getDoc(ref);
-  if(!snap.exists()) await setDoc(ref,{ownerUid:student.uid,displayName:name,phone,createdAt:new Date()});
-  const profile=snap.exists()?snap.data():{displayName:name,phone};
-  localStorage.setItem("academyStudentName",profile.displayName||name);
-  document.getElementById("welcome").textContent="أهلًا بك، "+(profile.displayName||name);
-  document.getElementById("uid").textContent="رقم الطالب التعريفي: "+student.uid;
-  const lessons=await getDocs(collection(db,"lessons"));
-  const completed=JSON.parse(localStorage.getItem("academyProgress_"+student.uid)||"[]");
-  document.getElementById("lessonCount").textContent=lessons.size;
-  document.getElementById("doneCount").textContent=completed.length;
-  const score=Number(localStorage.getItem("academyBestScore_"+student.uid));
-  document.getElementById("bestScore").textContent=Number.isFinite(score)&&score>0?score+"%":"—";
-  document.getElementById("register").classList.add("hide");document.getElementById("panel").classList.remove("hide");
- }catch(e){console.error(e);status.textContent="تعذر فتح الحساب. تأكد من إعدادات Firebase وقواعد Firestore.";}
- finally{button.disabled=false;}
+  await makeRecaptcha();
+  confirmationResult=await signInWithPhoneNumber(auth,phone,recaptchaVerifier);
+  verifiedPhone=phone;
+  document.getElementById("codeArea").classList.remove("hide");
+  setStatus("تم إرسال رمز التحقق. اكتب الرمز المكوّن من 6 أرقام.");
+ }catch(error){
+  console.error("Phone verification send error:",error);
+  if(recaptchaVerifier){try{recaptchaVerifier.clear();}catch{}recaptchaVerifier=null;}
+  const messages={
+   "auth/operation-not-allowed":"تسجيل الهاتف غير مفعّل في Firebase Authentication.",
+   "auth/too-many-requests":"تم طلب رسائل كثيرة. انتظر قليلًا ثم حاول مرة أخرى.",
+   "auth/invalid-phone-number":"رقم الهاتف غير صحيح.",
+   "auth/captcha-check-failed":"تعذر التحقق الأمني. حدّث الصفحة وحاول مجددًا."
+  };
+  setStatus(messages[error.code]||"تعذر إرسال الرمز. راجع تفعيل تسجيل الهاتف والنطاق المصرح به في Firebase.");
+ }finally{button.disabled=false;}
 };
+window.verifyCode=async function(){
+ const code=document.getElementById("otp").value.trim();
+ const button=document.getElementById("verifyCode");
+ if(!confirmationResult||!/^\\d{6}$/.test(code)){setStatus("اكتب رمز التحقق المكوّن من 6 أرقام.");return;}
+ button.disabled=true;setStatus("جارٍ التحقق من الرقم وفتح الحساب...");
+ try{
+  const result=await confirmationResult.confirm(code);
+  const user=result.user;
+  const profileRef=doc(db,"supportChats",user.uid);
+  const snap=await getDoc(profileRef);
+  let profile;
+  if(snap.exists()){
+   profile=snap.data();
+   if(profile.phone&&profile.phone!==verifiedPhone){setStatus("يوجد اختلاف في بيانات الحساب. تواصل مع الإدارة.");return;}
+  }else{
+   profile={ownerUid:user.uid,displayName:document.getElementById("name").value.trim(),phone:verifiedPhone,phoneVerified:true,createdAt:new Date()};
+   await setDoc(profileRef,profile);
+  }
+  localStorage.setItem("academyUid",user.uid);
+  localStorage.setItem("academyStudentName",profile.displayName||document.getElementById("name").value.trim());
+  await showDashboard(user,profile);
+ }catch(error){
+  console.error("Phone verification confirm error:",error);
+  const messages={
+   "auth/invalid-verification-code":"رمز التحقق غير صحيح. راجعه وحاول مرة أخرى.",
+   "auth/code-expired":"انتهت صلاحية الرمز. اطلب رمزًا جديدًا.",
+   "auth/credential-already-in-use":"رقم الهاتف مرتبط بالفعل بحساب آخر. استخدم الدخول بالحساب المرتبط به."
+  };
+  setStatus(messages[error.code]||"فشل التحقق. تأكد من الرمز وحاول مرة أخرى.");
+ }finally{button.disabled=false;}
+};
+async function showDashboard(user,profile){
+ document.getElementById("welcome").textContent="أهلًا بك، "+(profile.displayName||"طالب الأكاديمية");
+ document.getElementById("uid").textContent="رقم الطالب التعريفي: "+user.uid;
+ const lessons=await getDocs(collection(db,"lessons"));
+ const completed=JSON.parse(localStorage.getItem("academyProgress_"+user.uid)||"[]");
+ document.getElementById("lessonCount").textContent=lessons.size;
+ document.getElementById("doneCount").textContent=completed.length;
+ const score=Number(localStorage.getItem("academyBestScore_"+user.uid));
+ document.getElementById("bestScore").textContent=Number.isFinite(score)&&score>0?score+"%":"—";
+ document.getElementById("register").classList.add("hide");
+ document.getElementById("panel").classList.remove("hide");
+}
 </script></body></html>
