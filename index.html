@@ -121,6 +121,15 @@ body {
 #welcome-note h2 { margin: 5px 0 12px; color: #123c70; font-size: 24px; }
 #welcome-note p { margin: 9px 0; line-height: 2; font-size: 16px; }
 #welcome-note .welcome-sign { color: #a47728; font-weight: 800; }
+.auth-gate { position:fixed; inset:0; z-index:100002; display:none; align-items:center; justify-content:center; padding:20px; background:#06152bdc; }
+.auth-gate.show { display:flex; }
+.auth-gate-card { width:min(100%,430px); padding:26px 22px; border-radius:20px; background:#fff; color:#17345d; text-align:center; box-shadow:0 18px 55px #0006; }
+.auth-gate-card h2 { margin:6px 0 10px; color:#123c70; }
+.auth-gate-card p { line-height:1.9; color:#52627a; }
+.gate-login,.gate-guest { display:block; width:100%; margin-top:12px; padding:12px; border-radius:10px; text-decoration:none; font:700 15px Cairo,sans-serif; }
+.gate-login { background:#175cd3; color:white; }
+.gate-guest { background:#edf2f8; color:#17345d; }
+.auth-gate-card small { display:block; margin-top:12px; color:#667085; }
 #welcome-note button { margin-top: 15px; min-width: 150px; padding: 12px 25px; }
 
 header {
@@ -180,27 +189,24 @@ header {
   font-size: 10px;
 }
 
-header p {
-  color: #cbd8ed;
-  margin: 12px 0 0;
-  font-size: 13px;
-}
+header p { color: #cbd8ed; margin: 8px 0 0; font-size: 12px; }
+.header-bottom { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:8px; }
+.header-bottom p { margin:0; }
+.auth-chip { display:inline-flex; align-items:center; justify-content:center; margin:0 18px 12px auto; padding:5px 10px; border:1px solid #e8cb8d88; border-radius:20px; color:#ffe2a6; text-decoration:none; font-size:11px; background:#ffffff12; }
 
-/* قائمة جانبية قابلة للفتح والإغلاق */
+/* قائمة جانبية صغيرة في موضع ثابت داخل شريط العنوان */
 .menu-toggle {
-  position: fixed;
-  top: 16px;
-  right: 14px;
+  position: static;
   z-index: 10010;
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  gap: 8px;
-  padding: 10px 14px;
+  gap: 6px;
+  padding: 6px 10px;
   border: 1px solid #e8cb8d;
   border-radius: 12px;
   background: #102b50;
   color: #fff;
-  font: 700 14px Cairo, sans-serif;
+  font: 700 12px Cairo, sans-serif;
   box-shadow: 0 4px 15px #0003;
 }
 .menu-overlay {
@@ -218,9 +224,9 @@ header p {
   top: 0;
   right: 0;
   z-index: 10012;
-  width: min(82vw, 310px);
+  width: min(76vw, 270px);
   height: 100dvh;
-  padding: 22px 16px;
+  padding: 16px 12px;
   overflow-y: auto;
   background: linear-gradient(180deg,#102b50,#194477);
   box-shadow: -8px 0 30px #0004;
@@ -252,11 +258,11 @@ header p {
   gap: 12px;
   width: 100%;
   margin: 7px 0;
-  padding: 12px 13px;
-  border-radius: 11px;
+  padding: 9px 10px;
+  border-radius: 9px;
   color: white;
   text-decoration: none;
-  font-size: 15px;
+  font-size: 13px;
   transition: background .2s ease, color .2s ease;
 }
 .side-menu a:hover, .side-menu a:focus {
@@ -410,6 +416,7 @@ footer a { color: white; }
   .brand h2 { font-size: 15px; }
   .owner strong { font-size: 12px; }
   .owner small { font-size: 9px; }
+  .header-bottom { margin-top:10px; }
 }
 </style>
 </head>
@@ -440,6 +447,17 @@ footer a { color: white; }
   </div>
 </div>
 
+<div id="auth-gate" class="auth-gate" role="dialog" aria-modal="true" aria-labelledby="auth-gate-title">
+  <div class="auth-gate-card">
+    <div class="welcome-icon">🎓</div>
+    <h2 id="auth-gate-title">أهلًا بك في منصة التفوق</h2>
+    <p>سجّل الدخول لحفظ حسابك ومتابعة تقدمك، أو ادخل كضيف لتصفح المنصة.</p>
+    <a class="gate-login" href="login.html">تسجيل الدخول أو إنشاء حساب</a>
+    <button type="button" id="guestEnter" class="gate-guest">الدخول كضيف</button>
+    <small>يمكنك تسجيل الدخول لاحقًا من أعلى الصفحة.</small>
+  </div>
+</div>
+
 <header>
   <div class="header-top">
     <div class="brand">
@@ -456,10 +474,12 @@ footer a { color: white; }
     </div>
   </div>
 
-  <p>طريقك للعلم والنجاح يبدأ من هنا</p>
+  <div class="header-bottom">
+    <p>طريقك للعلم والنجاح يبدأ من هنا</p>
+    <button class="menu-toggle" id="menuToggle" type="button" aria-expanded="false" aria-controls="sideMenu">☰ القائمة</button>
+  </div>
+  <a class="auth-chip" id="authStatus" href="login.html">🔐 تسجيل الدخول</a>
 </header>
-
-<button class="menu-toggle" id="menuToggle" type="button" aria-expanded="false" aria-controls="sideMenu">☰ القائمة</button>
 <div class="menu-overlay" id="menuOverlay"></div>
 <aside class="side-menu" id="sideMenu" aria-label="القائمة الرئيسية">
   <div class="side-menu-head"><span>🎓 منصة التفوق</span><button class="side-menu-close" id="menuClose" type="button" aria-label="إغلاق القائمة">×</button></div>
@@ -1084,6 +1104,20 @@ if ("serviceWorker" in navigator) {
   });
 }
 </script>
+<script type="module">
+import { auth } from "./firebase.js";
+import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js";
+window.academyAccessReady = new Promise(resolve => {
+  let first = true;
+  onAuthStateChanged(auth, user => {
+    const loggedIn = !!user && !user.isAnonymous;
+    const status = document.getElementById("authStatus");
+    if(status && loggedIn){ status.textContent = "✓ تم تسجيل الدخول"; status.href = "student.html"; }
+    else if(status && localStorage.getItem("academyGuestMode")==="yes"){ status.textContent = "👤 دخول كضيف"; status.href = "login.html"; }
+    if(first){ first=false; resolve({loggedIn}); }
+  });
+});
+</script>
 <script>
 /* التحكم في القائمة الجانبية */
 (function(){
@@ -1115,6 +1149,19 @@ window.addEventListener("DOMContentLoaded", function () {
   }
 
   enter.addEventListener("click", closeWelcome);
+  const gate = document.getElementById("auth-gate");
+  const guestButton = document.getElementById("guestEnter");
+  const authStatus = document.getElementById("authStatus");
+  function showWelcomeAfterGate(){
+    gate.classList.remove("show");
+    welcome.style.display = "flex";
+    requestAnimationFrame(function(){ welcome.classList.add("show"); });
+  }
+  guestButton.addEventListener("click", function(){
+    localStorage.setItem("academyGuestMode","yes");
+    if(authStatus){authStatus.textContent="👤 دخول كضيف";authStatus.href="login.html";}
+    showWelcomeAfterGate();
+  });
   welcome.addEventListener("click", function (event) {
     if (event.target === welcome) closeWelcome();
   });
@@ -1124,13 +1171,28 @@ window.addEventListener("DOMContentLoaded", function () {
       intro.classList.add("hide");
       window.setTimeout(function () {
         intro.remove();
-        welcome.style.display = "flex";
-        requestAnimationFrame(function () { welcome.classList.add("show"); });
+        if (window.academyAccessReady) {
+          window.academyAccessReady.then(function(access){
+            if(access.loggedIn){
+              if(authStatus){authStatus.textContent="✓ تم تسجيل الدخول";authStatus.href="student.html";}
+              showWelcomeAfterGate();
+            } else if(localStorage.getItem("academyGuestMode")==="yes") {
+              if(authStatus){authStatus.textContent="👤 دخول كضيف";authStatus.href="login.html";}
+              showWelcomeAfterGate();
+            } else {
+              gate.classList.add("show");
+            }
+          });
+        } else { gate.classList.add("show"); }
       }, 850);
     }, 700);
   } else {
-    welcome.style.display = "flex";
-    requestAnimationFrame(function () { welcome.classList.add("show"); });
+    if(window.academyAccessReady){
+      window.academyAccessReady.then(function(access){
+        if(access.loggedIn || localStorage.getItem("academyGuestMode")==="yes") showWelcomeAfterGate();
+        else gate.classList.add("show");
+      });
+    } else gate.classList.add("show");
   }
 });
 </script>
