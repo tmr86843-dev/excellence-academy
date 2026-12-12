@@ -154,24 +154,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
       <h2>مرحبًا بك في لوحة الإدارة</h2>
       <p class="status" id="roleWelcome">جارٍ التحقق من الصلاحيات...</p>
       <button class="danger" onclick="adminLogout()">تسجيل الخروج</button>
-    </div>
-
-
-    <!-- إدارة المشرفين: تظهر للمالك فقط -->
-    <section id="staffManagement" class="card hidden">
-      <h2>إدارة المشرفين والصلاحيات</h2>
-      <p class="status">أدخل UID لحساب المشرف الذي تم إنشاؤه في Firebase Authentication، ثم حدد صلاحياته.</p>
-      <label>UID حساب المشرف</label>
-      <input id="staffUid" type="text" placeholder="الصق UID الخاص بالمشرف هنا">
-      <label><input id="permSubjects" type="checkbox" style="width:auto;margin-left:8px"> السماح بإضافة وحذف المواد</label>
-      <label><input id="permLessons" type="checkbox" style="width:auto;margin-left:8px"> السماح بإضافة وحذف الدروس</label>
-      <button onclick="saveModerator()">حفظ صلاحيات المشرف</button>
-      <div id="staffMessage" class="message hidden"></div>
-      <h3>المشرفون الحاليون</h3>
-      <div id="staffList">جارٍ تحميل المشرفين...</div>
-    </section>
-
-    <!-- إدارة المواد -->
+    </div><!-- إدارة المواد -->
     <section class="card">
       <h2>إدارة المواد</h2>
 
@@ -220,8 +203,8 @@ button:disabled{opacity:.5;cursor:not-allowed}
 
     <!-- رسائل الطلاب -->
     <section class="card" id="studentSupportSection">
-      <h2>رسائل الطلاب والتواصل مع الإدارة</h2>
-      <p class="status">هنا تظهر محادثات الطلاب. الطالب لا يرى محادثات الطلاب الآخرين.</p>
+      <h2>متابعة الطلاب والتواصل مع الإدارة</h2>
+      <p class="status">اختر طالبًا لعرض الدروس التي فتحها والاختبارات التي حلها ودرجاته، بالإضافة إلى محادثته.</p>
 
       <div class="chat-layout">
 
@@ -260,16 +243,16 @@ button:disabled{opacity:.5;cursor:not-allowed}
         </div>
 
       </div>
-    </section>
 
-
-    <!-- سجل الامتحانات والشهادات -->
-    <section class="card" id="examResultsSection">
-      <h2>سجل الامتحانات والشهادات</h2>
-      <p class="status">يعرض الطلاب الذين أدوا الاختبار ودرجاتهم، مع توضيح من اجتاز الاختبار واستحق الشهادة.</p>
-      <button type="button" onclick="loadExamResults()">🔄 تحديث السجل</button>
-      <div id="examResultsStatus" class="status" style="margin:10px 0">اضغط تحديث السجل لعرض النتائج.</div>
-      <div id="examResultsList"></div>
+      <div class="card" style="margin-top:18px">
+        <h3>سجل الطالب: التصفح والامتحانات والدرجات</h3>
+        <p id="trackingStatus" class="status">اختر طالبًا من القائمة لعرض سجله.</p>
+        <button type="button" class="secondary" onclick="refreshStudentTracking()">تحديث سجل الطالب</button>
+        <h4>الدروس والأنشطة</h4>
+        <div id="studentActivityList"></div>
+        <h4>الامتحانات والدرجات</h4>
+        <div id="studentExamList"></div>
+      </div>
     </section>
 
   </main>
@@ -315,9 +298,6 @@ function canManageLessons() {
   return currentRole === "owner" || (currentRole === "moderator" && permissions.manageLessons);
 }
 function applyPermissions() {
-  document.getElementById("staffManagement").classList.toggle("hidden", currentRole !== "owner");
-  document.getElementById("staffManagement").classList.toggle("hidden", currentRole !== "owner");
-  document.querySelectorAll("#adminContent > .card, #adminContent > section").forEach(()=>{});
   document.getElementById("subjectName").disabled = !canManageSubjects();
   document.querySelector('#adminContent button[onclick="addSubject()"]').disabled = !canManageSubjects();
   document.getElementById("lessonSubject").disabled = !canManageLessons();
@@ -327,48 +307,59 @@ function applyPermissions() {
   document.getElementById("lessonPdf").disabled = !canManageLessons();
   document.querySelector('#adminContent button[onclick="addLesson()"]').disabled = !canManageLessons();
   document.getElementById("studentSupportSection").classList.toggle("hidden", currentRole !== "owner");
-  document.getElementById("examResultsSection").classList.toggle("hidden", currentRole !== "owner");
-  document.getElementById("roleWelcome").textContent =
-    currentRole === "owner" ? "تم تسجيل الدخول بصلاحيات المالك الكاملة." : "تم تسجيل الدخول كمشرف. المحادثات الخاصة بالطلاب غير متاحة لهذا الحساب.";
+  document.getElementById("roleWelcome").textContent = "تم تسجيل الدخول بحساب المدير. يمكنك متابعة الطلاب ودرجاتهم.";
 }
 
 
-window.loadExamResults = async function() {
-  if (currentRole !== "owner") return;
-  const status = document.getElementById("examResultsStatus");
-  const list = document.getElementById("examResultsList");
-  status.textContent = "جارٍ تحميل نتائج الامتحانات...";
-  list.replaceChildren();
+
+async function loadStudentTracking(uid) {
+  if (currentRole !== "owner" || !uid) return;
+  const status = document.getElementById("trackingStatus");
+  const activityList = document.getElementById("studentActivityList");
+  const examList = document.getElementById("studentExamList");
+  status.textContent = "جارٍ تحميل سجل الطالب...";
+  activityList.replaceChildren();
+  examList.replaceChildren();
   try {
-    const resultsQuery = query(collection(db,"examResults"),orderBy("createdAt","desc"));
-    const snapshot = await getDocs(resultsQuery);
-    if (snapshot.empty) {
-      status.textContent = "لا توجد نتائج مسجلة حتى الآن. ستظهر النتائج بعد أن يحل الطلاب الاختبار وهم مسجلون في لوحة الطالب.";
-      return;
-    }
-    status.textContent = "عدد محاولات الامتحان المسجلة: " + snapshot.size;
-    snapshot.forEach((item) => {
-      const data = item.data();
-      const row = document.createElement("div");
-      row.className = "student-item";
-      row.style.cursor = "default";
-      const name = document.createElement("strong");
-      name.textContent = data.studentName || "طالب بدون اسم";
-      const details = document.createElement("div");
-      details.className = "status";
-      const date = data.createdAt?.toDate ? data.createdAt.toDate().toLocaleString("ar-EG") : "التاريخ غير متاح";
-      details.textContent = (data.examTitle || "اختبار أساسيات الحاسب والبرمجة") + " — الدرجة: " + (data.score ?? 0) + "/" + (data.total ?? 5) + " (" + (data.percent ?? 0) + "%) — " + date;
-      const state = document.createElement("div");
-      state.style.cssText = "font-weight:700;margin-top:5px;color:" + (data.passed ? "#16834a" : "#b45309");
-      state.textContent = data.passed ? "✓ اجتاز الاختبار — مستحق للشهادة" : "لم يجتز الاختبار بعد";
-      row.append(name,details,state);
-      list.appendChild(row);
+    const [activitySnap, examSnap] = await Promise.all([
+      getDocs(collection(db,"studentActivity")),
+      getDocs(collection(db,"examResults"))
+    ]);
+    const activities = activitySnap.docs.map(d => d.data()).filter(x => x.studentUid === uid)
+      .sort((a,b) => (b.createdAt?.toMillis?.() || 0) - (a.createdAt?.toMillis?.() || 0));
+    const results = examSnap.docs.map(d => d.data()).filter(x => x.studentUid === uid)
+      .sort((a,b) => (b.createdAt?.toMillis?.() || 0) - (a.createdAt?.toMillis?.() || 0));
+    status.textContent = "عدد الأنشطة المسجلة: " + activities.length + " — عدد محاولات الامتحان: " + results.length;
+    if (!activities.length) activityList.textContent = "لا يوجد تصفح مسجل لهذا الطالب حتى الآن.";
+    activities.forEach(data => {
+      const row = document.createElement("div"); row.className = "student-item"; row.style.cursor = "default";
+      const title = document.createElement("strong"); title.textContent = data.lessonTitle || "نشاط تعليمي";
+      const detail = document.createElement("div"); detail.className = "status";
+      const date = data.createdAt?.toDate ? data.createdAt.toDate().toLocaleString("ar-EG") : "وقت غير متاح";
+      detail.textContent = (data.subject || "بدون مادة") + " — " + (data.activityType || "فتح درس") + " — " + date;
+      row.append(title,detail); activityList.append(row);
+    });
+    if (!results.length) examList.textContent = "لم يؤدِّ هذا الطالب أي امتحان مسجل بعد.";
+    results.forEach(data => {
+      const row = document.createElement("div"); row.className = "student-item"; row.style.cursor = "default";
+      const title = document.createElement("strong"); title.textContent = data.examTitle || "اختبار";
+      const detail = document.createElement("div"); detail.className = "status";
+      const date = data.createdAt?.toDate ? data.createdAt.toDate().toLocaleString("ar-EG") : "وقت غير متاح";
+      detail.textContent = "الدرجة: " + (data.score ?? 0) + "/" + (data.total ?? 5) + " — النسبة: " + (data.percent ?? 0) + "% — " + date;
+      const state = document.createElement("div"); state.style.fontWeight = "700";
+      state.style.color = data.passed ? "#16834a" : "#b45309";
+      state.textContent = data.passed ? "اجتاز الامتحان" : "لم يجتز الامتحان";
+      row.append(title,detail,state); examList.append(row);
     });
   } catch (error) {
-    console.error("Load exam results error:",error);
-    status.textContent = "تعذر تحميل النتائج. تأكد من إضافة صلاحيات examResults في قواعد Firestore ثم اضغط تحديث السجل.";
+    console.error("Student tracking error:",error);
+    status.textContent = "تعذر تحميل سجل الطالب. تأكد من نشر قواعد studentActivity الجديدة.";
   }
+}
+window.refreshStudentTracking = function() {
+  if (selectedStudentId) loadStudentTracking(selectedStudentId);
 };
+
 
 window.adminLogin = async function() {
   const email = document.getElementById("adminEmail").value.trim();
@@ -401,30 +392,14 @@ onAuthStateChanged(auth, async (user) => {
     return;
   }
   try {
-    if (isOwner(user)) {
-      currentRole = "owner";
-      permissions = {manageSubjects:true, manageLessons:true};
-    } else {
-      const roleSnap = await getDoc(doc(db,"staffRoles",user.uid));
-      if (!roleSnap.exists() || roleSnap.data().role !== "moderator") {
-        await signOut(auth);
-        showMessage("loginMessage","هذا الحساب غير مضاف كمشرف من المالك.");
-        resetPanel();
-        return;
-      }
-      const p = roleSnap.data().permissions || {};
-      currentRole = "moderator";
-      permissions = {
-        manageSubjects: p.manageSubjects === true,
-        manageLessons: p.manageLessons === true
-      };
-      if (!permissions.manageSubjects && !permissions.manageLessons) {
-        await signOut(auth);
-        showMessage("loginMessage","لم يمنحك المالك أي صلاحيات حتى الآن.");
-        resetPanel();
-        return;
-      }
+    if (!isOwner(user)) {
+      await signOut(auth);
+      showMessage("loginMessage","الدخول إلى لوحة الإدارة متاح لحساب المدير فقط.");
+      resetPanel();
+      return;
     }
+    currentRole = "owner";
+    permissions = {manageSubjects:true, manageLessons:true};
 
     currentUser = user;
     document.getElementById("loginSection").classList.add("hidden");
@@ -435,8 +410,7 @@ onAuthStateChanged(auth, async (user) => {
     if (currentRole === "owner") {
       startStudentsListener();
       startIncomingNotifications();
-      loadExamResults();
-      loadModerators();
+
     }
   } catch (error) {
     console.error("Role verification error:",error);
@@ -460,6 +434,8 @@ function resetPanel() {
   stopIncomingNotifications = null;
   firstIncomingSnapshot = true;
   selectedStudentId = null;
+  const trackingStatus = document.getElementById("trackingStatus");
+  if (trackingStatus) trackingStatus.textContent = "اختر طالبًا من القائمة لعرض سجله.";
   const reply = document.getElementById("adminReply");
   if (reply) reply.disabled = true;
   const send = document.getElementById("sendReplyButton");
@@ -659,72 +635,6 @@ async function deleteLesson(id,title) {
   }
 }
 
-// إدارة المشرفين للمالك فقط
-window.saveModerator = async function() {
-  if (currentRole !== "owner") return;
-  const uid = document.getElementById("staffUid").value.trim();
-  if (!uid) return showMessage("staffMessage","أدخل UID الخاص بحساب المشرف.");
-  const manageSubjects = document.getElementById("permSubjects").checked;
-  const manageLessons = document.getElementById("permLessons").checked;
-  if (!manageSubjects && !manageLessons) return showMessage("staffMessage","اختر صلاحية واحدة على الأقل.");
-  try {
-    await setDoc(doc(db,"staffRoles",uid),{
-      role:"moderator",
-      permissions:{manageSubjects,manageLessons},
-      updatedAt:serverTimestamp()
-    });
-    document.getElementById("staffUid").value = "";
-    showMessage("staffMessage","تم حفظ صلاحيات المشرف.");
-    await loadModerators();
-  } catch (error) {
-    console.error(error);
-    showMessage("staffMessage","تعذر حفظ الصلاحيات. تأكد أنك داخل بحساب المالك.");
-  }
-};
-
-async function loadModerators() {
-  if (currentRole !== "owner") return;
-  const list = document.getElementById("staffList");
-  list.textContent = "جارٍ تحميل المشرفين...";
-  try {
-    const snapshot = await getDocs(collection(db,"staffRoles"));
-    list.replaceChildren();
-    if (snapshot.empty) {
-      list.textContent = "لا يوجد مشرفون حتى الآن.";
-      return;
-    }
-    snapshot.forEach((item) => {
-      const data = item.data();
-      const row = document.createElement("div");
-      row.className = "subject-item";
-      const info = document.createElement("div");
-      info.textContent = "UID: " + item.id + " | المواد: " +
-        (data.permissions?.manageSubjects ? "مسموح" : "غير مسموح") +
-        " | الدروس: " + (data.permissions?.manageLessons ? "مسموح" : "غير مسموح");
-      row.appendChild(info);
-      const del = document.createElement("button");
-      del.textContent = "إلغاء المشرف";
-      del.className = "danger";
-      del.style.marginTop = "8px";
-      del.onclick = async () => {
-        if (!confirm("هل تريد إلغاء صلاحيات هذا المشرف؟")) return;
-        try {
-          await deleteDoc(doc(db,"staffRoles",item.id));
-          await loadModerators();
-        } catch (error) {
-          console.error(error);
-          alert("تعذر إلغاء صلاحيات المشرف.");
-        }
-      };
-      row.appendChild(del);
-      list.appendChild(row);
-    });
-  } catch (error) {
-    console.error(error);
-    list.textContent = "تعذر تحميل المشرفين.";
-  }
-}
-
 // خلفية المحادثة في لوحة الإدارة
 const adminChatBackgrounds = {
   blue:"radial-gradient(circle at 12% 18%,rgba(255,255,255,.8) 0 2px,transparent 3px),radial-gradient(circle at 82% 72%,rgba(255,255,255,.7) 0 3px,transparent 4px),linear-gradient(135deg,#eaf2fa,#dceaf7)",
@@ -819,7 +729,10 @@ function startStudentsListener() {
       phone.className = "status";
       phone.textContent = data.phone || "";
       row.append(name,phone);
-      row.onclick = () => openStudentChat(item.id,data.displayName || "طالب");
+      row.onclick = () => {
+        openStudentChat(item.id,data.displayName || "طالب");
+        loadStudentTracking(item.id);
+      };
       list.appendChild(row);
     });
   },(error) => {
