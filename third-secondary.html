@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>الثالث الثانوي | أكاديمية التفوق</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f6fc;color:#17324f;font-family:Cairo,Tahoma,sans-serif}header{background:linear-gradient(135deg,#102b50,#175cd3);color:#fff;padding:25px 16px;text-align:center}header p{color:#dce8fa;margin-bottom:0}main{max-width:1000px;margin:20px auto;padding:14px}.toplinks{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:16px}.btn,a.btn{font:inherit;border:0;border-radius:9px;padding:10px 15px;background:#175cd3;color:white;text-decoration:none;cursor:pointer;display:inline-block}.btn.secondary{background:#e7effb;color:#173b70}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}.card,.lesson,.exam{background:white;border-radius:15px;padding:18px;margin:12px 0;box-shadow:0 3px 14px #0000000b}.subject{cursor:pointer;border:2px solid transparent}.subject:hover{border-color:#175cd3}.subject h2{margin:5px 0}.subject .emoji{font-size:36px}.muted{color:#64748b;font-size:14px}.hidden{display:none!important}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}.tabs button.active{background:#102b50}.lesson h3{color:#175cd3;margin-top:0}.lesson p{line-height:2;white-space:pre-line}.example{background:#f1f6ff;padding:12px;border-radius:10px;white-space:pre-line;line-height:1.9}.question{padding:14px 0;border-bottom:1px solid #e5eaf2}.question label{display:block;padding:7px;margin:5px 0;background:#f7f9fd;border-radius:8px;cursor:pointer}.question input{margin-left:8px}.feedback{padding:10px;border-radius:9px;margin-top:8px}.correct{background:#e8f7ee;color:#17663a}.wrong{background:#fff0ed;color:#9a2d1c}.result{font-size:18px;font-weight:800;margin-top:14px}.notice{background:#fff8e8;border:1px solid #f1d99e;padding:12px;border-radius:10px;line-height:1.8}
+</style>
+</head>
+<body>
+<header><h1>🎓 الصف الثالث الثانوي</h1><p>دروس منظمة في اللغة الإنجليزية والكيمياء + اختبارات تحدّي بمستوى متقدم</p></header>
+<main>
+<div class="toplinks"><a class="btn secondary" href="index.html">الرئيسية</a><a class="btn secondary" href="student.html">لوحة الطالب</a><a class="btn secondary" href="admin.html">الإدارة</a></div>
+<div id="home">
+  <div class="notice">المحتوى التالي شرح وتدريب أصلي من إعداد الأكاديمية، مرتب حول موضوعات المنهج. راجع كتاب الوزارة وآخر توزيع رسمي قبل الامتحان؛ قد يختلف ترتيب أو نطاق الموضوعات حسب العام الدراسي والشعبة.</div>
+  <h2>اختر المادة</h2>
+  <div class="grid">
+    <article class="card subject" onclick="openSubject('english')"><div class="emoji">🇬🇧</div><h2>اللغة الإنجليزية</h2><p>Units, vocabulary, grammar, reading and writing.</p><button class="btn">عرض الدروس والاختبار</button></article>
+    <article class="card subject" onclick="openSubject('chemistry')"><div class="emoji">🧪</div><h2>الكيمياء</h2><p>العناصر الانتقالية، التحليل، الاتزان، الكهربية والعضوية.</p><button class="btn">عرض الدروس والاختبار</button></article>
+  </div>
+</div>
+<section id="course" class="hidden">
+  <button class="btn secondary" onclick="goHome()">← المواد</button>
+  <h2 id="courseTitle"></h2><p id="courseIntro" class="muted"></p>
+  <div class="tabs"><button class="btn active" id="lessonsTab" onclick="showTab('lessons')">📚 الدروس</button><button class="btn secondary" id="examTab" onclick="showTab('exam')">📝 اختبار التحدي</button></div>
+  <div id="lessonsPanel"></div>
+  <div id="examPanel" class="hidden">
+    <div class="exam"><h3 id="examTitle"></h3><p class="muted">5 أسئلة صعبة — اختر إجابة واحدة لكل سؤال. تظهر الإجابات والتفسير بعد التسليم.</p><div id="questions"></div><button class="btn" id="submitExam" onclick="gradeExam()">تصحيح الاختبار</button><div id="examResult" class="result"></div><p id="saveStatus" class="muted"></p></div>
+  </div>
+</section>
+</main>
+<script type="module">
+import { db, ensureAnonymousLogin } from "./firebase.js";
+import { doc, getDoc, collection, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
+
+const courses = {
+english:{
+ title:"اللغة الإنجليزية — ثالثة ثانوي",
+ intro:"تدريب على المفردات والقواعد والفهم والكتابة، مع موضوعات الوحدات المقررة.",
+ lessons:[
+  ["Unit 1 — Inside the World of Care","تتناول الوحدة مفاهيم الرعاية والعمل الإنساني والمهارات اللازمة لتقديم الدعم. عند قراءة نص عن الرعاية، ابحث عن الفكرة الرئيسية، ثم ميّز بين التفاصيل والأمثلة.","Vocabulary: care = رعاية، compassion = تعاطف، patient = مريض/صبور، responsibility = مسؤولية، support = يدعم.\nExample: A good carer needs patience and responsibility.","في أسئلة المفردات لا تختَر المعنى من الحفظ فقط؛ اقرأ الجملة كاملة وحدد نوع الكلمة والسياق."],
+  ["Present Perfect vs Present Perfect Continuous","نستخدم Present Perfect لحدث وقع في الماضي وله صلة بالحاضر أو نتيجته ظاهرة. ونستخدم Present Perfect Continuous للتأكيد على مدة النشاط أو استمراره.","Present Perfect: She has finished her report.\nPresent Perfect Continuous: She has been studying for three hours.\nForm: has/have + V3  |  has/have been + V-ing","مع since نحدد نقطة بداية، ومع for نحدد مدة. لكن الاختيار بين الزمنين يعتمد على المعنى: النتيجة أم استمرار النشاط."],
+  ["Unit 2 — The Power of Machines","تستكشف الوحدة دور الآلات والتكنولوجيا في الحياة والعمل، مع التفكير في الفوائد والقيود والمسؤولية عند استخدام التقنية.","machine = آلة، efficiency = كفاءة، invention = اختراع، replace = يستبدل، operate = يشغّل.\nMachines can improve efficiency, but they still need human supervision.","انتبه للفارق بين كلمات متقاربة مثل invention (اختراع) وdiscovery (اكتشاف)، وبين efficient وeffective."],
+  ["Unit 3 — Protect Nature, Protect Future","تركز الوحدة على البيئة والاستدامة والتلوث وحماية الموارد. عند كتابة فقرة، اربط المشكلة بسبب واضح ثم اقترح حلًا عمليًا.","environment = البيئة، pollution = التلوث، sustainable = مستدام، conserve = يحافظ على، renewable = متجدد.\nWe should conserve water and reduce waste.","استخدم أدوات الربط: because لذكر السبب، therefore للنتيجة، however للمقابلة، in addition للإضافة."],
+  ["Unit 4 — Marine Life","تتناول الوحدة الحياة البحرية والتنوع الحيوي والتهديدات التي تواجه الكائنات البحرية وطرق حمايتها.","marine = بحري، species = أنواع، habitat = موطن، endangered = مهدد بالانقراض، ecosystem = نظام بيئي.\nPlastic waste can damage marine habitats.","في قطعة الفهم، لا تفترض معلومة غير مذكورة؛ استند إلى النص، وانتبه إلى مرجع الضمائر والكلمات الرابطة."],
+  ["Unit 5 & 6 — From Muscles to Mindset / Let’s Hang Out!","تجمع الموضوعات بين الصحة واللياقة والعقلية الإيجابية والتواصل الاجتماعي والأنشطة المشتركة. راجع مفردات كل موضوع وتدرب على تلخيص الفكرة.","mindset = عقلية، effort = مجهود، achieve = يحقق، communicate = يتواصل، get together = يجتمع.\nRegular practice helps people achieve their goals.","في الكتابة: ابدأ بجملة موضوعية، ثم ادعمها بتفصيل أو مثال، واختم بنتيجة. راجع الأزمنة وعلامات الترقيم."],
+  ["Reading & Writing Skills","لتحليل قطعة القراءة، اقرأ العنوان أولًا، ثم حدد الفكرة العامة، وبعدها ابحث عن الدليل الذي يثبت كل إجابة. في الكتابة نظّم الأفكار قبل البدء.","Useful linkers: although, despite, therefore, moreover, as a result.\nPlan: topic sentence → supporting details → example → conclusion.","لا تنقل جمل القطعة كما هي في سؤال إعادة الصياغة. حافظ على المعنى وغيّر التركيب بما يناسب المطلوب."]
+ ],
+ quiz:[
+  {q:"By the time the nurse arrived, the patient ____ for nearly an hour.",a:["has waited","had been waiting","is waiting","will wait"],c:1,e:"وجود By the time مع حدث ماضٍ آخر ومدة مستمرة يرجّح Past Perfect Continuous."},
+  {q:"The new system has greatly ____ the efficiency of the hospital.",a:["improved","improvement","improving","improve"],c:0,e:"بعد has نحتاج التصريف الثالث؛ improved هو التصريف الثالث للفعل improve."},
+  {q:"Choose the sentence with the closest meaning: 'Although the machine is expensive, it is reliable.'",a:["The machine is reliable because it is cheap.","Despite its high cost, the machine is reliable.","The machine is expensive, so it is unreliable.","The machine is reliable unless it is expensive."],c:1,e:"Although يمكن تحويلها إلى Despite + اسم/مصدر مع الحفاظ على معنى التناقض."},
+  {q:"The word 'conserve' in 'We must conserve natural resources' is closest in meaning to:",a:["waste","protect and use carefully","replace completely","measure quickly"],c:1,e:"conserve تعني يحافظ على المورد ويستخدمه بحرص."},
+  {q:"Choose the correct completion: If more people used public transport, air pollution ____.",a:["decreases","would decrease","will have decreased","would have decrease"],c:1,e:"هذه حالة شرطية ثانية: If + past simple, would + infinitive."}
+ ]
+},
+chemistry:{
+ title:"الكيمياء — ثالثة ثانوي",
+ intro:"شرح تأسيسي وتدريبات متقدمة على الأبواب الأساسية: العناصر الانتقالية، التحليل الكيميائي، الاتزان، الكيمياء الكهربية والعضوية.",
+ lessons:[
+  ["الباب الأول: العناصر الانتقالية","العناصر الانتقالية تقع في الفئة d، وتمتاز غالبًا بتعدد حالات التأكسد وتكوين مركبات ملونة وتكوين أيونات معقدة. السلسلة الانتقالية الأولى تمتد من السكانديوم إلى الزنك.","الفكرة الأساسية: امتلاء المستوى الفرعي d تدريجيًا.\nملحوظة: Zn لا يعد عنصرًا انتقاليًا وفق التعريف الذي يشترط وجود مستوى d غير مكتمل في الذرة أو أحد أيوناتها الشائعة.","لا يكفي وجود العنصر في الفئة d وحده للحكم بأنه انتقالي؛ افحص التوزيع الإلكتروني للذرة أو الأيون."],
+  ["التركيب الإلكتروني وحالات التأكسد","تتعدد حالات التأكسد بسبب تقارب طاقة إلكترونات 4s و3d. ويظهر الكروم والنحاس استثناءين مشهورين في التوزيع الإلكتروني للحالة الأرضية.","Cr: [Ar] 3d⁵ 4s¹\nCu: [Ar] 3d¹⁰ 4s¹\nعند تكوين الكاتيونات تُفقد إلكترونات 4s قبل 3d.","قارن ثبات d نصف الممتلئ d⁵ والممتلئ d¹⁰، ولا تنس ترتيب نزع الإلكترونات عند تكوين الأيون."],
+  ["خواص العناصر الانتقالية والحديد","من خواص كثير من العناصر الانتقالية: الكثافة ودرجات الانصهار المرتفعة نسبيًا، وتكوين مركبات ملونة، والنشاط الحفزي. الحديد فلز مهم ويكوّن أكاسيد مختلفة.","FeO يحتوي Fe²⁺، وFe₂O₃ يحتوي Fe³⁺، أما Fe₃O₄ فيمكن تمثيله FeO·Fe₂O₃ ويحتوي الحالتين.","عند حساب حالة التأكسد، افترض مجموع أعداد التأكسد مساويًا لشحنة المركب الكلية."],
+  ["الباب الثاني: التحليل الكيميائي","التحليل الوصفي يحدد نوع الأيونات أو المواد الموجودة، أما التحليل الكمي فيحدد مقدار المادة أو تركيزها. تعتمد اختبارات الكشف على ملاحظات مثل الراسب أو الغاز أو تغير اللون.","التحليل الوصفي: ما المادة الموجودة؟\nالتحليل الكمي: كم مقدارها؟\nفي المعايرة نستخدم علاقة التكافؤ بين عدد المولات والحجم والتركيز.","لا تستنتج هوية أيون من ملاحظة واحدة إذا كانت هناك أيونات أخرى تعطي الملاحظة نفسها؛ استخدم اختبارًا تأكيديًا."],
+  ["الباب الثالث: الاتزان الكيميائي","الاتزان الكيميائي ديناميكي في نظام مغلق؛ يستمر التفاعلان الأمامي والعكسي بالمعدل نفسه عند الاتزان، لذلك تثبت التراكيز ولا يلزم أن تتساوى.","للتفاعل aA + bB ⇌ cC + dD: Kc = [C]^c[D]^d / ([A]^a[B]^b).\nلا تدخل المواد الصلبة النقية والسوائل النقية في تعبير Kc.","تغير التركيز أو الضغط قد يغير موضع الاتزان، أما العامل الحفاز فيسرّع الوصول إلى الاتزان ولا يغير قيمة ثابت الاتزان عند ثبوت الحرارة."],
+  ["الاتزان الأيوني و pH","تصف قيمة pH مدى حمضية المحلول أو قاعديته. عند 25°C: pH + pOH = 14 للمحاليل المائية المخففة وفق النموذج الدراسي المعتاد.","pH = -log[H⁺]\nإذا كان [H⁺] = 1×10⁻³ mol/L فإن pH = 3.","كل تغير بمقدار وحدة واحدة في pH يعني تغيرًا بمقدار عشرة أضعاف في تركيز أيون الهيدروجين."],
+  ["الباب الرابع: الكيمياء الكهربية","تدرس الكيمياء الكهربية العلاقة بين التفاعلات الكيميائية والطاقة الكهربائية. الأكسدة فقد إلكترونات والاختزال اكتساب إلكترونات، ويحدثان معًا.","Anode: oxidation\nCathode: reduction\nفي الخلية الجلفانية تتحول الطاقة الكيميائية إلى كهربائية.","تذكر أن الإلكترونات تنتقل عبر الدائرة الخارجية من المصعد إلى المهبط في الخلية الجلفانية."],
+  ["الباب الخامس: الكيمياء العضوية","تدرس الكيمياء العضوية مركبات الكربون. يعتمد تصنيف الهيدروكربونات على نوع الروابط: ألكانات بروابط أحادية، ألكينات برابطة مزدوجة، وألكاينات برابطة ثلاثية.","Alkanes: CₙH₂ₙ₊₂\nAlkenes (open chain): CₙH₂ₙ\nAlkynes (open chain): CₙH₂ₙ₋₂","الصيغ العامة السابقة للهيدروكربونات المفتوحة غير الحلقية ذات رابطة واحدة أو أكثر حسب العائلة؛ افحص بنية المركب قبل تطبيقها."],
+  ["الكحولات والأحماض والإسترات","تحتوي الكحولات على مجموعة الهيدروكسيل –OH، والأحماض الكربوكسيلية على –COOH، والإسترات على –COO– بين مجموعتين عضويتين.","الكحول + حمض كربوكسيلي ⇌ إستر + ماء\nهذا تفاعل أسترة، ويكون عادة عكسيًا.","تدرب على تمييز المجموعة الوظيفية أولًا، ثم استنتج خواص المركب وتفاعلاته."],
+  ["المراجعة وحل المسائل","ابدأ كل مسألة بتحديد المعطيات والمطلوب والوحدة، ثم اختر القانون المناسب، واكتب التعويض قبل الحساب. في مسائل الاتزان اكتب المعادلة موزونة أولًا.","خطوات الحل: 1) المعادلة الموزونة 2) المعطيات 3) القانون 4) التعويض 5) الوحدة والتحقق من منطق الناتج.","في الاختيار من متعدد، قد تكون الخيارات متقاربة؛ راجع الأسس والوحدات وإشارات الشحنات قبل اختيار الإجابة."]
+ ],
+ quiz:[
+  {q:"أي الأيونات التالية يحتوي على أكبر عدد من الإلكترونات المفردة في الحالة الأرضية؟",a:["Fe²⁺","Fe³⁺","Cu⁺","Zn²⁺"],c:1,e:"Fe³⁺ توزيعه 3d⁵، فتوجد خمسة إلكترونات مفردة في أوربيتالات d."},
+  {q:"إذا كان Kc لتفاعل ما كبيرًا جدًا عند درجة حرارة معينة، فهذا يشير غالبًا إلى أن:",a:["المتفاعلات هي الغالبة عند الاتزان","النواتج هي الغالبة عند الاتزان","سرعة التفاعل الأمامي تساوي صفرًا","الحفاز غيّر قيمة ثابت الاتزان"],c:1,e:"القيمة الكبيرة لـ Kc تعني أن نسبة النواتج إلى المتفاعلات في تعبير الاتزان كبيرة."},
+  {q:"محلول تركيز أيون الهيدروجين فيه 1×10⁻⁴ mol/L عند 25°C. قيمة pH تساوي:",a:["4","10","-4","14"],c:0,e:"pH = -log(10⁻⁴) = 4."},
+  {q:"في خلية جلفانية، العملية التي تحدث عند المهبط هي:",a:["الأكسدة وفقد الإلكترونات","الاختزال واكتساب الإلكترونات","تكوين الإلكترونات من العدم","توقف انتقال الإلكترونات"],c:1,e:"المهبط هو موضع الاختزال دائمًا؛ تكتسب المادة إلكترونات عنده."},
+  {q:"مركب هيدروكربوني مفتوح السلسلة يحتوي على رابطة ثلاثية واحدة فقط ولا يحتوي على روابط متعددة أخرى. إذا كان عدد ذرات الكربون 4، فصيغته الجزيئية:",a:["C₄H₁₀","C₄H₈","C₄H₆","C₄H₄"],c:2,e:"الألكاينات المفتوحة ذات رابطة ثلاثية واحدة تتبع CₙH₂ₙ₋₂؛ عند n=4 تكون C₄H₆."}
+ ]
+}
+};
+
+let current = "";
+let submitted = false;
+
+window.openSubject = function(key){
+ current=key; submitted=false;
+ const c=courses[key];
+ document.getElementById("home").classList.add("hidden");
+ document.getElementById("course").classList.remove("hidden");
+ document.getElementById("courseTitle").textContent=c.title;
+ document.getElementById("courseIntro").textContent=c.intro;
+ document.getElementById("examTitle").textContent="اختبار تحدي: "+c.title;
+ const panel=document.getElementById("lessonsPanel");panel.replaceChildren();
+ c.lessons.forEach((lesson,i)=>{
+  const article=document.createElement("article");article.className="lesson";
+  const h=document.createElement("h3");h.textContent=(i+1)+". "+lesson[0];
+  const p=document.createElement("p");p.textContent=lesson[1];
+  const ex=document.createElement("div");ex.className="example";ex.textContent=lesson[2];
+  const note=document.createElement("p");note.textContent="💡 ركّز في هذه النقطة: "+lesson[3];
+  article.append(h,p,ex,note);panel.append(article);
+ });
+ renderQuiz();showTab("lessons");
+ window.scrollTo(0,0);
+};
+window.goHome=function(){document.getElementById("course").classList.add("hidden");document.getElementById("home").classList.remove("hidden");window.scrollTo(0,0);};
+window.showTab=function(which){
+ const lessons=which==="lessons";
+ document.getElementById("lessonsPanel").classList.toggle("hidden",!lessons);
+ document.getElementById("examPanel").classList.toggle("hidden",lessons);
+ document.getElementById("lessonsTab").className=lessons?"btn active":"btn secondary";
+ document.getElementById("examTab").className=lessons?"btn secondary":"btn active";
+};
+function renderQuiz(){
+ submitted=false;
+ document.getElementById("examResult").textContent="";
+ document.getElementById("saveStatus").textContent="";
+ document.getElementById("submitExam").disabled=false;
+ const box=document.getElementById("questions");box.replaceChildren();
+ courses[current].quiz.forEach((q,i)=>{
+  const section=document.createElement("section");section.className="question";
+  const title=document.createElement("strong");title.textContent=(i+1)+". "+q.q;section.append(title);
+  q.a.forEach((answer,j)=>{
+   const label=document.createElement("label");const radio=document.createElement("input");
+   radio.type="radio";radio.name="answer"+i;radio.value=String(j);
+   label.append(radio,document.createTextNode(answer));section.append(label);
+  });
+  box.append(section);
+ });
+}
+window.gradeExam=async function(){
+ if(submitted)return;
+ const quiz=courses[current].quiz;
+ const chosen=quiz.map((q,i)=>document.querySelector('input[name="answer'+i+'"]:checked'));
+ if(chosen.some(x=>!x)){document.getElementById("examResult").textContent="جاوب عن الأسئلة الخمسة كلها قبل التصحيح.";return;}
+ submitted=true;
+ let score=0;
+ quiz.forEach((q,i)=>{
+  const answer=Number(chosen[i].value),right=answer===q.c;
+  if(right)score++;
+  const section=document.querySelectorAll(".question")[i];
+  const feedback=document.createElement("div");feedback.className="feedback "+(right?"correct":"wrong");
+  feedback.textContent=(right?"✓ إجابة صحيحة. ":"✗ الإجابة الصحيحة: "+q.a[q.c]+". ")+q.e;
+  section.append(feedback);
+  section.querySelectorAll("input").forEach(input=>input.disabled=true);
+ });
+ const percent=score*20;
+ document.getElementById("examResult").textContent="نتيجتك: "+score+" من 5 ("+percent+"%) — "+(percent>=70?"اجتزت الاختبار بنجاح.":"راجع الدروس وحاول مرة أخرى.");
+ document.getElementById("submitExam").disabled=true;
+ await saveResult(score,percent);
+};
+async function saveResult(score,percent){
+ const status=document.getElementById("saveStatus");
+ try{
+  const user=await ensureAnonymousLogin();
+  const uid=localStorage.getItem("academyUid")||"";
+  if(!uid||uid!==user.uid){status.textContent="لم يُحفظ السجل: افتح لوحة الطالب وسجّل الدخول أولًا، ثم أعد الاختبار.";return;}
+  const profile=await getDoc(doc(db,"supportChats",user.uid));
+  const studentName=profile.exists()?(profile.data().displayName||localStorage.getItem("academyStudentName")||"طالب الأكاديمية"):(localStorage.getItem("academyStudentName")||"طالب الأكاديمية");
+  await addDoc(collection(db,"examResults"),{
+   studentUid:user.uid,studentName,
+   examTitle:current==="english"?"تحدي اللغة الإنجليزية — ثالثة ثانوي":"تحدي الكيمياء — ثالثة ثانوي",
+   score,total:5,percent,passed:percent>=70,createdAt:serverTimestamp()
+  });
+  status.textContent="تم حفظ النتيجة في سجل الإدارة.";
+ }catch(error){console.error("Save result:",error);status.textContent="تعذر حفظ النتيجة في سجل الإدارة. راجع الاتصال وقواعد Firestore.";}
+}
+</script>
+</body>
+</html>
