@@ -687,6 +687,7 @@ window.toggleAdminRecording=async function(){
   const status=document.getElementById("chatStatus");
   if(currentRole!=="owner"||!selectedStudentId)return;
   if(adminMediaRecorder&&adminMediaRecorder.state==="recording"){adminMediaRecorder.stop();return;}
+  const targetStudentId=selectedStudentId;
   if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){
     status.textContent="تسجيل الصوت غير مدعوم في هذا المتصفح.";return;
   }
@@ -713,7 +714,7 @@ window.toggleAdminRecording=async function(){
         });
         const audioData=String(dataUrl).split(",")[1]||"";
         if(audioData.length>180000)throw new Error("حجم التسجيل أكبر من الحد المسموح.");
-        await addDoc(collection(db,"supportChats",selectedStudentId,"messages"),{
+        await addDoc(collection(db,"supportChats",targetStudentId,"messages"),{
           sender:"admin",text:"",audioData,audioMimeType:mime,createdAt:serverTimestamp()
         });
         status.textContent="تم إرسال الرد الصوتي.";
