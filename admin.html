@@ -92,7 +92,8 @@ button:disabled{opacity:.5;cursor:not-allowed}
   min-height:300px;
   max-height:430px;
   overflow:auto;
-  background:#f8fafc;
+  background:radial-gradient(circle at 12% 18%,rgba(255,255,255,.8) 0 2px,transparent 3px),radial-gradient(circle at 82% 72%,rgba(255,255,255,.7) 0 3px,transparent 4px),linear-gradient(135deg,#eaf2fa,#dceaf7);
+  background-size:34px 34px,46px 46px,cover;
 }
 .chat-message{
   padding:10px 13px;
@@ -227,7 +228,16 @@ button:disabled{opacity:.5;cursor:not-allowed}
 
         <div>
           <h3 id="chatTitle">اختر طالبًا لعرض المحادثة</h3>
-
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0">
+            <label class="status" for="adminBackgroundSelect">خلفية المحادثة</label>
+            <select id="adminBackgroundSelect" onchange="changeAdminBackground()" style="width:auto;margin:0">
+              <option value="blue">أزرق هادئ</option>
+              <option value="green">أخضر هادئ</option>
+              <option value="purple">بنفسجي</option>
+              <option value="cream">كريمي</option>
+            </select>
+            <button type="button" class="secondary" onclick="enableAdminNotifications()">🔔 تفعيل إشعارات الطلاب</button>
+          </div>
           <div id="chatMessages" class="chat-box">
             <p class="status">لم يتم اختيار محادثة بعد.</p>
           </div>
@@ -254,7 +264,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
 import { db, auth } from "./firebase.js";
 
 import {
-  collection, addDoc, getDocs, query, orderBy, onSnapshot,
+  collection, collectionGroup, addDoc, getDocs, query, orderBy, onSnapshot,
   doc, getDoc, setDoc, deleteDoc, serverTimestamp
 } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
 
@@ -270,6 +280,8 @@ let selectedStudentId = null;
 let selectedStudentName = "";
 let stopStudentsListener = null;
 let stopMessagesListener = null;
+let stopIncomingNotifications = null;
+let firstIncomingSnapshot = true;
 
 function isOwner(user) {
   return !!user && user.email === ADMIN_EMAIL;
@@ -367,6 +379,7 @@ onAuthStateChanged(auth, async (user) => {
     await loadLessons();
     if (currentRole === "owner") {
       startStudentsListener();
+      startIncomingNotifications();
       loadModerators();
     }
   } catch (error) {
@@ -385,8 +398,11 @@ function resetPanel() {
   document.getElementById("loginSection").classList.remove("hidden");
   stopStudentsListener?.();
   stopMessagesListener?.();
+  stopIncomingNotifications?.();
   stopStudentsListener = null;
   stopMessagesListener = null;
+  stopIncomingNotifications = null;
+  firstIncomingSnapshot = true;
   selectedStudentId = null;
   const reply = document.getElementById("adminReply");
   if (reply) reply.disabled = true;
@@ -602,6 +618,78 @@ async function loadModerators() {
     console.error(error);
     list.textContent = "تعذر تحميل المشرفين.";
   }
+}
+
+// خلفية المحادثة في لوحة الإدارة
+const adminChatBackgrounds = {
+  blue:"radial-gradient(circle at 12% 18%,rgba(255,255,255,.8) 0 2px,transparent 3px),radial-gradient(circle at 82% 72%,rgba(255,255,255,.7) 0 3px,transparent 4px),linear-gradient(135deg,#eaf2fa,#dceaf7)",
+  green:"radial-gradient(circle at 12% 18%,rgba(255,255,255,.8) 0 2px,transparent 3px),radial-gradient(circle at 82% 72%,rgba(255,255,255,.7) 0 3px,transparent 4px),linear-gradient(135deg,#e8f5e9,#d5ead9)",
+  purple:"radial-gradient(circle at 12% 18%,rgba(255,255,255,.8) 0 2px,transparent 3px),radial-gradient(circle at 82% 72%,rgba(255,255,255,.7) 0 3px,transparent 4px),linear-gradient(135deg,#f1eafe,#e3d9f5)",
+  cream:"radial-gradient(circle at 12% 18%,rgba(255,255,255,.8) 0 2px,transparent 3px),radial-gradient(circle at 82% 72%,rgba(255,255,255,.7) 0 3px,transparent 4px),linear-gradient(135deg,#fff4e3,#f4e6ce)"
+};
+window.changeAdminBackground = function() {
+  const value = document.getElementById("adminBackgroundSelect").value;
+  document.getElementById("chatMessages").style.background = adminChatBackgrounds[value] || adminChatBackgrounds.blue;
+  try { localStorage.setItem("academyAdminChatBackground", value); } catch (error) { console.log(error); }
+};
+try {
+  const saved = localStorage.getItem("academyAdminChatBackground");
+  if (saved && adminChatBackgrounds[saved]) {
+    document.getElementById("adminBackgroundSelect").value = saved;
+    document.getElementById("chatMessages").style.background = adminChatBackgrounds[saved];
+  }
+} catch (error) { console.log(error); }
+
+// إشعارات رسائل الطلاب للمالك
+window.enableAdminNotifications = async function() {
+  const status = document.getElementById("chatStatus");
+  if (!("Notification" in window)) {
+    status.textContent = "المتصفح لا يدعم إشعارات الرسائل.";
+    return;
+  }
+  try {
+    const permission = await Notification.requestPermission();
+    if (permission === "granted") {
+      status.textContent = "تم تفعيل إشعارات رسائل الطلاب. اترك لوحة الإدارة مفتوحة في الخلفية لاستقبال التنبيهات.";
+    } else {
+      status.textContent = "لم يتم السماح بالإشعارات. فعّلها من إعدادات المتصفح.";
+    }
+  } catch (error) {
+    console.error("Admin notification permission:", error);
+    status.textContent = "تعذر تفعيل الإشعارات.";
+  }
+};
+
+function startIncomingNotifications() {
+  stopIncomingNotifications?.();
+  firstIncomingSnapshot = true;
+  const incomingQuery = query(collectionGroup(db, "messages"), orderBy("createdAt", "desc"));
+  stopIncomingNotifications = onSnapshot(incomingQuery, (snapshot) => {
+    if (firstIncomingSnapshot) {
+      firstIncomingSnapshot = false;
+      return;
+    }
+    if (document.hidden && "Notification" in window && Notification.permission === "granted") {
+      snapshot.docChanges().forEach((change) => {
+        const data = change.doc.data();
+        if (change.type === "added" && data.sender === "student") {
+          const chatDoc = change.doc.ref.parent.parent;
+          const chatId = chatDoc ? chatDoc.id : "";
+          const title = "رسالة جديدة من طالب";
+          const body = data.text || (data.audioData ? "وصل تسجيل صوتي جديد." : "وصل محتوى جديد.");
+          const notice = new Notification(title, { body, tag: "student-message-" + change.doc.id });
+          notice.onclick = () => {
+            window.focus();
+            if (chatId) openStudentChat(chatId, "الطالب");
+            notice.close();
+          };
+        }
+      });
+    }
+  }, (error) => {
+    console.error("Incoming notifications listener:", error);
+    document.getElementById("chatStatus").textContent = "تعذر تشغيل متابعة إشعارات الطلاب. تحقق من قواعد Firestore.";
+  });
 }
 
 // محادثات الطلاب: المالك فقط، ولا يتم تشغيل أي استعلام للمشرف
