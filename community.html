@@ -5,6 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>مجتمع التفوق</title>
+
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 
 <style>
@@ -44,7 +45,7 @@ small{color:#64748b;line-height:1.8}
 .empty{text-align:center;color:#64748b;padding:20px;font-size:14px}
 footer{text-align:center;padding:20px;color:#64748b}
 @media(max-width:650px){
- .messages{height:300px}
+  .messages{height:300px}
 }
 </style>
 </head>
@@ -130,21 +131,37 @@ footer{text-align:center;padding:20px;color:#64748b}
 
 <footer>منصة التفوق التعليمية © 2026</footer>
 
-<!-- رسالة احتياطية لو ملف JavaScript لم يبدأ -->
+<!-- فحص تحميل ملف JavaScript -->
 <script>
+const moduleScript = document.getElementById("communityModule");
+
+moduleScript.addEventListener("error", function() {
+  const loading = document.getElementById("loading");
+  const error = document.getElementById("error");
+
+  loading.classList.add("hidden");
+  error.classList.remove("hidden");
+
+  error.textContent =
+    "فشل تحميل ملف JavaScript أو أحد ملفات Firebase المستوردة. تحقق من اتصال الإنترنت ومسارات الملفات.";
+});
+
 window.communityBootTimer = setTimeout(() => {
   const loading = document.getElementById("loading");
   const error = document.getElementById("error");
 
   if (loading && !loading.classList.contains("hidden")) {
-    loading.textContent = "تعذر تشغيل ملف المجتمع. تحقق من رفع ملف firebase.js وcommunity.html ومن اتصال الإنترنت، ثم أعد تحميل الصفحة.";
+    loading.classList.add("hidden");
     error.classList.remove("hidden");
-    error.textContent = "قد يكون هناك خطأ في تحميل ملفات Firebase أو في مسار firebase.js.";
+
+    error.textContent =
+      "ملف المجتمع لم يبدأ التشغيل خلال 25 ثانية. نحتاج فحص أخطاء تحميل JavaScript.";
   }
 }, 25000);
 </script>
 
-<script type="module">
+<script type="module" id="communityModule">
+
 import { db, ensureAnonymousLogin } from "./firebase.js";
 
 import {
@@ -166,6 +183,7 @@ let currentUser = null;
 let profileRef = null;
 let profileData = null;
 let selectedConversationId = null;
+
 let publicStudents = {};
 let conversationData = [];
 
@@ -174,7 +192,7 @@ let stopStudentsListener = null;
 let stopConversationsListener = null;
 let stopMessagesListener = null;
 
-// مهلة زمنية حتى لا تظل الصفحة معلقة دون توضيح
+// مهلة انتظار للعمليات
 function withTimeout(promise, stepName, milliseconds = 15000) {
   let timer;
 
@@ -218,7 +236,7 @@ function validName(name) {
     name.trim().length <= 30;
 }
 
-// إظهار صفحة إنشاء الاسم
+// صفحة إنشاء الاسم
 function showCreate() {
   $("loading").classList.add("hidden");
   $("profileCard").classList.add("hidden");
@@ -226,7 +244,7 @@ function showCreate() {
   $("createCard").classList.remove("hidden");
 }
 
-// إظهار بيانات الحساب
+// عرض الحساب
 function showProfile(data) {
   profileData = data;
 
@@ -242,7 +260,7 @@ function showProfile(data) {
 
   if (!lastChange) {
     $("changeInfo").textContent =
-      "لا يتوفر تاريخ تغيير الاسم لهذا الحساب. لا يمكن تغيير الاسم حاليًا.";
+      "لا يتوفر تاريخ تغيير الاسم لهذا الحساب.";
     $("editBtn").disabled = true;
     return;
   }
@@ -264,7 +282,7 @@ function showProfile(data) {
   }
 }
 
-// نشر اسم الطالب في قائمة الطلاب
+// نشر اسم الطالب للطلاب الآخرين
 async function syncPublicProfile(name) {
   await withTimeout(
     setDoc(doc(db, "publicProfiles", currentUser.uid), {
@@ -388,7 +406,7 @@ $("createBtn").addEventListener("click", async () => {
   }
 });
 
-// فتح تغيير الاسم
+// تغيير الاسم
 $("editBtn").addEventListener("click", () => {
   if ($("editBtn").disabled) return;
 
@@ -448,7 +466,7 @@ $("saveEditBtn").addEventListener("click", async () => {
   }
 });
 
-// تشغيل المجتمع
+// تشغيل أقسام المجتمع
 function startCommunity() {
   if (communityStarted) return;
 
@@ -482,7 +500,7 @@ function listenToStudents() {
   );
 }
 
-// عرض الطلاب
+// عرض الطلاب والبحث
 function renderStudents() {
   const search = $("studentSearch").value.trim().toLowerCase();
   const container = $("studentsList");
@@ -530,7 +548,7 @@ function renderStudents() {
 
 $("studentSearch").addEventListener("input", renderStudents);
 
-// إنشاء محادثة أو فتح محادثة موجودة
+// فتح أو إنشاء محادثة
 async function startConversation(otherUid) {
   hideError();
 
@@ -541,7 +559,7 @@ async function startConversation(otherUid) {
   const conversationRef = doc(db, "conversations", conversationId);
 
   try {
-    let snapshot = await withTimeout(
+    const snapshot = await withTimeout(
       getDoc(conversationRef),
       "البحث عن المحادثة"
     );
@@ -762,16 +780,4 @@ async function sendMessage() {
     await withTimeout(
       addDoc(
         collection(db, "conversations", selectedConversationId, "messages"),
-        {
-          senderId: currentUser.uid,
-          text,
-          createdAt: serverTimestamp()
-        }
-      ),
-      "إرسال الرسالة"
-    );
-
-    await withTimeout(
-      updateDoc(conversationRef, {
-        lastMessage: text.slice(0, 200),
-        updatedAt: serverTimestam
+ 
