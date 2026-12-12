@@ -4,6 +4,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#102b50">
+<meta name="description" content="أكاديمية التفوق التعليمية - منصة للتعلم والاختبارات">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="./academy-icon.svg">
 <title>أكاديمية التفوق التعليمية</title>
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -972,5 +976,14 @@ loadSubjects();
 
 </script>
 
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", function () {
+    navigator.serviceWorker.register("./service-worker.js").catch(function (error) {
+      console.error("تعذر تسجيل خدمة التطبيق:", error);
+    });
+  });
+}
+</script>
 </body>
 </html>
