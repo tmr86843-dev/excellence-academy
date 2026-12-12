@@ -246,97 +246,39 @@ select{
 </div>
 
 <script type="module">
-
-import { auth, db } from "./firebase.js";\nimport { RecaptchaVerifier, signInWithPhoneNumber } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js";
-
-import {
-  doc,
-  getDoc,
-  setDoc,
-  collection,
-  addDoc,
-  query,
-  orderBy,
-  onSnapshot,
-  serverTimestamp
-} from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
-
-let student = null;
-let stopMessages = null;
-let firstMessagesSnapshot = true;
-
-
-// التحقق من رقم الهاتف قبل فتح المحادثة
-let phoneConfirmation=null, phoneVerifier=null, verifiedPhone="";
-function normalizePhone(value){
-  const raw=value.replace(/[\s().-]/g,"");
-  if(/^01[0125]\d{8}$/.test(raw))return "+2"+raw;
-  if(/^201[0125]\d{8}$/.test(raw))return "+"+raw;
-  if(/^\+201[0125]\d{8}$/.test(raw))return raw;
-  return "";
-}
+import { auth, db } from "./firebase.js";
+import { createUserWithEmailAndPassword, signInWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js";
+import { doc, getDoc, setDoc, collection, addDoc, query, orderBy, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
+let student=null,stopMessages=null,firstMessagesSnapshot=true;
+function showRegisterError(message){const box=document.getElementById("registerStatus");box.textContent=message;box.classList.remove("hidden");}
 window.startChat=async function(){
-  const name=document.getElementById("studentName").value.trim();
-  const phone=normalizePhone(document.getElementById("studentPhone").value);
-  const button=document.getElementById("startButton");
-  if(name.length<2||name.length>60){showRegisterError("اكتب اسمًا صحيحًا.");return;}
-  if(!phone){showRegisterError("اكتب رقم هاتف مصري صحيحًا يبدأ بـ 010 أو 011 أو 012 أو 015.");return;}
-  button.disabled=true;button.textContent="جارٍ إرسال الرمز...";
-  try{
-    if(phoneVerifier){try{phoneVerifier.clear();}catch{}phoneVerifier=null;}
-    phoneVerifier=new RecaptchaVerifier(auth,"community-recaptcha",{size:"normal"});
-    await phoneVerifier.render();
-    phoneConfirmation=await signInWithPhoneNumber(auth,phone,phoneVerifier);
-    verifiedPhone=phone;
-    document.getElementById("otpArea").classList.remove("hidden");
-    showRegisterError("تم إرسال رمز التحقق برسالة SMS. اكتب الرمز لإكمال الدخول.");
-  }catch(error){
-    console.error("Community phone auth:",error);
-    if(phoneVerifier){try{phoneVerifier.clear();}catch{}phoneVerifier=null;}
-    const messages={"auth/operation-not-allowed":"تسجيل الهاتف غير مفعّل في Firebase.","auth/too-many-requests":"طلبات كثيرة؛ انتظر قليلًا ثم حاول.","auth/invalid-phone-number":"رقم الهاتف غير صحيح.","auth/captcha-check-failed":"فشل التحقق الأمني؛ حدّث الصفحة وحاول."};
-    showRegisterError(messages[error.code]||"تعذر إرسال الرمز. راجع إعدادات تسجيل الهاتف والنطاق المصرح به في Firebase.");
-  }finally{button.disabled=false;button.textContent="إعادة إرسال رمز التحقق";}
+ const name=document.getElementById("studentName").value.trim();
+ const email=document.getElementById("studentEmail").value.trim().toLowerCase();
+ const password=document.getElementById("studentPassword").value;
+ const button=document.getElementById("startButton");
+ if(name.length<2||name.length>60){showRegisterError("اكتب اسمًا صحيحًا.");return;}
+ if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){showRegisterError("اكتب بريدًا إلكترونيًا صحيحًا.");return;}
+ if(password.length<6){showRegisterError("كلمة المرور يجب ألا تقل عن 6 أحرف.");return;}
+ button.disabled=true;button.textContent="جارٍ الدخول...";
+ try{
+  try{student=(await createUserWithEmailAndPassword(auth,email,password)).user;}
+  catch(error){if(error.code==="auth/email-already-in-use")student=(await signInWithEmailAndPassword(auth,email,password)).user;else throw error;}
+  const ref=doc(db,"supportChats",student.uid),snap=await getDoc(ref);
+  let profile;
+  if(!snap.exists()){profile={ownerUid:student.uid,displayName:name,email:student.email,phone:"",createdAt:serverTimestamp()};await setDoc(ref,profile);}
+  else profile=snap.data();
+  document.getElementById("studentName").value=profile.displayName||name;
+  localStorage.setItem("academyUid",student.uid);
+  localStorage.setItem("academyStudentName",profile.displayName||name);
+  document.getElementById("registerArea").classList.add("hidden");
+  document.getElementById("chatArea").classList.remove("hidden");
+  startMessagesListener();
+ }catch(error){
+  console.error("Community email sign-in:",error);
+  const messages={"auth/invalid-email":"البريد الإلكتروني غير صحيح.","auth/weak-password":"كلمة المرور ضعيفة؛ استخدم 6 أحرف على الأقل.","auth/invalid-credential":"البريد أو كلمة المرور غير صحيحة.","auth/wrong-password":"كلمة المرور غير صحيحة.","auth/user-not-found":"لا يوجد حساب بهذا البريد.","auth/too-many-requests":"محاولات كثيرة. انتظر قليلًا ثم حاول.","auth/network-request-failed":"تحقق من اتصال الإنترنت."};
+  showRegisterError(messages[error.code]||"تعذر الدخول. رمز الخطأ: "+(error.code||"غير معروف"));
+ }finally{button.disabled=false;button.textContent="إنشاء حساب أو الدخول";}
 };
-window.confirmPhone=async function(){
-  const code=document.getElementById("phoneCode").value.trim();
-  const button=document.getElementById("confirmPhoneButton");
-  if(!phoneConfirmation||!/^\d{6}$/.test(code)){showRegisterError("اكتب رمز التحقق المكوّن من 6 أرقام.");return;}
-  button.disabled=true;showRegisterError("جارٍ تأكيد الرقم...");
-  try{
-    const result=await phoneConfirmation.confirm(code);
-    student=result.user;
-    const name=document.getElementById("studentName").value.trim();
-    const chatRef=doc(db,"supportChats",student.uid);
-    const chatSnap=await getDoc(chatRef);
-    if(!chatSnap.exists()){
-      await setDoc(chatRef,{ownerUid:student.uid,displayName:name,phone:verifiedPhone,createdAt:serverTimestamp()});
-    }
-    const profile=chatSnap.exists()?chatSnap.data():{displayName:name,phone:verifiedPhone};
-    document.getElementById("studentName").value=profile.displayName||name;
-    document.getElementById("studentPhone").value=profile.phone||verifiedPhone;
-    localStorage.setItem("academyUid",student.uid);
-    localStorage.setItem("academyStudentName",profile.displayName||name);
-    document.getElementById("registerArea").classList.add("hidden");
-    document.getElementById("chatArea").classList.remove("hidden");
-    startMessagesListener();
-  }catch(error){
-    console.error("Community OTP confirm:",error);
-    const messages={"auth/invalid-verification-code":"رمز التحقق غير صحيح.","auth/code-expired":"انتهت صلاحية الرمز. اطلب رمزًا جديدًا.","auth/credential-already-in-use":"هذا الرقم مرتبط بالفعل بحساب آخر."};
-    showRegisterError(messages[error.code]||"تعذر تأكيد الرقم. راجع الرمز وحاول مرة أخرى.");
-  }finally{button.disabled=false;}
-};
-
-
-// رسالة خطأ التسجيل
-function showRegisterError(message){
-
-  const box = document.getElementById("registerStatus");
-  box.textContent = message;
-  box.classList.remove("hidden");
-
-}
-
-
 // الاستماع إلى الرسائل الجديدة والقديمة
 function startMessagesListener(){
 
