@@ -236,6 +236,9 @@ button:disabled{opacity:.5;cursor:not-allowed}
             <input id="adminReply" type="text" placeholder="اكتب ردك هنا..." disabled>
             <button id="sendReplyButton" onclick="sendAdminReply()" disabled>إرسال</button>
           </div>
+          <div style="margin-top:8px">
+            <button id="adminRecordButton" class="secondary" onclick="toggleAdminRecording()" disabled>🎙️ تسجيل رد صوتي (15 ثانية)</button>
+          </div>
 
           <div id="chatStatus" class="status"></div>
         </div>
@@ -389,6 +392,8 @@ function resetPanel() {
   if (reply) reply.disabled = true;
   const send = document.getElementById("sendReplyButton");
   if (send) send.disabled = true;
+  const recordButton = document.getElementById("adminRecordButton");
+  if (recordButton) recordButton.disabled = true;
 }
 
 window.adminLogout = async function() {
@@ -637,6 +642,7 @@ function openStudentChat(uid,name) {
   document.getElementById("chatTitle").textContent = "المحادثة مع: " + name;
   document.getElementById("adminReply").disabled = false;
   document.getElementById("sendReplyButton").disabled = false;
+  document.getElementById("adminRecordButton").disabled = false;
   document.getElementById("chatMessages").textContent = "جارٍ تحميل الرسائل...";
   stopMessagesListener?.();
   const messagesQuery = query(collection(db,"supportChats",uid,"messages"),orderBy("createdAt","asc"));
@@ -655,6 +661,13 @@ function openStudentChat(uid,name) {
       sender.textContent = data.sender === "admin" ? "الإدارة" : selectedStudentName;
       const content = document.createElement("div");
       content.textContent = data.text || "";
+      if(data.audioData && data.audioMimeType){
+        const audio=document.createElement("audio");
+        audio.controls=true;audio.preload="none";
+        audio.style.cssText="display:block;width:100%;max-width:320px;margin:8px 0";
+        audio.src="data:"+data.audioMimeType+";base64,"+data.audioData;
+        message.appendChild(audio);
+      }
       const time = document.createElement("div");
       time.className = "chat-time";
       if (data.createdAt?.toDate) time.textContent = data.createdAt.toDate().toLocaleString("ar-EG");
@@ -667,6 +680,56 @@ function openStudentChat(uid,name) {
     document.getElementById("chatMessages").textContent = "تعذر تحميل الرسائل.";
   });
 }
+
+let adminMediaRecorder=null, adminAudioChunks=[], adminRecordingStream=null, adminRecordingTimer=null;
+window.toggleAdminRecording=async function(){
+  const button=document.getElementById("adminRecordButton");
+  const status=document.getElementById("chatStatus");
+  if(currentRole!=="owner"||!selectedStudentId)return;
+  if(adminMediaRecorder&&adminMediaRecorder.state==="recording"){adminMediaRecorder.stop();return;}
+  if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){
+    status.textContent="تسجيل الصوت غير مدعوم في هذا المتصفح.";return;
+  }
+  try{
+    adminRecordingStream=await navigator.mediaDevices.getUserMedia({audio:true});
+    const options={};
+    if(MediaRecorder.isTypeSupported("audio/webm;codecs=opus"))options.mimeType="audio/webm;codecs=opus";
+    else if(MediaRecorder.isTypeSupported("audio/webm"))options.mimeType="audio/webm";
+    adminMediaRecorder=new MediaRecorder(adminRecordingStream,{...options,audioBitsPerSecond:16000});
+    adminAudioChunks=[];
+    adminMediaRecorder.ondataavailable=e=>{if(e.data?.size)adminAudioChunks.push(e.data);};
+    adminMediaRecorder.onstop=async()=>{
+      clearTimeout(adminRecordingTimer);
+      adminRecordingStream?.getTracks().forEach(t=>t.stop());adminRecordingStream=null;
+      button.disabled=true;button.textContent="جارٍ حفظ التسجيل...";
+      try{
+        const blob=new Blob(adminAudioChunks,{type:adminMediaRecorder.mimeType||"audio/webm"});
+        if(blob.size>135*1024)throw new Error("حجم التسجيل أكبر من الحد المسموح. حاول تسجيلًا أقصر.");
+        const mime=(blob.type||"audio/webm").split(";")[0];
+        if(!["audio/webm","audio/ogg","audio/mp4"].includes(mime))throw new Error("صيغة التسجيل غير مدعومة على هذا الجهاز.");
+        const dataUrl=await new Promise((resolve,reject)=>{
+          const reader=new FileReader();reader.onload=()=>resolve(reader.result);
+          reader.onerror=()=>reject(new Error("تعذرت قراءة التسجيل."));reader.readAsDataURL(blob);
+        });
+        const audioData=String(dataUrl).split(",")[1]||"";
+        if(audioData.length>180000)throw new Error("حجم التسجيل أكبر من الحد المسموح.");
+        await addDoc(collection(db,"supportChats",selectedStudentId,"messages"),{
+          sender:"admin",text:"",audioData,audioMimeType:mime,createdAt:serverTimestamp()
+        });
+        status.textContent="تم إرسال الرد الصوتي.";
+      }catch(error){console.error("Admin audio send error:",error);status.textContent=error.message||"تعذر إرسال الرد الصوتي.";}
+      finally{button.disabled=false;button.textContent="🎙️ تسجيل رد صوتي (15 ثانية)";adminAudioChunks=[];}
+    };
+    adminMediaRecorder.start();
+    button.textContent="⏹️ إيقاف وإرسال التسجيل";
+    status.textContent="يتم التسجيل الآن، الحد الأقصى 15 ثانية.";
+    adminRecordingTimer=setTimeout(()=>{if(adminMediaRecorder?.state==="recording")adminMediaRecorder.stop();},15000);
+  }catch(error){
+    console.error("Admin microphone error:",error);
+    adminRecordingStream?.getTracks().forEach(t=>t.stop());adminRecordingStream=null;
+    status.textContent="لم يتم السماح باستخدام الميكروفون أو تعذر تشغيله.";
+  }
+};
 
 window.sendAdminReply = async function() {
   if (currentRole !== "owner" || !selectedStudentId) return;
