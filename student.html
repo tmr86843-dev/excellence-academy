@@ -85,7 +85,7 @@ window.verifyCode=async function(){
    profile=snap.data();
    if(profile.phone&&profile.phone!==verifiedPhone){setStatus("يوجد اختلاف في بيانات الحساب. تواصل مع الإدارة.");return;}
   }else{
-   profile={ownerUid:user.uid,displayName:document.getElementById("name").value.trim(),phone:verifiedPhone,phoneVerified:true,createdAt:new Date()};
+   profile={ownerUid:user.uid,displayName:document.getElementById("name").value.trim(),phone:verifiedPhone,createdAt:new Date()};
    await setDoc(profileRef,profile);
   }
   localStorage.setItem("academyUid",user.uid);
