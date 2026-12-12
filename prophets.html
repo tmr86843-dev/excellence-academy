@@ -79,7 +79,7 @@ document.getElementById('prophet-name').textContent='قصة النبي '+current
 document.getElementById('count').textContent='جزء '+part+' من 30';
 document.getElementById('bar').style.width=(part/30*100)+'%';
 document.getElementById('chapter-title').textContent='الجزء '+part+': '+parts[part-1];
-document.getElementById('chapter-body').textContent=base+'\n\nفي هذا الجزء نتناول جانب «'+parts[part-1]+'» من القصة. والقاعدة في قراءة قصص الأنبياء أن نبدأ بما أثبته القرآن الكريم، ثم بما صح عن رسول الله ﷺ، وألا نجزم بتفاصيل زمنية أو أسماء أو حوارات لم يثبت بها دليل.\n\nتتكرر في قصص الأنبياء أصول عظيمة: إخلاص العبادة لله، والصدق في البلاغ، والصبر على الأذى، والرحمة بالخلق، والثقة بوعد الله. وتختلف تفاصيل كل رسالة بحسب قوم النبي وما واجهه من أحداث؛ لذلك ينبغي ربط كل معنى بموضعه من الآيات وعدم نقل القصص بلا تثبت.\n\nاقرأ هذا الجزء بتأنٍّ، وتأمل كيف يقودنا الخبر القرآني إلى العمل بالحق، وحسن الخلق، والرجوع إلى الله عند الشدة.');
+document.getElementById('chapter-body').textContent='نعمل على إعداد القصة الكاملة لهذا النبي في 30 جزء قراءة مستقل. لن نضع نصوصاً مكررة لملء الصفحات، ولن ننسب إليه أحداثاً لم تثبت. هذه الواجهة والفهرس جاهزان، أما نصوص الأجزاء التفصيلية فتُنشر بعد توثيق كل جزء من القرآن الكريم والسنة الصحيحة.\\n\\nملخص ما ثبت: '+base;
 document.getElementById('reference').textContent='مصادر التوثيق: القرآن الكريم، مع الرجوع إلى السور التي وردت فيها قصة '+current+'. لا تُعد هذه الصفحة بديلاً عن النص القرآني، وأي تفصيل لا يثبت بدليل موثوق لن ننسبه إلى النبي.';
 document.getElementById('prev').disabled=part===1;document.getElementById('next').textContent=part===30?'العودة للقائمة':'الجزء التالي';
 }
