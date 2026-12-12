@@ -4,48 +4,180 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>مجتمع التفوق</title>
+<title>تواصل مع الإدارة - أكاديمية التفوق</title>
 
-<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
 <style>
 *{box-sizing:border-box}
-body{margin:0;font-family:Cairo,Tahoma,sans-serif;background:#f3f6fc;color:#172b4d}
-header{background:linear-gradient(135deg,#102b50,#175cd3);color:white;padding:25px 15px;text-align:center}
-header h1{margin:0;font-size:26px}
-header p{margin:7px 0 0;color:#dbeafe}
-main{max-width:850px;margin:22px auto;padding:12px}
-.card{background:white;padding:20px;border-radius:16px;box-shadow:0 4px 18px #0000000c;margin-bottom:17px}
-h2{font-size:19px;margin:0 0 14px}
-input{width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:9px;font-family:inherit;font-size:15px;margin:8px 0}
-button{border:0;border-radius:9px;padding:11px 16px;background:#175cd3;color:white;font-family:inherit;font-size:14px;cursor:pointer}
+body{
+  margin:0;
+  font-family:'Cairo',sans-serif;
+  background:#eef3f9;
+  color:#1e293b;
+}
+header{
+  background:linear-gradient(135deg,#123b70,#1769aa);
+  color:white;
+  text-align:center;
+  padding:20px 12px;
+}
+header h1{margin:0;font-size:23px}
+header p{margin:5px 0 0;font-size:13px}
+.container{max-width:850px;margin:20px auto;padding:12px}
+.card{
+  background:white;
+  border-radius:16px;
+  padding:18px;
+  box-shadow:0 4px 18px #0000000d;
+  margin-bottom:15px;
+}
+h2{color:#174b80;margin-top:0}
+input,button,select{
+  font-family:inherit;
+  font-size:14px;
+}
+input[type=text],input[type=tel]{
+  width:100%;
+  padding:13px;
+  border:1px solid #d5dfeb;
+  border-radius:10px;
+  margin:7px 0 13px;
+}
+button{
+  border:0;
+  border-radius:10px;
+  padding:11px 16px;
+  background:#1769aa;
+  color:white;
+  font-weight:700;
+  cursor:pointer;
+}
 button:disabled{opacity:.5;cursor:not-allowed}
-.full{width:100%}
-.secondary{background:#e8effb;color:#173b70}
-.status{padding:12px;border-radius:9px;background:#f1f5f9;color:#475569;line-height:1.8;font-size:14px;overflow-wrap:anywhere}
-.error{color:#b42318;background:#fef3f2}
-.success{color:#067647;background:#ecfdf3}
 .hidden{display:none!important}
-.name{color:#175cd3;font-size:22px;font-weight:800;overflow-wrap:anywhere}
-small{color:#64748b;line-height:1.8}
-.list{display:flex;flex-direction:column;gap:9px}
-.person,.conversation{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:11px}
-.person-info{min-width:0;overflow-wrap:anywhere}
-.person-info strong{display:block}
-.person-info small{display:block}
-.conversation{width:100%;text-align:right;color:#172b4d;background:#fff}
-.conversation.active{border-color:#175cd3;background:#eff6ff}
-.messages{height:330px;overflow-y:auto;padding:12px;background:#f8fafc;display:flex;flex-direction:column;gap:10px}
-.message{max-width:85%;padding:10px 13px;border-radius:13px;background:#e2e8f0;align-self:flex-start;overflow-wrap:anywhere}
-.message.mine{background:#dbeafe;align-self:flex-end}
-.message small{display:block;font-size:10px;margin-top:4px}
-.send-area{display:flex;gap:7px;padding:10px}
-.send-area input{margin:0;min-width:0}
-.send-area button{white-space:nowrap}
-.empty{text-align:center;color:#64748b;padding:20px;font-size:14px}
-footer{text-align:center;padding:20px;color:#64748b}
-@media(max-width:650px){
-  .messages{height:300px}
+.status{
+  font-size:13px;
+  color:#64748b;
+  margin-top:8px;
+}
+.notice{
+  padding:12px;
+  border-radius:10px;
+  background:#fff4e5;
+  color:#8a4b00;
+  margin:10px 0;
+  font-size:13px;
+}
+#chatArea{overflow:hidden}
+.chat-header{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  flex-wrap:wrap;
+  border-bottom:1px solid #e5eaf1;
+  padding-bottom:12px;
+}
+.chat-header h2{margin:0}
+#messages{
+  height:430px;
+  overflow-y:auto;
+  padding:14px;
+  margin:12px 0;
+  border-radius:13px;
+  background:#eaf2fa;
+  background-size:cover;
+  background-position:center;
+}
+.message{
+  max-width:85%;
+  width:fit-content;
+  padding:10px 13px;
+  border-radius:14px;
+  margin:9px 0;
+  overflow-wrap:anywhere;
+  box-shadow:0 2px 5px #0000000b;
+}
+.student{
+  background:#d9ebff;
+  margin-right:auto;
+}
+.admin{
+  background:#fff;
+  margin-left:auto;
+}
+.message-text{white-space:pre-wrap}
+.message-time{
+  font-size:10px;
+  color:#64748b;
+  margin-top:5px;
+}
+.attachment{
+  display:block;
+  max-width:100%;
+  margin-top:8px;
+  border-radius:10px;
+}
+img.attachment{max-height:260px;object-fit:contain}
+video.attachment{max-height:280px}
+.composer{
+  display:flex;
+  gap:8px;
+  align-items:center;
+}
+.composer input[type=text]{
+  flex:1;
+  min-width:0;
+  margin:0;
+}
+.tools{
+  display:flex;
+  flex-wrap:wrap;
+  gap:7px;
+  margin:10px 0;
+}
+.tool-button{
+  background:#edf4fb;
+  color:#174b80;
+  border:1px solid #d5e3f2;
+}
+#fileInput{display:none}
+#filePreview{
+  font-size:13px;
+  color:#1769aa;
+  margin:8px 0;
+  overflow-wrap:anywhere;
+}
+#uploadProgress{
+  width:100%;
+  height:8px;
+  margin:8px 0;
+}
+#emojiPanel{
+  display:flex;
+  flex-wrap:wrap;
+  gap:5px;
+  padding:10px;
+  background:#f1f5f9;
+  border-radius:10px;
+  margin:8px 0;
+}
+.emoji{
+  background:white;
+  color:#222;
+  padding:6px 9px;
+  font-size:20px;
+}
+select{
+  padding:8px;
+  border-radius:9px;
+  border:1px solid #d5dfeb;
+  background:white;
+}
+@media(max-width:550px){
+  #messages{height:55vh;min-height:320px}
+  .message{max-width:92%}
+  .composer button{padding:10px}
 }
 </style>
 </head>
@@ -53,114 +185,102 @@ footer{text-align:center;padding:20px;color:#64748b}
 <body>
 
 <header>
-  <h1>💬 مجتمع التفوق</h1>
-  <p>مساحة تجمع طلاب أكاديمية التفوق</p>
+  <h1>أكاديمية التفوق التعليمية</h1>
+  <p>خدمة التواصل المباشر مع الإدارة</p>
 </header>
 
-<main>
+<div class="container">
 
-  <div class="card">
-    <h2>👋 أهلاً بك في مجتمع التفوق</h2>
-    <div id="loading" class="status">جاري تجهيز حسابك...</div>
-    <div id="error" class="status error hidden"></div>
-    <div id="notice" class="status success hidden"></div>
-  </div>
+  <section id="registerArea" class="card">
+    <h2>بيانات الطالب</h2>
+    <p>اكتب اسمك ورقم هاتفك لبدء التواصل مع الإدارة.</p>
 
-  <div class="card hidden" id="createCard">
-    <h2>اختر اسمك في المجتمع</h2>
-    <p>اكتب الاسم الذي سيظهر للطلاب الآخرين.</p>
-    <input id="newName" maxlength="30" placeholder="اكتب اسمك هنا">
-    <button class="full" id="createBtn">حفظ الاسم والدخول</button>
-    <small>يجب أن يكون الاسم من حرفين إلى 30 حرفًا.</small>
-  </div>
+    <label>الاسم</label>
+    <input id="studentName" type="text" placeholder="اكتب اسمك">
 
-  <div class="card hidden" id="profileCard">
-    <h2>حسابك في المجتمع</h2>
-    <p>اسمك الحالي:</p>
-    <div class="name" id="displayName"></div>
-    <p id="changeInfo" class="status"></p>
+    <label>رقم الهاتف</label>
+    <input id="studentPhone" type="tel" placeholder="رقم الهاتف">
 
-    <div id="editArea" class="hidden">
-      <input id="editedName" maxlength="30" placeholder="اكتب الاسم الجديد">
-      <button class="full" id="saveEditBtn">حفظ الاسم الجديد</button>
-    </div>
+    <button id="startButton" onclick="startChat()">دخول المحادثة</button>
 
-    <button class="full secondary" id="editBtn">تغيير الاسم</button>
-  </div>
+    <div id="registerStatus" class="notice hidden"></div>
+  </section>
 
-  <section id="communityArea" class="hidden">
+  <section id="chatArea" class="card hidden">
 
-    <div class="card">
-      <h2>🔎 ابحث عن زملائك</h2>
-      <input id="studentSearch" placeholder="اكتب اسم الطالب للبحث...">
-      <div id="studentsList" class="list">
-        <div class="empty">جاري تحميل الطلاب...</div>
+    <div class="chat-header">
+      <div>
+        <h2>محادثة الإدارة</h2>
+        <div class="status">أنت تتواصل مباشرة مع إدارة الأكاديمية.</div>
+      </div>
+
+      <div>
+        <label for="backgroundSelect" class="status">خلفية المحادثة</label>
+        <select id="backgroundSelect" onchange="changeBackground()">
+          <option value="blue">أزرق هادئ</option>
+          <option value="green">أخضر هادئ</option>
+          <option value="purple">بنفسجي</option>
+          <option value="cream">كريمي</option>
+        </select>
       </div>
     </div>
 
-    <div class="card">
-      <h2>💬 محادثاتي</h2>
-      <div id="conversationsList" class="list">
-        <div class="empty">لا توجد محادثات حتى الآن.</div>
-      </div>
+    <div id="messages">
+      <p class="status">جارٍ تحميل المحادثة...</p>
     </div>
 
-    <div class="card hidden" id="chatCard">
-      <h2 id="chatTitle">المحادثة</h2>
-      <div id="messagesList" class="messages">
-        <div class="empty">جاري تحميل الرسائل...</div>
-      </div>
+    <div id="filePreview"></div>
+    <progress id="uploadProgress" class="hidden" value="0" max="100"></progress>
 
-      <div class="send-area">
-        <input id="messageInput" maxlength="2000" placeholder="اكتب رسالتك هنا...">
-        <button id="sendBtn">إرسال</button>
-      </div>
+    <div class="tools">
+      <button class="tool-button" onclick="document.getElementById('fileInput').click()">
+        <span>📎 إرفاق صورة أو فيديو</span>
+      </button>
+
+      <button class="tool-button" onclick="toggleEmoji()">
+        😊 الإيموجي
+      </button>
     </div>
+
+    <div id="emojiPanel" class="hidden">
+      <button class="emoji" onclick="addEmoji('😀')">😀</button>
+      <button class="emoji" onclick="addEmoji('😂')">😂</button>
+      <button class="emoji" onclick="addEmoji('❤️')">❤️</button>
+      <button class="emoji" onclick="addEmoji('👍')">👍</button>
+      <button class="emoji" onclick="addEmoji('👏')">👏</button>
+      <button class="emoji" onclick="addEmoji('🌹')">🌹</button>
+      <button class="emoji" onclick="addEmoji('📚')">📚</button>
+      <button class="emoji" onclick="addEmoji('🎓')">🎓</button>
+      <button class="emoji" onclick="addEmoji('😊')">😊</button>
+      <button class="emoji" onclick="addEmoji('🙏')">🙏</button>
+      <button class="emoji" onclick="addEmoji('🔥')">🔥</button>
+      <button class="emoji" onclick="addEmoji('✨')">✨</button>
+    </div>
+
+    <input
+      id="fileInput"
+      type="file"
+      accept="image/*,video/mp4,video/webm,video/quicktime"
+      onchange="selectAttachment(event)"
+    >
+
+    <div class="composer">
+      <input
+        id="messageInput"
+        type="text"
+        placeholder="اكتب رسالتك..."
+        onkeydown="if(event.key==='Enter') sendMessage()"
+      >
+      <button id="sendButton" onclick="sendMessage()">إرسال</button>
+    </div>
+
+    <div id="chatStatus" class="status"></div>
 
   </section>
 
-  <div class="card">
-    <h2>📚 أكاديمية التفوق</h2>
-    <p>يمكنك العودة إلى الدروس والمواد التعليمية في أي وقت.</p>
-    <button class="full secondary" onclick="location.href='index.html'">
-      العودة إلى الأكاديمية
-    </button>
-  </div>
+</div>
 
-</main>
-
-<footer>منصة التفوق التعليمية © 2026</footer>
-
-<!-- فحص تحميل ملف JavaScript -->
-<script>
-const moduleScript = document.getElementById("communityModule");
-
-moduleScript.addEventListener("error", function() {
-  const loading = document.getElementById("loading");
-  const error = document.getElementById("error");
-
-  loading.classList.add("hidden");
-  error.classList.remove("hidden");
-
-  error.textContent =
-    "فشل تحميل ملف JavaScript أو أحد ملفات Firebase المستوردة. تحقق من اتصال الإنترنت ومسارات الملفات.";
-});
-
-window.communityBootTimer = setTimeout(() => {
-  const loading = document.getElementById("loading");
-  const error = document.getElementById("error");
-
-  if (loading && !loading.classList.contains("hidden")) {
-    loading.classList.add("hidden");
-    error.classList.remove("hidden");
-
-    error.textContent =
-      "ملف المجتمع لم يبدأ التشغيل خلال 25 ثانية. نحتاج فحص أخطاء تحميل JavaScript.";
-  }
-}, 25000);
-</script>
-
-<script type="module" id="communityModule">
+<script type="module">
 
 import { db, ensureAnonymousLogin } from "./firebase.js";
 
@@ -168,616 +288,399 @@ import {
   doc,
   getDoc,
   setDoc,
-  updateDoc,
-  serverTimestamp,
   collection,
-  onSnapshot,
+  addDoc,
   query,
-  where,
-  addDoc
+  orderBy,
+  onSnapshot,
+  serverTimestamp
 } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
 
-const $ = id => document.getElementById(id);
+import {
+  getStorage,
+  ref,
+  uploadBytesResumable,
+  getDownloadURL
+} from "https://www.gstatic.com/firebasejs/11.0.1/firebase-storage.js";
 
-let currentUser = null;
-let profileRef = null;
-let profileData = null;
-let selectedConversationId = null;
 
-let publicStudents = {};
-let conversationData = [];
+const storage = getStorage();
 
-let communityStarted = false;
-let stopStudentsListener = null;
-let stopConversationsListener = null;
-let stopMessagesListener = null;
+let student = null;
+let selectedFile = null;
+let stopMessages = null;
 
-// مهلة انتظار للعمليات
-function withTimeout(promise, stepName, milliseconds = 15000) {
-  let timer;
 
-  const timeout = new Promise((resolve, reject) => {
-    timer = setTimeout(() => {
-      reject(new Error("انتهت مهلة الانتظار أثناء: " + stepName));
-    }, milliseconds);
-  });
+// بدء المحادثة
+window.startChat = async function(){
 
-  return Promise.race([promise, timeout]).finally(() => {
-    clearTimeout(timer);
-  });
-}
+  const name = document.getElementById("studentName").value.trim();
+  const phone = document.getElementById("studentPhone").value.trim();
 
-function setLoading(message) {
-  $("loading").textContent = message;
-  $("loading").classList.remove("hidden");
-}
-
-function showError(message) {
-  $("error").textContent = message;
-  $("error").classList.remove("hidden");
-}
-
-function hideError() {
-  $("error").classList.add("hidden");
-}
-
-function showNotice(message) {
-  $("notice").textContent = message;
-  $("notice").classList.remove("hidden");
-
-  setTimeout(() => {
-    $("notice").classList.add("hidden");
-  }, 3500);
-}
-
-function validName(name) {
-  return typeof name === "string" &&
-    name.trim().length >= 2 &&
-    name.trim().length <= 30;
-}
-
-// صفحة إنشاء الاسم
-function showCreate() {
-  $("loading").classList.add("hidden");
-  $("profileCard").classList.add("hidden");
-  $("communityArea").classList.add("hidden");
-  $("createCard").classList.remove("hidden");
-}
-
-// عرض الحساب
-function showProfile(data) {
-  profileData = data;
-
-  $("loading").classList.add("hidden");
-  $("createCard").classList.add("hidden");
-  $("profileCard").classList.remove("hidden");
-
-  $("displayName").textContent = data.displayName || "";
-  $("editArea").classList.add("hidden");
-  $("editBtn").classList.remove("hidden");
-
-  const lastChange = data.lastNameChangeAt?.toDate?.();
-
-  if (!lastChange) {
-    $("changeInfo").textContent =
-      "لا يتوفر تاريخ تغيير الاسم لهذا الحساب.";
-    $("editBtn").disabled = true;
+  if(name.length < 2){
+    showRegisterError("اكتب اسمًا صحيحًا.");
     return;
   }
 
-  const nextChange = lastChange.getTime() + 3 * 86400000;
-  const remaining = nextChange - Date.now();
-
-  if (remaining <= 0) {
-    $("changeInfo").textContent = "يمكنك تغيير اسمك الآن.";
-    $("editBtn").disabled = false;
-  } else {
-    const days = Math.floor(remaining / 86400000);
-    const hours = Math.floor((remaining % 86400000) / 3600000);
-
-    $("changeInfo").textContent =
-      `يمكنك تغيير اسمك بعد ${days} يوم و${hours} ساعة تقريبًا.`;
-
-    $("editBtn").disabled = true;
-  }
-}
-
-// نشر اسم الطالب للطلاب الآخرين
-async function syncPublicProfile(name) {
-  await withTimeout(
-    setDoc(doc(db, "publicProfiles", currentUser.uid), {
-      displayName: name
-    }),
-    "نشر اسم الطالب"
-  );
-}
-
-// بدء تشغيل الصفحة
-async function start() {
-  clearTimeout(window.communityBootTimer);
-
-  try {
-    setLoading("الخطوة 1 من 3: جاري تسجيل الدخول...");
-
-    currentUser = await withTimeout(
-      ensureAnonymousLogin(),
-      "تسجيل الدخول إلى Firebase"
-    );
-
-    if (!currentUser) {
-      throw new Error("لم يتم إنشاء حساب مستخدم.");
-    }
-
-    setLoading("الخطوة 2 من 3: تم تسجيل الدخول، جاري تحميل بيانات الحساب...");
-
-    profileRef = doc(db, "profiles", currentUser.uid);
-
-    const snapshot = await withTimeout(
-      getDoc(profileRef),
-      "تحميل بيانات الحساب من Firestore"
-    );
-
-    if (snapshot.exists()) {
-      const data = snapshot.data();
-
-      if (!data.displayName) {
-        throw new Error("بيانات الحساب موجودة ولكن الاسم غير مسجل.");
-      }
-
-      setLoading("الخطوة 3 من 3: جاري تجهيز ظهور اسمك في المجتمع...");
-
-      await syncPublicProfile(data.displayName);
-
-      showProfile(data);
-      startCommunity();
-
-    } else {
-      showCreate();
-    }
-
-  } catch (error) {
-    console.error("Community startup error:", error);
-
-    $("loading").classList.add("hidden");
-
-    showError(
-      "تعذر تجهيز حسابك. تفاصيل الخطأ: " +
-      (error.code ? error.code + " - " : "") +
-      error.message
-    );
-  }
-}
-
-// إنشاء حساب الطالب
-$("createBtn").addEventListener("click", async () => {
-  hideError();
-
-  const name = $("newName").value.trim();
-
-  if (!validName(name)) {
-    showError("اكتب اسمًا صحيحًا من حرفين إلى 30 حرفًا.");
+  if(phone.length < 7){
+    showRegisterError("اكتب رقم هاتف صحيحًا.");
     return;
   }
 
-  $("createBtn").disabled = true;
+  const button = document.getElementById("startButton");
+  button.disabled = true;
+  button.textContent = "جارٍ الدخول...";
 
-  try {
-    setLoading("جاري حفظ اسمك...");
+  try{
 
-    await withTimeout(
-      setDoc(profileRef, {
-        displayName: name,
-        createdAt: serverTimestamp(),
-        lastNameChangeAt: serverTimestamp()
-      }),
-      "حفظ بيانات الحساب"
-    );
+    student = await ensureAnonymousLogin();
 
-    setLoading("جاري نشر اسمك في المجتمع...");
+    const chatRef = doc(db,"supportChats",student.uid);
+    const chatSnap = await getDoc(chatRef);
 
-    await syncPublicProfile(name);
+    if(chatSnap.exists()){
 
-    const snapshot = await withTimeout(
-      getDoc(profileRef),
-      "قراءة بيانات الحساب بعد الحفظ"
-    );
+      const oldData = chatSnap.data();
 
-    if (!snapshot.exists()) {
-      throw new Error("لم يتم العثور على الحساب بعد الحفظ.");
-    }
+      document.getElementById("studentName").value =
+        oldData.displayName || name;
 
-    showProfile(snapshot.data());
-    startCommunity();
+      document.getElementById("studentPhone").value =
+        oldData.phone || phone;
 
-    showNotice("تم إنشاء حسابك بنجاح.");
+    }else{
 
-  } catch (error) {
-    console.error(error);
-    $("loading").classList.add("hidden");
-
-    showError(
-      "لم نتمكن من حفظ الاسم: " +
-      (error.code ? error.code + " - " : "") +
-      error.message
-    );
-
-  } finally {
-    $("createBtn").disabled = false;
-  }
-});
-
-// تغيير الاسم
-$("editBtn").addEventListener("click", () => {
-  if ($("editBtn").disabled) return;
-
-  $("editedName").value = profileData.displayName;
-  $("editArea").classList.remove("hidden");
-  $("editBtn").classList.add("hidden");
-});
-
-// حفظ الاسم الجديد
-$("saveEditBtn").addEventListener("click", async () => {
-  hideError();
-
-  const name = $("editedName").value.trim();
-
-  if (!validName(name)) {
-    showError("الاسم يجب أن يكون من حرفين إلى 30 حرفًا.");
-    return;
-  }
-
-  if (name === profileData.displayName) {
-    showError("الاسم الجديد مطابق لاسمك الحالي.");
-    return;
-  }
-
-  $("saveEditBtn").disabled = true;
-
-  try {
-    await withTimeout(
-      updateDoc(profileRef, {
-        displayName: name,
-        lastNameChangeAt: serverTimestamp()
-      }),
-      "تحديث الاسم في الحساب"
-    );
-
-    await syncPublicProfile(name);
-
-    const snapshot = await withTimeout(
-      getDoc(profileRef),
-      "تحميل الاسم الجديد"
-    );
-
-    showProfile(snapshot.data());
-    showNotice("تم تحديث اسمك بنجاح.");
-
-  } catch (error) {
-    console.error(error);
-
-    showError(
-      "لم يتم تغيير الاسم: " +
-      (error.code ? error.code + " - " : "") +
-      error.message
-    );
-
-  } finally {
-    $("saveEditBtn").disabled = false;
-  }
-});
-
-// تشغيل أقسام المجتمع
-function startCommunity() {
-  if (communityStarted) return;
-
-  communityStarted = true;
-  $("communityArea").classList.remove("hidden");
-
-  listenToStudents();
-  listenToConversations();
-}
-
-// تحميل قائمة الطلاب
-function listenToStudents() {
-  stopStudentsListener = onSnapshot(
-    collection(db, "publicProfiles"),
-
-    snapshot => {
-      publicStudents = {};
-
-      snapshot.forEach(item => {
-        publicStudents[item.id] = item.data();
+      await setDoc(chatRef,{
+        ownerUid:student.uid,
+        displayName:name,
+        phone:phone,
+        createdAt:serverTimestamp()
       });
 
-      renderStudents();
-      renderConversations();
-    },
-
-    error => {
-      console.error(error);
-      showError("تعذر تحميل قائمة الطلاب: " + error.message);
     }
-  );
+
+    document.getElementById("registerArea").classList.add("hidden");
+    document.getElementById("chatArea").classList.remove("hidden");
+
+    startMessagesListener();
+
+  }catch(error){
+
+    console.error(error);
+    showRegisterError(
+      "تعذر فتح المحادثة. تأكد من إعدادات Firebase وقواعد Firestore."
+    );
+
+  }finally{
+
+    button.disabled = false;
+    button.textContent = "دخول المحادثة";
+
+  }
+
+};
+
+
+// رسالة خطأ التسجيل
+function showRegisterError(message){
+  const box = document.getElementById("registerStatus");
+  box.textContent = message;
+  box.classList.remove("hidden");
 }
 
-// عرض الطلاب والبحث
-function renderStudents() {
-  const search = $("studentSearch").value.trim().toLowerCase();
-  const container = $("studentsList");
 
-  container.innerHTML = "";
+// الاستماع إلى الرسائل
+function startMessagesListener(){
 
-  const students = Object.entries(publicStudents).filter(([uid, data]) => {
-    const name = typeof data.displayName === "string"
-      ? data.displayName
-      : "";
+  if(stopMessages) stopMessages();
 
-    return uid !== currentUser.uid &&
-      name.toLowerCase().includes(search);
+  const messagesQuery = query(
+    collection(db,"supportChats",student.uid,"messages"),
+    orderBy("createdAt","asc")
+  );
+
+  stopMessages = onSnapshot(messagesQuery,(snapshot)=>{
+
+    const box = document.getElementById("messages");
+    box.innerHTML = "";
+
+    if(snapshot.empty){
+      box.innerHTML = '<p class="status">مرحبًا بك! اكتب رسالتك للإدارة.</p>';
+      return;
+    }
+
+    snapshot.forEach((item)=>{
+
+      const data = item.data();
+
+      const message = document.createElement("div");
+
+      message.className =
+        "message " + (data.sender === "admin" ? "admin" : "student");
+
+      const sender = document.createElement("strong");
+      sender.textContent =
+        data.sender === "admin" ? "إدارة الأكاديمية" : "أنت";
+
+      message.appendChild(sender);
+
+      if(data.text){
+        const text = document.createElement("div");
+        text.className = "message-text";
+        text.textContent = data.text;
+        message.appendChild(text);
+      }
+
+      if(data.attachmentUrl){
+
+        if(data.attachmentType === "image"){
+
+          const img = document.createElement("img");
+          img.src = data.attachmentUrl;
+          img.alt = "صورة مرفقة";
+          img.className = "attachment";
+          img.loading = "lazy";
+          message.appendChild(img);
+
+        }else if(data.attachmentType === "video"){
+
+          const video = document.createElement("video");
+          video.src = data.attachmentUrl;
+          video.controls = true;
+          video.playsInline = true;
+          video.className = "attachment";
+          message.appendChild(video);
+
+        }
+
+      }
+
+      const time = document.createElement("div");
+      time.className = "message-time";
+
+      if(data.createdAt && data.createdAt.toDate){
+        time.textContent = data.createdAt.toDate().toLocaleString("ar-EG");
+      }
+
+      message.appendChild(time);
+      box.appendChild(message);
+
+    });
+
+    box.scrollTop = box.scrollHeight;
+
+  },(error)=>{
+
+    console.error("Messages error:",error);
+    document.getElementById("chatStatus").textContent =
+      "حدث خطأ في تحميل الرسائل. راجع قواعد Firestore.";
+
   });
 
-  if (!students.length) {
-    container.innerHTML =
-      '<div class="empty">لا يوجد طلاب مطابقون للبحث.</div>';
+}
+
+
+// اختيار صورة أو فيديو
+window.selectAttachment = function(event){
+
+  const file = event.target.files[0];
+
+  if(!file) return;
+
+  const isImage = file.type.startsWith("image/");
+  const isVideo = file.type.startsWith("video/");
+
+  if(!isImage && !isVideo){
+    alert("المسموح به الصور والفيديوهات فقط.");
+    event.target.value = "";
     return;
   }
 
-  students.forEach(([uid, data]) => {
-    const row = document.createElement("div");
-    row.className = "person";
+  if(isImage && file.size > 10 * 1024 * 1024){
+    alert("حجم الصورة يجب ألا يزيد عن 10 ميجابايت.");
+    event.target.value = "";
+    return;
+  }
 
-    const info = document.createElement("div");
-    info.className = "person-info";
+  if(isVideo && file.size > 50 * 1024 * 1024){
+    alert("حجم الفيديو يجب ألا يزيد عن 50 ميجابايت.");
+    event.target.value = "";
+    return;
+  }
 
-    const name = document.createElement("strong");
-    name.textContent = data.displayName || "طالب";
+  selectedFile = file;
 
-    const note = document.createElement("small");
-    note.textContent = "طالب في مجتمع التفوق";
+  document.getElementById("filePreview").textContent =
+    "المرفق المحدد: " + file.name;
 
-    info.append(name, note);
+};
 
-    const button = document.createElement("button");
-    button.textContent = "مراسلة";
-    button.addEventListener("click", () => startConversation(uid));
 
-    row.append(info, button);
-    container.appendChild(row);
-  });
-}
+// إرسال الرسالة
+window.sendMessage = async function(){
 
-$("studentSearch").addEventListener("input", renderStudents);
+  if(!student) return;
 
-// فتح أو إنشاء محادثة
-async function startConversation(otherUid) {
-  hideError();
+  const input = document.getElementById("messageInput");
+  const text = input.value.trim();
 
-  if (!otherUid || otherUid === currentUser.uid) return;
+  if(!text && !selectedFile) return;
 
-  const participants = [currentUser.uid, otherUid].sort();
-  const conversationId = participants.join("_");
-  const conversationRef = doc(db, "conversations", conversationId);
+  const button = document.getElementById("sendButton");
+  const status = document.getElementById("chatStatus");
 
-  try {
-    const snapshot = await withTimeout(
-      getDoc(conversationRef),
-      "البحث عن المحادثة"
-    );
+  button.disabled = true;
+  status.textContent = "جارٍ إرسال الرسالة...";
 
-    if (!snapshot.exists()) {
-      try {
-        await withTimeout(
-          setDoc(conversationRef, {
-            participants,
-            createdAt: serverTimestamp(),
-            updatedAt: serverTimestamp(),
-            lastMessage: ""
-          }),
-          "إنشاء المحادثة"
+  try{
+
+    let attachmentUrl = null;
+    let attachmentType = null;
+    let attachmentName = null;
+
+    if(selectedFile){
+
+      const file = selectedFile;
+
+      attachmentType = file.type.startsWith("image/") ? "image" : "video";
+      attachmentName = file.name;
+
+      const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
+
+      const filePath =
+        "supportChats/" + student.uid + "/" +
+        Date.now() + "_" + safeName;
+
+      const fileRef = ref(storage,filePath);
+
+      const uploadTask = uploadBytesResumable(fileRef,file);
+
+      const progress = document.getElementById("uploadProgress");
+      progress.classList.remove("hidden");
+
+      await new Promise((resolve,reject)=>{
+
+        uploadTask.on("state_changed",
+
+          (snapshot)=>{
+
+            progress.value =
+              (snapshot.bytesTransferred / snapshot.totalBytes) * 100;
+
+            status.textContent =
+              "جارٍ رفع المرفق: " + Math.round(progress.value) + "%";
+
+          },
+
+          reject,
+
+          resolve
+
         );
 
-      } catch (createError) {
-        const retrySnapshot = await getDoc(conversationRef);
-
-        if (!retrySnapshot.exists()) {
-          throw createError;
-        }
-      }
-    }
-
-    selectedConversationId = conversationId;
-
-    const otherName =
-      publicStudents[otherUid]?.displayName || "طالب";
-
-    $("chatTitle").textContent = "محادثة مع " + otherName;
-    $("chatCard").classList.remove("hidden");
-
-    listenToMessages(conversationId);
-    renderConversations();
-
-    $("chatCard").scrollIntoView({
-      behavior: "smooth",
-      block: "start"
-    });
-
-  } catch (error) {
-    console.error(error);
-    showError("تعذر فتح المحادثة: " + error.message);
-  }
-}
-
-// تحميل قائمة المحادثات
-function listenToConversations() {
-  const q = query(
-    collection(db, "conversations"),
-    where("participants", "array-contains", currentUser.uid)
-  );
-
-  stopConversationsListener = onSnapshot(
-    q,
-
-    snapshot => {
-      conversationData = [];
-
-      snapshot.forEach(item => {
-        conversationData.push({
-          id: item.id,
-          ...item.data()
-        });
       });
 
-      renderConversations();
-    },
+      attachmentUrl = await getDownloadURL(uploadTask.snapshot.ref);
 
-    error => {
-      console.error(error);
-      showError("تعذر تحميل المحادثات: " + error.message);
+      progress.classList.add("hidden");
+      progress.value = 0;
+
     }
-  );
-}
 
-// عرض المحادثات
-function renderConversations() {
-  const container = $("conversationsList");
-
-  container.innerHTML = "";
-
-  conversationData.sort((a, b) => {
-    const ta = a.updatedAt?.toMillis?.() || 0;
-    const tb = b.updatedAt?.toMillis?.() || 0;
-
-    return tb - ta;
-  });
-
-  if (!conversationData.length) {
-    container.innerHTML =
-      '<div class="empty">لا توجد محادثات حتى الآن. ابحث عن طالب وابدأ مراسلته.</div>';
-    return;
-  }
-
-  conversationData.forEach(data => {
-    const participants = Array.isArray(data.participants)
-      ? data.participants
-      : [];
-
-    const otherUid = participants.find(uid => uid !== currentUser.uid);
-
-    if (!otherUid) return;
-
-    const otherName =
-      publicStudents[otherUid]?.displayName || "طالب";
-
-    const button = document.createElement("button");
-
-    button.className = "conversation" +
-      (data.id === selectedConversationId ? " active" : "");
-
-    const info = document.createElement("div");
-    info.className = "person-info";
-
-    const name = document.createElement("strong");
-    name.textContent = otherName;
-
-    const last = document.createElement("small");
-    last.textContent = data.lastMessage || "ابدأ المحادثة";
-
-    info.append(name, last);
-    button.appendChild(info);
-
-    button.addEventListener("click", () => {
-      startConversation(otherUid);
-    });
-
-    container.appendChild(button);
-  });
-}
-
-// تحميل الرسائل
-function listenToMessages(conversationId) {
-  if (stopMessagesListener) {
-    stopMessagesListener();
-    stopMessagesListener = null;
-  }
-
-  $("messagesList").innerHTML =
-    '<div class="empty">جاري تحميل الرسائل...</div>';
-
-  const q = query(
-    collection(db, "conversations", conversationId, "messages"),
-    orderBy("createdAt", "asc")
-  );
-
-  stopMessagesListener = onSnapshot(
-    q,
-
-    snapshot => {
-      const container = $("messagesList");
-      container.innerHTML = "";
-
-      if (snapshot.empty) {
-        container.innerHTML =
-          '<div class="empty">لا توجد رسائل بعد. ابدأ المحادثة الآن.</div>';
-        return;
+    await addDoc(
+      collection(db,"supportChats",student.uid,"messages"),
+      {
+        sender:"student",
+        text:text,
+        createdAt:serverTimestamp(),
+        attachmentUrl:attachmentUrl,
+        attachmentType:attachmentType,
+        attachmentName:attachmentName
       }
+    );
 
-      snapshot.forEach(item => {
-        const data = item.data();
+    input.value = "";
+    selectedFile = null;
 
-        const bubble = document.createElement("div");
+    document.getElementById("fileInput").value = "";
+    document.getElementById("filePreview").textContent = "";
 
-        bubble.className = "message" +
-          (data.senderId === currentUser.uid ? " mine" : "");
+    status.textContent = "تم إرسال الرسالة بنجاح.";
 
-        const text = document.createElement("div");
-        text.textContent = data.text || "";
+  }catch(error){
 
-        const time = document.createElement("small");
-        const date = data.createdAt?.toDate?.();
+    console.error("Send message error:",error);
 
-        time.textContent = date
-          ? date.toLocaleString("ar-EG", {
-              hour: "2-digit",
-              minute: "2-digit",
-              day: "2-digit",
-              month: "2-digit"
-            })
-          : "الآن";
+    status.textContent =
+      "فشل الإرسال. تأكد من إعدادات Firebase Storage وقواعد Firestore.";
 
-        bubble.append(text, time);
-        container.appendChild(bubble);
-      });
+    document.getElementById("uploadProgress").classList.add("hidden");
 
-      container.scrollTop = container.scrollHeight;
-    },
+  }finally{
 
-    error => {
-      console.error(error);
-      showError("تعذر تحميل الرسائل: " + error.message);
-    }
-  );
-}
+    button.disabled = false;
 
-// إرسال رسالة
-async function sendMessage() {
-  hideError();
-
-  const text = $("messageInput").value.trim();
-
-  if (!text) return;
-
-  if (!selectedConversationId) {
-    showError("اختر محادثة أولاً.");
-    return;
   }
 
-  $("sendBtn").disabled = true;
+};
 
-  try {
-    const conversationRef =
-      doc(db, "conversations", selectedConversationId);
 
-    await withTimeout(
-      addDoc(
-        collection(db, "conversations", selectedConversationId, "messages"),
- 
+// الإيموجي
+window.toggleEmoji = function(){
+
+  document.getElementById("emojiPanel").classList.toggle("hidden");
+
+};
+
+window.addEmoji = function(emoji){
+
+  const input = document.getElementById("messageInput");
+  input.value += emoji;
+  input.focus();
+
+};
+
+
+// خلفيات المحادثة
+const backgrounds = {
+  blue:"#eaf2fa",
+  green:"#e8f5e9",
+  purple:"#f1eafe",
+  cream:"#fff4e3"
+};
+
+window.changeBackground = function(){
+
+  const value = document.getElementById("backgroundSelect").value;
+
+  document.getElementById("messages").style.background =
+    backgrounds[value] || backgrounds.blue;
+
+  try{
+    localStorage.setItem("academyChatBackground",value);
+  }catch(error){
+    console.log(error);
+  }
+
+};
+
+try{
+
+  const savedBackground =
+    localStorage.getItem("academyChatBackground");
+
+  if(savedBackground && backgrounds[savedBackground]){
+    document.getElementById("backgroundSelect").value = savedBackground;
+    document.getElementById("messages").style.background =
+      backgrounds[savedBackground];
+  }
+
+}catch(error){
+  console.log(error);
+}
+
+</script>
+
+</body>
+</html>
+
