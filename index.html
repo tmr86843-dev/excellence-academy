@@ -186,24 +186,91 @@ header p {
   font-size: 13px;
 }
 
-nav {
+/* قائمة جانبية قابلة للفتح والإغلاق */
+.menu-toggle {
+  position: fixed;
+  top: 16px;
+  right: 14px;
+  z-index: 10010;
   display: flex;
-  justify-content: space-around;
-  flex-wrap: wrap;
-  gap: 12px;
-  background: #194477;
-  padding: 15px 5px;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  border: 1px solid #e8cb8d;
+  border-radius: 12px;
+  background: #102b50;
+  color: #fff;
+  font: 700 14px Cairo, sans-serif;
+  box-shadow: 0 4px 15px #0003;
 }
-
-nav a {
+.menu-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 10011;
+  background: #06152b88;
+  opacity: 0;
+  visibility: hidden;
+  transition: .25s ease;
+}
+.menu-overlay.open { opacity: 1; visibility: visible; }
+.side-menu {
+  position: fixed;
+  top: 0;
+  right: 0;
+  z-index: 10012;
+  width: min(82vw, 310px);
+  height: 100dvh;
+  padding: 22px 16px;
+  overflow-y: auto;
+  background: linear-gradient(180deg,#102b50,#194477);
+  box-shadow: -8px 0 30px #0004;
+  transform: translateX(105%);
+  transition: transform .28s ease;
+}
+.side-menu.open { transform: translateX(0); }
+.side-menu-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 4px 18px;
+  margin-bottom: 12px;
+  border-bottom: 1px solid #ffffff35;
+  color: #f2d59a;
+  font-size: 18px;
+  font-weight: 800;
+}
+.side-menu-close {
+  background: #ffffff20;
+  color: white;
+  padding: 7px 12px;
+  font-size: 20px;
+}
+.side-menu a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  margin: 7px 0;
+  padding: 12px 13px;
+  border-radius: 11px;
   color: white;
   text-decoration: none;
-  font-size: 14px;
+  font-size: 15px;
+  transition: background .2s ease, color .2s ease;
 }
-
-nav a:hover {
+.side-menu a:hover, .side-menu a:focus {
+  background: #ffffff20;
   color: #f2d59a;
 }
+.side-menu a.manager-link {
+  margin-top: 15px;
+  border: 1px solid #e8cb8d88;
+  background: #d9b66f20;
+  color: #ffe2a6;
+  font-weight: 800;
+}
+body.menu-open { overflow: hidden; }
 
 .hero {
   margin: 20px;
@@ -392,19 +459,22 @@ footer a { color: white; }
   <p>طريقك للعلم والنجاح يبدأ من هنا</p>
 </header>
 
-<nav>
-  <a href="#home">الرئيسية</a>
-  <a href="#subjects">المواد</a>
-  <a href="#about">عن المنصة</a>
+<button class="menu-toggle" id="menuToggle" type="button" aria-expanded="false" aria-controls="sideMenu">☰ القائمة</button>
+<div class="menu-overlay" id="menuOverlay"></div>
+<aside class="side-menu" id="sideMenu" aria-label="القائمة الرئيسية">
+  <div class="side-menu-head"><span>🎓 منصة التفوق</span><button class="side-menu-close" id="menuClose" type="button" aria-label="إغلاق القائمة">×</button></div>
+  <a href="#home">🏠 الرئيسية</a>
+  <a href="#subjects">📚 المواد</a>
+  <a href="#about">ℹ️ عن المنصة</a>
   <a href="login.html">🔐 تسجيل الدخول</a>
-  <a href="community.html">💬 مجتمع التفوق</a>
   <a href="student.html">👤 لوحة الطالب</a>
   <a href="lectures.html">📚 المحاضرات</a>
   <a href="prophets.html">📖 قصص الأنبياء</a>
   <a href="third-secondary.html">🎓 ثالثة ثانوي</a>
   <a href="exams.html">📝 الاختبارات</a>
   <a href="certificate.html">🏅 الشهادات</a>
-</nav>
+  <a class="manager-link" href="community.html">✉️ مراسلة المدير</a>
+</aside>
 
 <section class="hero" id="home">
   <h1>منصة التفوق ترحب بكم 👋</h1>
@@ -1015,6 +1085,24 @@ if ("serviceWorker" in navigator) {
 }
 </script>
 <script>
+/* التحكم في القائمة الجانبية */
+(function(){
+  const menu=document.getElementById("sideMenu");
+  const overlay=document.getElementById("menuOverlay");
+  const toggle=document.getElementById("menuToggle");
+  const close=document.getElementById("menuClose");
+  function setMenu(open){
+    menu.classList.toggle("open",open);
+    overlay.classList.toggle("open",open);
+    document.body.classList.toggle("menu-open",open);
+    toggle.setAttribute("aria-expanded",String(open));
+  }
+  toggle.addEventListener("click",()=>setMenu(true));
+  close.addEventListener("click",()=>setMenu(false));
+  overlay.addEventListener("click",()=>setMenu(false));
+  menu.querySelectorAll("a").forEach(a=>a.addEventListener("click",()=>setMenu(false)));
+  document.addEventListener("keydown",e=>{if(e.key==="Escape")setMenu(false);});
+})();
 /* إخفاء شاشة المقدمة ثم عرض رسالة ترحيب الطالب، دون تشغيل صوت */
 window.addEventListener("DOMContentLoaded", function () {
   const intro = document.getElementById("intro");
