@@ -5,7 +5,7 @@
 <title>تسجيل الطالب - أكاديمية التفوق</title>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
-*{box-sizing:border-box}body{margin:0;background:#f2f6fc;color:#17324f;font-family:Cairo,Tahoma,sans-serif}header{background:linear-gradient(135deg,#102b50,#175cd3);color:white;padding:25px;text-align:center}main{max-width:900px;margin:22px auto;padding:14px}.card{background:white;border-radius:16px;padding:20px;margin:14px 0;box-shadow:0 4px 16px #102b5010}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}.stat{background:#f1f6ff;border-radius:12px;padding:16px;text-align:center}.stat strong{display:block;font-size:27px;color:#175cd3}input,button{font:inherit;padding:12px;border-radius:9px}input{width:100%;border:1px solid #ccd6e5;margin:7px 0 12px}button,.link{background:#175cd3;color:white;border:0;text-decoration:none;display:inline-block;padding:11px 16px;border-radius:9px;cursor:pointer}button:disabled{opacity:.55;cursor:not-allowed}.muted{color:#64748b;font-size:14px}.hide{display:none!important}.actions{display:flex;gap:10px;flex-wrap:wrap}a.back{color:#175cd3}.hint{background:#f1f6ff;border-radius:10px;padding:12px;line-height:1.8}
+*{box-sizing:border-box}body{margin:0;background:#f2f6fc;color:#17324f;font-family:Cairo,Tahoma,sans-serif}header{background:linear-gradient(135deg,#102b50,#175cd3);color:white;padding:25px;text-align:center}main{max-width:900px;margin:22px auto;padding:14px}.card{background:white;border-radius:16px;padding:20px;margin:14px 0;box-shadow:0 4px 16px #102b5010}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}.stat{background:#f1f6ff;border-radius:12px;padding:16px;text-align:center}.stat strong{display:block;font-size:27px;color:#175cd3}input,button{font:inherit;padding:12px;border-radius:9px}input{width:100%;border:1px solid #ccd6e5;margin:7px 0 12px}button,.link{background:#175cd3;color:white;border:0;text-decoration:none;display:inline-block;padding:11px 16px;border-radius:9px;cursor:pointer}button:disabled{opacity:.55;cursor:not-allowed}.muted{color:#64748b;font-size:14px}.hide{display:none!important}.actions{display:flex;gap:10px;flex-wrap:wrap}a.back{color:#175cd3}.hint{background:#f1f6ff;border-radius:10px;padding:12px;line-height:1.8}.profile-box{display:flex;align-items:center;gap:16px;flex-wrap:wrap}.profile-avatar{width:104px;height:104px;border-radius:50%;object-fit:cover;border:4px solid #d9b66f;background:#e8eff9}.profile-actions{display:flex;gap:9px;flex-wrap:wrap}.profile-message{min-height:24px;color:#64748b;font-size:13px}
 </style></head>
 <body>
 <header><h1>🎓 لوحة الطالب</h1><p>تسجيل موثّق لمتابعة التعلم والإنجاز</p></header>
@@ -21,6 +21,7 @@
 <p class="hint muted">استخدم بريدك الحقيقي وكلمة مرور لا تشاركها مع أي شخص. لا توجد رسوم رسائل تحقق.</p>
 </section>
 <section id="panel" class="hide">
+<div class="card"><h2>الصورة الشخصية</h2><div class="profile-box"><img id="profileAvatar" class="profile-avatar" alt="الصورة الشخصية" src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/anonymous.png"><div><p class="muted">ارفع صورة تظهر في حسابك.</p><input id="profilePhotoInput" type="file" accept="image/jpeg,image/png,image/webp" hidden><div class="profile-actions"><button id="choosePhotoButton" type="button">📷 اختيار صورة</button><button id="removePhotoButton" type="button">حذف الصورة</button></div><p class="muted">JPG أو PNG أو WEBP — بحد أقصى 3 ميجابايت.</p></div></div><p id="photoStatus" class="profile-message" aria-live="polite"></p></div>
 <div class="card"><h2 id="welcome">مرحبًا</h2><p id="uid" class="muted"></p><div class="grid"><div class="stat"><strong id="lessonCount">—</strong>درس متاح</div><div class="stat"><strong id="doneCount">0</strong>درس تمت مراجعته</div><div class="stat"><strong id="bestScore">—</strong>أفضل نتيجة اختبار</div></div></div>
 <div class="card"><h2>اختصاراتك</h2><div class="actions"><a class="link" href="lectures.html">📚 المحاضرات</a><a class="link" href="exams.html">📝 الاختبارات</a><a class="link" href="certificate.html">🏅 شهاداتي</a><a class="link" href="community.html">💬 تواصل مع الإدارة</a></div></div>
 <div class="card"><h3>متابعة التعلم</h3><p class="muted">عند فتح درس من قسم المحاضرات، يمكنك تحديده كمكتمل وسيظهر هنا. يتم حفظ المتابعة على هذا الجهاز.</p><a class="back" href="index.html">العودة للرئيسية</a></div>
@@ -28,8 +29,10 @@
 </main>
 <script type="module">
 import {auth,db} from "./firebase.js";
-import {createUserWithEmailAndPassword,signInWithEmailAndPassword,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js";
+import {createUserWithEmailAndPassword,signInWithEmailAndPassword,onAuthStateChanged,updateProfile} from "https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js";
 import {doc,getDoc,setDoc,collection,getDocs,serverTimestamp} from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
+import {getStorage,ref as storageRef,uploadBytes,getDownloadURL,deleteObject} from "https://www.gstatic.com/firebasejs/11.0.1/firebase-storage.js";
+const storage=getStorage();
 function setStatus(message){document.getElementById("status").textContent=message;}
 window.emailLogin=async function(){
  const name=document.getElementById("name").value.trim();
@@ -77,6 +80,7 @@ window.emailLogin=async function(){
  }finally{button.disabled=false;}
 };
 async function showDashboard(user,profile){
+ const avatar=document.getElementById("profileAvatar");avatar.src=user.photoURL||"https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/anonymous.png";document.getElementById("removePhotoButton").hidden=!user.photoURL;
  document.getElementById("welcome").textContent="أهلًا بك، "+(profile.displayName||"طالب الأكاديمية");
  document.getElementById("uid").textContent="رقم الطالب التعريفي: "+user.uid;
  const lessons=await getDocs(collection(db,"lessons"));
@@ -88,6 +92,40 @@ async function showDashboard(user,profile){
  document.getElementById("register").classList.add("hide");
  document.getElementById("panel").classList.remove("hide");
 }
+
+const photoInput=document.getElementById("profilePhotoInput");
+document.getElementById("choosePhotoButton").addEventListener("click",()=>photoInput.click());
+photoInput.addEventListener("change",async()=>{
+ const file=photoInput.files?.[0];if(!file)return;
+ const status=document.getElementById("photoStatus"),button=document.getElementById("choosePhotoButton");
+ if(!["image/jpeg","image/png","image/webp"].includes(file.type)){status.textContent="اختَر صورة JPG أو PNG أو WEBP.";photoInput.value="";return;}
+ if(file.size>3*1024*1024){status.textContent="حجم الصورة أكبر من 3 ميجابايت.";photoInput.value="";return;}
+ const user=auth.currentUser;if(!user){status.textContent="سجّل الدخول أولًا.";return;}
+ button.disabled=true;status.textContent="جارٍ رفع الصورة...";
+ try{
+  const target=storageRef(storage,"profilePhotos/"+user.uid+"/avatar");
+  await uploadBytes(target,file,{contentType:file.type});
+  const url=await getDownloadURL(target);
+  await updateProfile(user,{photoURL:url});
+  document.getElementById("profileAvatar").src=url;
+  document.getElementById("removePhotoButton").hidden=false;
+  status.textContent="تم حفظ صورتك الشخصية بنجاح.";
+ }catch(error){console.error(error);status.textContent=error.code==="storage/unauthorized"?"صلاحيات Firebase Storage غير مضبوطة بعد.":"تعذر رفع الصورة. تأكد من تفعيل Firebase Storage.";}
+ finally{button.disabled=false;photoInput.value="";}
+});
+document.getElementById("removePhotoButton").addEventListener("click",async()=>{
+ const user=auth.currentUser;if(!user?.photoURL)return;
+ const status=document.getElementById("photoStatus"),button=document.getElementById("removePhotoButton");
+ button.disabled=true;status.textContent="جارٍ حذف الصورة...";
+ try{
+  await deleteObject(storageRef(storage,"profilePhotos/"+user.uid+"/avatar")).catch(()=>{});
+  await updateProfile(user,{photoURL:null});
+  document.getElementById("profileAvatar").src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/anonymous.png";
+  button.hidden=true;status.textContent="تم حذف الصورة الشخصية.";
+ }catch(error){console.error(error);status.textContent="تعذر حذف الصورة الآن.";}
+ finally{button.disabled=false;}
+});
+
 onAuthStateChanged(auth,async user=>{
  if(!user||user.isAnonymous)return;
  try{
