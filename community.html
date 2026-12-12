@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>تواصل مع الإدارة - أكاديمية النخبة</title>
+<title>تواصل مع الإدارة - منصة التفوق</title>
 
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
@@ -14,7 +14,7 @@ body{
   margin:0;
   font-family:'Cairo',sans-serif;
   background-color:#eef3f9;
-  background-image:linear-gradient(rgba(5,18,42,.50),rgba(5,18,42,.50)),url("./academy-background.png");
+  background-image:linear-gradient(rgba(5,18,42,.50),rgba(5,18,42,.50)),url("./academy-background(2).png");
   background-size:cover;
   background-position:center;
   background-attachment:fixed;
@@ -86,7 +86,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
   padding:14px;
   margin:12px 0;
   border-radius:13px;
-  background-image:linear-gradient(rgba(5,18,42,.28),rgba(5,18,42,.28)),url("./academy-background.png");
+  background-image:linear-gradient(rgba(5,18,42,.28),rgba(5,18,42,.28)),url("./academy-background(2).png");
   background-size:cover;
   background-position:center;
   background-attachment:local;
@@ -158,7 +158,7 @@ select{
 <body>
 
 <header>
-  <h1>أكاديمية النخبة التعليمية</h1>
+  <h1>منصة التفوق</h1>
   <p>خدمة التواصل المباشر مع الإدارة</p>
 </header>
 
@@ -313,7 +313,7 @@ function startMessagesListener(){
       snapshot.docChanges().forEach((change)=>{
         if(change.type === "added" && change.doc.data().sender === "admin"){
           const incoming = change.doc.data();
-          new Notification("رسالة جديدة من أكاديمية النخبة", {
+          new Notification("رسالة جديدة من منصة التفوق", {
             body: incoming.text || "وصلك محتوى جديد في المحادثة.",
             tag: "academy-" + change.doc.id
           });
@@ -558,7 +558,7 @@ window.addEmoji = function(emoji){
 
 // خلفيات المحادثة
 const backgrounds = {
-  academy:"linear-gradient(rgba(5,18,42,.28),rgba(5,18,42,.28)),url('./academy-background.png')",
+  academy:"linear-gradient(rgba(5,18,42,.28),rgba(5,18,42,.28)),url('./academy-background(2).png')",
   blue:"radial-gradient(circle at 12% 18%,rgba(255,255,255,.78) 0 2px,transparent 3px),radial-gradient(circle at 82% 72%,rgba(255,255,255,.7) 0 3px,transparent 4px),linear-gradient(135deg,#eaf2fa,#dceaf7)",
   green:"radial-gradient(circle at 12% 18%,rgba(255,255,255,.8) 0 2px,transparent 3px),radial-gradient(circle at 82% 72%,rgba(255,255,255,.7) 0 3px,transparent 4px),linear-gradient(135deg,#e8f5e9,#d5ead9)",
   purple:"radial-gradient(circle at 12% 18%,rgba(255,255,255,.8) 0 2px,transparent 3px),radial-gradient(circle at 82% 72%,rgba(255,255,255,.7) 0 3px,transparent 4px),linear-gradient(135deg,#f1eafe,#e3d9f5)",
