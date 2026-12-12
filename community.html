@@ -164,13 +164,17 @@ select{
     <p>اكتب اسمك ورقم هاتفك لبدء التواصل مع الإدارة.</p>
 
     <label>الاسم</label>
-    <input id="studentName" type="text" placeholder="اكتب اسمك">
+    <input id="studentName" type="text" maxlength="60" autocomplete="name" placeholder="اكتب اسمك">
 
-    <label>رقم الهاتف</label>
-    <input id="studentPhone" type="tel" placeholder="رقم الهاتف">
-
-    <button id="startButton" onclick="startChat()">دخول المحادثة</button>
-
+    <label>رقم الهاتف المصري</label>
+    <input id="studentPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="مثال: 01012345678">
+    <div id="community-recaptcha"></div>
+    <button id="startButton" onclick="startChat()">إرسال رمز التحقق</button>
+    <div id="otpArea" class="hidden">
+      <label>رمز التحقق المرسل برسالة SMS</label>
+      <input id="phoneCode" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="الرمز المكوّن من 6 أرقام">
+      <button id="confirmPhoneButton" onclick="confirmPhone()">تأكيد الرقم وفتح المحادثة</button>
+    </div>
     <div id="registerStatus" class="notice hidden"></div>
   </section>
 
@@ -247,7 +251,7 @@ select{
 
 <script type="module">
 
-import { db, ensureAnonymousLogin } from "./firebase.js";
+import { auth, db } from "./firebase.js";\nimport { RecaptchaVerifier, signInWithPhoneNumber } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js";
 
 import {
   doc,
@@ -266,74 +270,64 @@ let stopMessages = null;
 let firstMessagesSnapshot = true;
 
 
-// بدء المحادثة
-window.startChat = async function(){
-
-  const name = document.getElementById("studentName").value.trim();
-  const phone = document.getElementById("studentPhone").value.trim();
-
-  if(name.length < 2){
-    showRegisterError("اكتب اسمًا صحيحًا.");
-    return;
-  }
-
-  if(phone.length < 7){
-    showRegisterError("اكتب رقم هاتف صحيحًا.");
-    return;
-  }
-
-  const button = document.getElementById("startButton");
-  button.disabled = true;
-  button.textContent = "جارٍ الدخول...";
-
+// التحقق من رقم الهاتف قبل فتح المحادثة
+let phoneConfirmation=null, phoneVerifier=null, verifiedPhone="";
+function normalizePhone(value){
+  const raw=value.replace(/[\\s().-]/g,"");
+  if(/^01[0125]\\d{8}$/.test(raw))return "+2"+raw;
+  if(/^201[0125]\\d{8}$/.test(raw))return "+"+raw;
+  if(/^\\+201[0125]\\d{8}$/.test(raw))return raw;
+  return "";
+}
+window.startChat=async function(){
+  const name=document.getElementById("studentName").value.trim();
+  const phone=normalizePhone(document.getElementById("studentPhone").value);
+  const button=document.getElementById("startButton");
+  if(name.length<2||name.length>60){showRegisterError("اكتب اسمًا صحيحًا.");return;}
+  if(!phone){showRegisterError("اكتب رقم هاتف مصري صحيحًا يبدأ بـ 010 أو 011 أو 012 أو 015.");return;}
+  button.disabled=true;button.textContent="جارٍ إرسال الرمز...";
   try{
-
-    student = await ensureAnonymousLogin();
-
-    const chatRef = doc(db,"supportChats",student.uid);
-    const chatSnap = await getDoc(chatRef);
-
-    if(chatSnap.exists()){
-
-      const oldData = chatSnap.data();
-
-      document.getElementById("studentName").value =
-        oldData.displayName || name;
-
-      document.getElementById("studentPhone").value =
-        oldData.phone || phone;
-
-    }else{
-
-      await setDoc(chatRef,{
-        ownerUid:student.uid,
-        displayName:name,
-        phone:phone,
-        createdAt:serverTimestamp()
-      });
-
+    if(phoneVerifier){try{phoneVerifier.clear();}catch{}phoneVerifier=null;}
+    phoneVerifier=new RecaptchaVerifier(auth,"community-recaptcha",{size:"normal"});
+    await phoneVerifier.render();
+    phoneConfirmation=await signInWithPhoneNumber(auth,phone,phoneVerifier);
+    verifiedPhone=phone;
+    document.getElementById("otpArea").classList.remove("hidden");
+    showRegisterError("تم إرسال رمز التحقق برسالة SMS. اكتب الرمز لإكمال الدخول.");
+  }catch(error){
+    console.error("Community phone auth:",error);
+    if(phoneVerifier){try{phoneVerifier.clear();}catch{}phoneVerifier=null;}
+    const messages={"auth/operation-not-allowed":"تسجيل الهاتف غير مفعّل في Firebase.","auth/too-many-requests":"طلبات كثيرة؛ انتظر قليلًا ثم حاول.","auth/invalid-phone-number":"رقم الهاتف غير صحيح.","auth/captcha-check-failed":"فشل التحقق الأمني؛ حدّث الصفحة وحاول."};
+    showRegisterError(messages[error.code]||"تعذر إرسال الرمز. راجع إعدادات تسجيل الهاتف والنطاق المصرح به في Firebase.");
+  }finally{button.disabled=false;button.textContent="إعادة إرسال رمز التحقق";}
+};
+window.confirmPhone=async function(){
+  const code=document.getElementById("phoneCode").value.trim();
+  const button=document.getElementById("confirmPhoneButton");
+  if(!phoneConfirmation||!/^\\d{6}$/.test(code)){showRegisterError("اكتب رمز التحقق المكوّن من 6 أرقام.");return;}
+  button.disabled=true;showRegisterError("جارٍ تأكيد الرقم...");
+  try{
+    const result=await phoneConfirmation.confirm(code);
+    student=result.user;
+    const name=document.getElementById("studentName").value.trim();
+    const chatRef=doc(db,"supportChats",student.uid);
+    const chatSnap=await getDoc(chatRef);
+    if(!chatSnap.exists()){
+      await setDoc(chatRef,{ownerUid:student.uid,displayName:name,phone:verifiedPhone,phoneVerified:true,createdAt:serverTimestamp()});
     }
-
+    const profile=chatSnap.exists()?chatSnap.data():{displayName:name,phone:verifiedPhone};
+    document.getElementById("studentName").value=profile.displayName||name;
+    document.getElementById("studentPhone").value=profile.phone||verifiedPhone;
+    localStorage.setItem("academyUid",student.uid);
+    localStorage.setItem("academyStudentName",profile.displayName||name);
     document.getElementById("registerArea").classList.add("hidden");
     document.getElementById("chatArea").classList.remove("hidden");
-
     startMessagesListener();
-
   }catch(error){
-
-    console.error(error);
-
-    showRegisterError(
-      "تعذر فتح المحادثة. تأكد من إعدادات Firebase وقواعد Firestore."
-    );
-
-  }finally{
-
-    button.disabled = false;
-    button.textContent = "دخول المحادثة";
-
-  }
-
+    console.error("Community OTP confirm:",error);
+    const messages={"auth/invalid-verification-code":"رمز التحقق غير صحيح.","auth/code-expired":"انتهت صلاحية الرمز. اطلب رمزًا جديدًا.","auth/credential-already-in-use":"هذا الرقم مرتبط بالفعل بحساب آخر."};
+    showRegisterError(messages[error.code]||"تعذر تأكيد الرقم. راجع الرمز وحاول مرة أخرى.");
+  }finally{button.disabled=false;}
 };
 
 
