@@ -94,6 +94,35 @@ body {
   margin: 15px auto;
 }
 
+#welcome-note {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 22px;
+  background: rgba(4,15,35,.72);
+  opacity: 0;
+  transition: opacity .45s ease;
+}
+#welcome-note.show { display: flex; opacity: 1; }
+#welcome-note .welcome-card {
+  width: min(100%, 520px);
+  padding: 30px 23px;
+  border: 1px solid #e4c47e;
+  border-radius: 22px;
+  background: linear-gradient(145deg,#fff,#f0f5ff);
+  color: #17345d;
+  text-align: center;
+  box-shadow: 0 18px 55px #0005;
+}
+#welcome-note .welcome-icon { font-size: 42px; margin-bottom: 8px; }
+#welcome-note h2 { margin: 5px 0 12px; color: #123c70; font-size: 24px; }
+#welcome-note p { margin: 9px 0; line-height: 2; font-size: 16px; }
+#welcome-note .welcome-sign { color: #a47728; font-weight: 800; }
+#welcome-note button { margin-top: 15px; min-width: 150px; padding: 12px 25px; }
+
 header {
   background: #102b50;
   color: white;
@@ -330,6 +359,17 @@ footer a { color: white; }
   <div class="welcome">
     مرحبًا بكم في<br>
     منصة التفوق
+  </div>
+</div>
+
+<div id="welcome-note" role="dialog" aria-modal="true" aria-labelledby="welcome-title">
+  <div class="welcome-card">
+    <div class="welcome-icon">🎓✨</div>
+    <h2 id="welcome-title">لقد جئت إلى المكان الصحيح!</h2>
+    <p>هنا ستجد كل ما تريد من علم ومعرفة، ودروس تساعدك على التعلم والتفوق.</p>
+    <p>وإذا لم تعثر على ما تبحث عنه، يمكنك التواصل مع مدير المنصة ليساعدك.</p>
+    <p class="welcome-sign">يسعدنا دخولك، أهلًا بك في عالمنا الخاص 😌☺️</p>
+    <button type="button" id="welcome-enter">دخول المنصة</button>
   </div>
 </div>
 
@@ -974,14 +1014,35 @@ if ("serviceWorker" in navigator) {
 }
 </script>
 <script>
-/* إخفاء شاشة المقدمة تلقائياً بدون تشغيل أي صوت */
+/* إخفاء شاشة المقدمة ثم عرض رسالة ترحيب الطالب، دون تشغيل صوت */
 window.addEventListener("DOMContentLoaded", function () {
   const intro = document.getElementById("intro");
-  if (!intro) return;
-  window.setTimeout(function () {
-    intro.classList.add("hide");
-    window.setTimeout(function () { intro.remove(); }, 900);
-  }, 700);
+  const welcome = document.getElementById("welcome-note");
+  const enter = document.getElementById("welcome-enter");
+
+  function closeWelcome() {
+    welcome.classList.remove("show");
+    window.setTimeout(function () { welcome.style.display = "none"; }, 450);
+  }
+
+  enter.addEventListener("click", closeWelcome);
+  welcome.addEventListener("click", function (event) {
+    if (event.target === welcome) closeWelcome();
+  });
+
+  if (intro) {
+    window.setTimeout(function () {
+      intro.classList.add("hide");
+      window.setTimeout(function () {
+        intro.remove();
+        welcome.style.display = "flex";
+        requestAnimationFrame(function () { welcome.classList.add("show"); });
+      }, 850);
+    }, 700);
+  } else {
+    welcome.style.display = "flex";
+    requestAnimationFrame(function () { welcome.classList.add("show"); });
+  }
 });
 </script>
 </body>
