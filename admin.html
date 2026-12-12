@@ -151,9 +151,24 @@ button:disabled{opacity:.5;cursor:not-allowed}
 
     <div class="card">
       <h2>مرحبًا بك في لوحة الإدارة</h2>
-      <p class="status">تم تسجيل الدخول إلى حساب الإدارة.</p>
+      <p class="status" id="roleWelcome">جارٍ التحقق من الصلاحيات...</p>
       <button class="danger" onclick="adminLogout()">تسجيل الخروج</button>
     </div>
+
+
+    <!-- إدارة المشرفين: تظهر للمالك فقط -->
+    <section id="staffManagement" class="card hidden">
+      <h2>إدارة المشرفين والصلاحيات</h2>
+      <p class="status">أدخل UID لحساب المشرف الذي تم إنشاؤه في Firebase Authentication، ثم حدد صلاحياته.</p>
+      <label>UID حساب المشرف</label>
+      <input id="staffUid" type="text" placeholder="الصق UID الخاص بالمشرف هنا">
+      <label><input id="permSubjects" type="checkbox" style="width:auto;margin-left:8px"> السماح بإضافة وحذف المواد</label>
+      <label><input id="permLessons" type="checkbox" style="width:auto;margin-left:8px"> السماح بإضافة وحذف الدروس</label>
+      <button onclick="saveModerator()">حفظ صلاحيات المشرف</button>
+      <div id="staffMessage" class="message hidden"></div>
+      <h3>المشرفون الحاليون</h3>
+      <div id="staffList">جارٍ تحميل المشرفين...</div>
+    </section>
 
     <!-- إدارة المواد -->
     <section class="card">
@@ -192,10 +207,12 @@ button:disabled{opacity:.5;cursor:not-allowed}
       <button onclick="addLesson()">حفظ الدرس</button>
 
       <div id="lessonMessage" class="message hidden"></div>
+      <h3>الدروس الموجودة</h3>
+      <div id="lessonsList">جارٍ تحميل الدروس...</div>
     </section>
 
     <!-- رسائل الطلاب -->
-    <section class="card">
+    <section class="card" id="studentSupportSection">
       <h2>رسائل الطلاب والتواصل مع الإدارة</h2>
       <p class="status">هنا تظهر محادثات الطلاب. الطالب لا يرى محادثات الطلاب الآخرين.</p>
 
@@ -234,458 +251,449 @@ button:disabled{opacity:.5;cursor:not-allowed}
 import { db, auth } from "./firebase.js";
 
 import {
-  collection,
-  addDoc,
-  getDocs,
-  query,
-  orderBy,
-  onSnapshot,
-  doc,
-  serverTimestamp
+  collection, addDoc, getDocs, query, orderBy, onSnapshot,
+  doc, getDoc, setDoc, deleteDoc, serverTimestamp
 } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
 
 import {
-  signInWithEmailAndPassword,
-  signOut,
-  onAuthStateChanged
+  signInWithEmailAndPassword, signOut, onAuthStateChanged
 } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js";
 
-
 const ADMIN_EMAIL = "tmr86843@gmail.com";
-
+let currentUser = null;
+let currentRole = "none";
+let permissions = {manageSubjects:false, manageLessons:false};
 let selectedStudentId = null;
 let selectedStudentName = "";
 let stopStudentsListener = null;
 let stopMessagesListener = null;
-let currentUser = null;
 
-
-// التحقق من حساب الإدارة
-function isAdminUser(user){
+function isOwner(user) {
   return !!user && user.email === ADMIN_EMAIL;
 }
-
-
-// عرض رسالة
-function showMessage(elementId, message){
-  const element = document.getElementById(elementId);
-  element.textContent = message;
-  element.classList.remove("hidden");
+function showMessage(id, message) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.textContent = message;
+  el.classList.remove("hidden");
+}
+function canManageSubjects() {
+  return currentRole === "owner" || (currentRole === "moderator" && permissions.manageSubjects);
+}
+function canManageLessons() {
+  return currentRole === "owner" || (currentRole === "moderator" && permissions.manageLessons);
+}
+function applyPermissions() {
+  document.getElementById("staffManagement").classList.toggle("hidden", currentRole !== "owner");
+  document.getElementById("staffManagement").classList.toggle("hidden", currentRole !== "owner");
+  document.querySelectorAll("#adminContent > .card, #adminContent > section").forEach(()=>{});
+  document.getElementById("subjectName").disabled = !canManageSubjects();
+  document.querySelector('#adminContent button[onclick="addSubject()"]').disabled = !canManageSubjects();
+  document.getElementById("lessonSubject").disabled = !canManageLessons();
+  document.getElementById("lessonTitle").disabled = !canManageLessons();
+  document.getElementById("lessonText").disabled = !canManageLessons();
+  document.getElementById("lessonVideo").disabled = !canManageLessons();
+  document.getElementById("lessonPdf").disabled = !canManageLessons();
+  document.querySelector('#adminContent button[onclick="addLesson()"]').disabled = !canManageLessons();
+  document.getElementById("studentSupportSection").classList.toggle("hidden", currentRole !== "owner");
+  document.getElementById("roleWelcome").textContent =
+    currentRole === "owner" ? "تم تسجيل الدخول بصلاحيات المالك الكاملة." : "تم تسجيل الدخول كمشرف. المحادثات الخاصة بالطلاب غير متاحة لهذا الحساب.";
 }
 
-
-// تسجيل الدخول
-window.adminLogin = async function(){
-
+window.adminLogin = async function() {
   const email = document.getElementById("adminEmail").value.trim();
   const password = document.getElementById("adminPassword").value;
   const button = document.getElementById("loginButton");
-
-  if(!email || !password){
+  if (!email || !password) {
     showMessage("loginMessage","اكتب البريد الإلكتروني وكلمة المرور.");
     return;
   }
-
   button.disabled = true;
   button.textContent = "جارٍ تسجيل الدخول...";
-
-  try{
-
-    const result = await signInWithEmailAndPassword(auth,email,password);
-
-    if(!isAdminUser(result.user)){
-      await signOut(auth);
-      throw new Error("هذا الحساب غير مصرح له بدخول لوحة الإدارة.");
-    }
-
+  try {
+    await signInWithEmailAndPassword(auth,email,password);
     document.getElementById("loginMessage").classList.add("hidden");
-
-  }catch(error){
-
+  } catch (error) {
     console.error("Login error:",error);
-
-    let message = "فشل تسجيل الدخول.";
-
-    if(error.code === "auth/invalid-credential"){
-      message = "البريد الإلكتروني أو كلمة المرور غير صحيحة.";
-    }else if(error.code === "auth/user-not-found"){
-      message = "حساب الإدارة غير موجود.";
-    }else if(error.code === "auth/wrong-password"){
-      message = "كلمة المرور غير صحيحة.";
-    }else if(error.code === "auth/too-many-requests"){
-      message = "محاولات كثيرة. حاول مرة أخرى لاحقًا.";
-    }else if(error.code === "auth/network-request-failed"){
-      message = "تحقق من اتصال الإنترنت.";
-    }else if(error.message.includes("غير مصرح")){
-      message = error.message;
-    }
-
+    let message = "فشل تسجيل الدخول. تحقق من البريد وكلمة المرور.";
+    if (error.code === "auth/network-request-failed") message = "تحقق من اتصال الإنترنت.";
+    if (error.code === "auth/too-many-requests") message = "محاولات كثيرة. حاول لاحقًا.";
     showMessage("loginMessage",message);
-
-  }finally{
-
+  } finally {
     button.disabled = false;
     button.textContent = "دخول الإدارة";
-
   }
 };
 
-
-// متابعة حالة تسجيل الدخول
-onAuthStateChanged(auth, async (user)=>{
-
-  if(user && isAdminUser(user)){
-
-    currentUser = user;
-
-    document.getElementById("loginSection").classList.add("hidden");
-    document.getElementById("adminContent").classList.remove("hidden");
-
-    loadSubjects();
-    startStudentsListener();
-
-  }else{
-
-    currentUser = null;
-
-    document.getElementById("adminContent").classList.add("hidden");
-    document.getElementById("loginSection").classList.remove("hidden");
-
-    stopStudentsListener?.();
-    stopMessagesListener?.();
-
-    selectedStudentId = null;
-
+onAuthStateChanged(auth, async (user) => {
+  if (!user) {
+    resetPanel();
+    return;
   }
-
-});
-
-
-// تسجيل الخروج
-window.adminLogout = async function(){
-
-  try{
-    await signOut(auth);
-  }catch(error){
-    console.error(error);
-    alert("تعذر تسجيل الخروج.");
-  }
-
-};
-
-
-// تحميل المواد
-async function loadSubjects(){
-
-  const list = document.getElementById("subjectsList");
-  const select = document.getElementById("lessonSubject");
-
-  list.textContent = "جارٍ تحميل المواد...";
-  select.innerHTML = '<option value="">اختر المادة</option>';
-
-  try{
-
-    const snapshot = await getDocs(collection(db,"subjects"));
-
-    list.innerHTML = "";
-
-    if(snapshot.empty){
-      list.textContent = "لا توجد مواد حتى الآن.";
-      return;
+  try {
+    if (isOwner(user)) {
+      currentRole = "owner";
+      permissions = {manageSubjects:true, manageLessons:true};
+    } else {
+      const roleSnap = await getDoc(doc(db,"staffRoles",user.uid));
+      if (!roleSnap.exists() || roleSnap.data().role !== "moderator") {
+        await signOut(auth);
+        showMessage("loginMessage","هذا الحساب غير مضاف كمشرف من المالك.");
+        resetPanel();
+        return;
+      }
+      const p = roleSnap.data().permissions || {};
+      currentRole = "moderator";
+      permissions = {
+        manageSubjects: p.manageSubjects === true,
+        manageLessons: p.manageLessons === true
+      };
+      if (!permissions.manageSubjects && !permissions.manageLessons) {
+        await signOut(auth);
+        showMessage("loginMessage","لم يمنحك المالك أي صلاحيات حتى الآن.");
+        resetPanel();
+        return;
+      }
     }
 
-    snapshot.forEach((item)=>{
+    currentUser = user;
+    document.getElementById("loginSection").classList.add("hidden");
+    document.getElementById("adminContent").classList.remove("hidden");
+    applyPermissions();
+    await loadSubjects();
+    await loadLessons();
+    if (currentRole === "owner") {
+      startStudentsListener();
+      loadModerators();
+    }
+  } catch (error) {
+    console.error("Role verification error:",error);
+    await signOut(auth);
+    resetPanel();
+    showMessage("loginMessage","تعذر التحقق من الصلاحيات. راجع قواعد Firestore.");
+  }
+});
 
+function resetPanel() {
+  currentUser = null;
+  currentRole = "none";
+  permissions = {manageSubjects:false,manageLessons:false};
+  document.getElementById("adminContent").classList.add("hidden");
+  document.getElementById("loginSection").classList.remove("hidden");
+  stopStudentsListener?.();
+  stopMessagesListener?.();
+  stopStudentsListener = null;
+  stopMessagesListener = null;
+  selectedStudentId = null;
+  const reply = document.getElementById("adminReply");
+  if (reply) reply.disabled = true;
+  const send = document.getElementById("sendReplyButton");
+  if (send) send.disabled = true;
+}
+
+window.adminLogout = async function() {
+  try { await signOut(auth); }
+  catch (error) { console.error(error); alert("تعذر تسجيل الخروج."); }
+};
+
+async function loadSubjects() {
+  const list = document.getElementById("subjectsList");
+  const select = document.getElementById("lessonSubject");
+  list.textContent = "جارٍ تحميل المواد...";
+  select.innerHTML = '<option value="">اختر المادة</option>';
+  try {
+    const snapshot = await getDocs(collection(db,"subjects"));
+    list.replaceChildren();
+    if (snapshot.empty) list.textContent = "لا توجد مواد حتى الآن.";
+    snapshot.forEach((item) => {
       const data = item.data();
       const name = data.name || data.title || data.subject || "مادة بدون اسم";
-
-      const div = document.createElement("div");
-      div.className = "subject-item";
-      div.textContent = name;
-      list.appendChild(div);
-
+      const row = document.createElement("div");
+      row.className = "subject-item";
+      const title = document.createElement("span");
+      title.textContent = name;
+      row.appendChild(title);
+      if (canManageSubjects()) {
+        const del = document.createElement("button");
+        del.textContent = "حذف المادة";
+        del.className = "danger";
+        del.style.cssText = "float:left;margin-right:8px";
+        del.onclick = () => deleteSubject(item.id,name);
+        row.appendChild(del);
+      }
+      list.appendChild(row);
       const option = document.createElement("option");
       option.value = name;
       option.textContent = name;
       select.appendChild(option);
-
     });
-
-  }catch(error){
-
+  } catch (error) {
     console.error(error);
-    list.textContent = "تعذر تحميل المواد. راجع قواعد Firestore.";
-
+    list.textContent = "تعذر تحميل المواد.";
   }
-
 }
 
-
-// إضافة مادة
-window.addSubject = async function(){
-
+window.addSubject = async function() {
+  if (!canManageSubjects()) return alert("ليست لديك صلاحية إدارة المواد.");
   const input = document.getElementById("subjectName");
   const name = input.value.trim();
-
-  if(!name){
-    alert("اكتب اسم المادة أولًا.");
-    return;
-  }
-
-  try{
-
-    await addDoc(collection(db,"subjects"),{
-      name:name,
-      createdAt:serverTimestamp()
-    });
-
+  if (!name) return alert("اكتب اسم المادة أولًا.");
+  try {
+    await addDoc(collection(db,"subjects"),{name,createdAt:serverTimestamp()});
     input.value = "";
-    alert("تمت إضافة المادة بنجاح.");
-
     await loadSubjects();
-
-  }catch(error){
-
+    alert("تمت إضافة المادة بنجاح.");
+  } catch (error) {
     console.error(error);
-    alert("تعذرت إضافة المادة. تأكد من صلاحيات الإدارة.");
-
+    alert("تعذرت إضافة المادة. تحقق من الصلاحيات.");
   }
-
 };
 
+async function deleteSubject(id,name) {
+  if (!canManageSubjects()) return;
+  if (!confirm('هل تريد حذف المادة "' + name + '"؟ لن تُحذف دروسها تلقائيًا.')) return;
+  try {
+    await deleteDoc(doc(db,"subjects",id));
+    await loadSubjects();
+    alert("تم حذف المادة.");
+  } catch (error) {
+    console.error(error);
+    alert("تعذر حذف المادة. تحقق من الصلاحيات.");
+  }
+}
 
-// إضافة درس
-window.addLesson = async function(){
-
+window.addLesson = async function() {
+  if (!canManageLessons()) return alert("ليست لديك صلاحية إدارة الدروس.");
   const subject = document.getElementById("lessonSubject").value;
   const title = document.getElementById("lessonTitle").value.trim();
   const text = document.getElementById("lessonText").value.trim();
   const video = document.getElementById("lessonVideo").value.trim();
   const pdf = document.getElementById("lessonPdf").value.trim();
-
-  if(!subject || !title){
-    alert("اختر المادة واكتب عنوان الدرس.");
-    return;
-  }
-
-  try{
-
+  if (!subject || !title) return alert("اختر المادة واكتب عنوان الدرس.");
+  try {
     await addDoc(collection(db,"lessons"),{
-      subject:subject,
-      title:title,
-      text:text,
-      video:video,
-      pdf:pdf,
-      createdAt:new Date().toISOString()
+      subject,title,text,video,pdf,createdAt:new Date().toISOString()
     });
-
     document.getElementById("lessonTitle").value = "";
     document.getElementById("lessonText").value = "";
     document.getElementById("lessonVideo").value = "";
     document.getElementById("lessonPdf").value = "";
-
     showMessage("lessonMessage","تم حفظ الدرس بنجاح.");
-
-  }catch(error){
-
+    await loadLessons();
+  } catch (error) {
     console.error(error);
-    showMessage("lessonMessage","حدث خطأ أثناء حفظ الدرس. راجع صلاحيات Firestore.");
-
+    showMessage("lessonMessage","حدث خطأ أثناء حفظ الدرس. تحقق من الصلاحيات.");
   }
-
 };
 
-
-// تحميل قائمة الطلاب مباشرة
-function startStudentsListener(){
-
-  if(stopStudentsListener){
-    stopStudentsListener();
-  }
-
-  const list = document.getElementById("studentsList");
-  list.textContent = "جارٍ تحميل الطلاب...";
-
-  const chatsQuery = query(
-    collection(db,"supportChats"),
-    orderBy("createdAt","desc")
-  );
-
-  stopStudentsListener = onSnapshot(chatsQuery,(snapshot)=>{
-
-    list.innerHTML = "";
-
-    if(snapshot.empty){
-      list.textContent = "لا توجد رسائل من الطلاب حتى الآن.";
+async function loadLessons() {
+  const list = document.getElementById("lessonsList");
+  if (!list) return;
+  list.textContent = "جارٍ تحميل الدروس...";
+  try {
+    const snapshot = await getDocs(collection(db,"lessons"));
+    list.replaceChildren();
+    if (snapshot.empty) {
+      list.textContent = "لا توجد دروس مضافة.";
       return;
     }
-
-    snapshot.forEach((item)=>{
-
+    snapshot.forEach((item) => {
       const data = item.data();
-
-      const name = data.displayName || "طالب";
-      const phone = data.phone || "";
-
-      const div = document.createElement("div");
-      div.className = "student-item";
-
-      const title = document.createElement("strong");
-      title.textContent = name;
-
-      const details = document.createElement("div");
-      details.className = "status";
-      details.textContent = phone;
-
-      div.appendChild(title);
-      div.appendChild(details);
-
-      div.addEventListener("click",()=>{
-        openStudentChat(item.id,name);
-      });
-
-      list.appendChild(div);
-
+      const row = document.createElement("div");
+      row.className = "subject-item";
+      const title = document.createElement("span");
+      title.textContent = (data.subject || "بدون مادة") + " — " + (data.title || "درس بدون عنوان");
+      row.appendChild(title);
+      if (canManageLessons()) {
+        const del = document.createElement("button");
+        del.textContent = "حذف الدرس";
+        del.className = "danger";
+        del.style.cssText = "float:left;margin-right:8px";
+        del.onclick = () => deleteLesson(item.id,data.title || "الدرس");
+        row.appendChild(del);
+      }
+      list.appendChild(row);
     });
-
-  },(error)=>{
-
-    console.error("Students listener error:",error);
-    list.textContent = "تعذر تحميل الطلاب. راجع قواعد Firestore.";
-
-  });
-
+  } catch (error) {
+    console.error(error);
+    list.textContent = "تعذر تحميل الدروس.";
+  }
 }
 
+async function deleteLesson(id,title) {
+  if (!canManageLessons()) return;
+  if (!confirm('هل تريد حذف الدرس "' + title + '"؟')) return;
+  try {
+    await deleteDoc(doc(db,"lessons",id));
+    await loadLessons();
+    alert("تم حذف الدرس.");
+  } catch (error) {
+    console.error(error);
+    alert("تعذر حذف الدرس. تحقق من الصلاحيات.");
+  }
+}
 
-// فتح محادثة طالب
-function openStudentChat(uid,name){
+// إدارة المشرفين للمالك فقط
+window.saveModerator = async function() {
+  if (currentRole !== "owner") return;
+  const uid = document.getElementById("staffUid").value.trim();
+  if (!uid) return showMessage("staffMessage","أدخل UID الخاص بحساب المشرف.");
+  const manageSubjects = document.getElementById("permSubjects").checked;
+  const manageLessons = document.getElementById("permLessons").checked;
+  if (!manageSubjects && !manageLessons) return showMessage("staffMessage","اختر صلاحية واحدة على الأقل.");
+  try {
+    await setDoc(doc(db,"staffRoles",uid),{
+      role:"moderator",
+      permissions:{manageSubjects,manageLessons},
+      updatedAt:serverTimestamp()
+    });
+    document.getElementById("staffUid").value = "";
+    showMessage("staffMessage","تم حفظ صلاحيات المشرف.");
+    await loadModerators();
+  } catch (error) {
+    console.error(error);
+    showMessage("staffMessage","تعذر حفظ الصلاحيات. تأكد أنك داخل بحساب المالك.");
+  }
+};
 
+async function loadModerators() {
+  if (currentRole !== "owner") return;
+  const list = document.getElementById("staffList");
+  list.textContent = "جارٍ تحميل المشرفين...";
+  try {
+    const snapshot = await getDocs(collection(db,"staffRoles"));
+    list.replaceChildren();
+    if (snapshot.empty) {
+      list.textContent = "لا يوجد مشرفون حتى الآن.";
+      return;
+    }
+    snapshot.forEach((item) => {
+      const data = item.data();
+      const row = document.createElement("div");
+      row.className = "subject-item";
+      const info = document.createElement("div");
+      info.textContent = "UID: " + item.id + " | المواد: " +
+        (data.permissions?.manageSubjects ? "مسموح" : "غير مسموح") +
+        " | الدروس: " + (data.permissions?.manageLessons ? "مسموح" : "غير مسموح");
+      row.appendChild(info);
+      const del = document.createElement("button");
+      del.textContent = "إلغاء المشرف";
+      del.className = "danger";
+      del.style.marginTop = "8px";
+      del.onclick = async () => {
+        if (!confirm("هل تريد إلغاء صلاحيات هذا المشرف؟")) return;
+        try {
+          await deleteDoc(doc(db,"staffRoles",item.id));
+          await loadModerators();
+        } catch (error) {
+          console.error(error);
+          alert("تعذر إلغاء صلاحيات المشرف.");
+        }
+      };
+      row.appendChild(del);
+      list.appendChild(row);
+    });
+  } catch (error) {
+    console.error(error);
+    list.textContent = "تعذر تحميل المشرفين.";
+  }
+}
+
+// محادثات الطلاب: المالك فقط، ولا يتم تشغيل أي استعلام للمشرف
+function startStudentsListener() {
+  stopStudentsListener?.();
+  const list = document.getElementById("studentsList");
+  list.textContent = "جارٍ تحميل الطلاب...";
+  const chatsQuery = query(collection(db,"supportChats"),orderBy("createdAt","desc"));
+  stopStudentsListener = onSnapshot(chatsQuery,(snapshot) => {
+    list.replaceChildren();
+    if (snapshot.empty) {
+      list.textContent = "لا توجد محادثات حتى الآن.";
+      return;
+    }
+    snapshot.forEach((item) => {
+      const data = item.data();
+      const row = document.createElement("div");
+      row.className = "student-item";
+      const name = document.createElement("strong");
+      name.textContent = data.displayName || "طالب";
+      const phone = document.createElement("div");
+      phone.className = "status";
+      phone.textContent = data.phone || "";
+      row.append(name,phone);
+      row.onclick = () => openStudentChat(item.id,data.displayName || "طالب");
+      list.appendChild(row);
+    });
+  },(error) => {
+    console.error("Students listener error:",error);
+    list.textContent = "تعذر تحميل الطلاب. راجع قواعد Firestore.";
+  });
+}
+
+function openStudentChat(uid,name) {
+  if (currentRole !== "owner") return;
   selectedStudentId = uid;
   selectedStudentName = name;
-
   document.getElementById("chatTitle").textContent = "المحادثة مع: " + name;
-
   document.getElementById("adminReply").disabled = false;
   document.getElementById("sendReplyButton").disabled = false;
-
   document.getElementById("chatMessages").textContent = "جارٍ تحميل الرسائل...";
-
-  if(stopMessagesListener){
-    stopMessagesListener();
-  }
-
-  const messagesQuery = query(
-    collection(db,"supportChats",uid,"messages"),
-    orderBy("createdAt","asc")
-  );
-
-  stopMessagesListener = onSnapshot(messagesQuery,(snapshot)=>{
-
+  stopMessagesListener?.();
+  const messagesQuery = query(collection(db,"supportChats",uid,"messages"),orderBy("createdAt","asc"));
+  stopMessagesListener = onSnapshot(messagesQuery,(snapshot) => {
     const box = document.getElementById("chatMessages");
-    box.innerHTML = "";
-
-    if(snapshot.empty){
+    box.replaceChildren();
+    if (snapshot.empty) {
       box.textContent = "لا توجد رسائل في هذه المحادثة.";
       return;
     }
-
-    snapshot.forEach((item)=>{
-
+    snapshot.forEach((item) => {
       const data = item.data();
-
       const message = document.createElement("div");
-
-      message.className = "chat-message " +
-        (data.sender === "admin" ? "admin-message" : "student-message");
-
+      message.className = "chat-message " + (data.sender === "admin" ? "admin-message" : "student-message");
       const sender = document.createElement("strong");
       sender.textContent = data.sender === "admin" ? "الإدارة" : selectedStudentName;
-
       const content = document.createElement("div");
       content.textContent = data.text || "";
-
       const time = document.createElement("div");
       time.className = "chat-time";
-
-      if(data.createdAt && data.createdAt.toDate){
-        time.textContent = data.createdAt.toDate().toLocaleString("ar-EG");
-      }
-
-      message.appendChild(sender);
-      message.appendChild(content);
-      message.appendChild(time);
-
+      if (data.createdAt?.toDate) time.textContent = data.createdAt.toDate().toLocaleString("ar-EG");
+      message.append(sender,content,time);
       box.appendChild(message);
-
     });
-
     box.scrollTop = box.scrollHeight;
-
-  },(error)=>{
-
+  },(error) => {
     console.error("Messages listener error:",error);
-    document.getElementById("chatMessages").textContent =
-      "تعذر تحميل الرسائل. راجع قواعد Firestore.";
-
+    document.getElementById("chatMessages").textContent = "تعذر تحميل الرسائل.";
   });
-
 }
 
-
-// إرسال رد الإدارة
-window.sendAdminReply = async function(){
-
-  if(!selectedStudentId){
-    alert("اختر طالبًا أولًا.");
-    return;
-  }
-
+window.sendAdminReply = async function() {
+  if (currentRole !== "owner" || !selectedStudentId) return;
   const input = document.getElementById("adminReply");
   const text = input.value.trim();
-
-  if(!text) return;
-
+  if (!text) return;
   const button = document.getElementById("sendReplyButton");
   button.disabled = true;
-
-  try{
-
-    await addDoc(
-      collection(db,"supportChats",selectedStudentId,"messages"),
-      {
-        sender:"admin",
-        text:text,
-        createdAt:serverTimestamp()
-      }
-    );
-
+  try {
+    await addDoc(collection(db,"supportChats",selectedStudentId,"messages"),{
+      sender:"admin",text,createdAt:serverTimestamp()
+    });
     input.value = "";
     document.getElementById("chatStatus").textContent = "تم إرسال الرد.";
-
-  }catch(error){
-
+  } catch (error) {
     console.error("Send reply error:",error);
-    document.getElementById("chatStatus").textContent =
-      "تعذر إرسال الرد. راجع قواعد Firestore.";
-
-  }finally{
-
+    document.getElementById("chatStatus").textContent = "تعذر إرسال الرد. راجع قواعد Firestore.";
+  } finally {
     button.disabled = false;
-
   }
-
 };
 
-
-// إرسال الرد بالضغط على Enter
-document.getElementById("adminReply").addEventListener("keydown",(event)=>{
-
-  if(event.key === "Enter"){
+document.getElementById("adminReply").addEventListener("keydown",(event) => {
+  if (event.key === "Enter") {
     event.preventDefault();
     window.sendAdminReply();
   }
-
 });
 
 </script>
