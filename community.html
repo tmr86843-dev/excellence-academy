@@ -131,8 +131,10 @@ video.attachment{max-height:280px}
 .emoji{
   background:white;
   color:#222;
-  padding:6px 9px;
-  font-size:20px;
+  padding:8px 12px;
+  font-size:34px;
+  line-height:1.35;
+  min-width:54px;
 }
 select{
   padding:8px;
@@ -201,7 +203,11 @@ select{
       </button>
 
       <button class="tool-button" onclick="toggleEmoji()">
-        😊 الإيموجي
+        😊 الإيموجي الكبير
+      </button>
+
+      <button class="tool-button" onclick="enableNotifications()">
+        🔔 تفعيل إشعارات الرسائل
       </button>
     </div>
 
@@ -254,6 +260,7 @@ import {
 
 let student = null;
 let stopMessages = null;
+let firstMessagesSnapshot = true;
 
 
 // بدء المحادثة
@@ -360,6 +367,20 @@ function startMessagesListener(){
       return;
     }
 
+    if(!firstMessagesSnapshot && document.hidden && "Notification" in window &&
+       Notification.permission === "granted"){
+      snapshot.docChanges().forEach((change)=>{
+        if(change.type === "added" && change.doc.data().sender === "admin"){
+          const incoming = change.doc.data();
+          new Notification("رسالة جديدة من أكاديمية التفوق", {
+            body: incoming.text || "وصلك محتوى جديد في المحادثة.",
+            tag: "academy-" + change.doc.id
+          });
+        }
+      });
+    }
+    firstMessagesSnapshot = false;
+
     snapshot.forEach((item)=>{
 
       const data = item.data();
@@ -437,6 +458,30 @@ function startMessagesListener(){
   });
 
 }
+
+
+// تفعيل إشعارات الرسائل أثناء استخدام المتصفح
+window.enableNotifications = async function(){
+  const status = document.getElementById("chatStatus");
+
+  if(!("Notification" in window)){
+    status.textContent = "المتصفح لا يدعم إشعارات سطح المكتب.";
+    return;
+  }
+
+  try{
+    const permission = await Notification.requestPermission();
+
+    if(permission === "granted"){
+      status.textContent = "تم تفعيل الإشعارات. ستصلك تنبيهات عند وصول رسالة جديدة أثناء وجود الصفحة في الخلفية.";
+    }else{
+      status.textContent = "لم يتم السماح بالإشعارات. يمكنك تفعيلها من إعدادات المتصفح.";
+    }
+  }catch(error){
+    console.error("Notification permission error:", error);
+    status.textContent = "تعذر تفعيل الإشعارات من هذا المتصفح.";
+  }
+};
 
 
 // زر المرفقات
