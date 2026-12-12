@@ -256,6 +256,16 @@ button:disabled{opacity:.5;cursor:not-allowed}
       </div>
     </section>
 
+
+    <!-- سجل الامتحانات والشهادات -->
+    <section class="card" id="examResultsSection">
+      <h2>سجل الامتحانات والشهادات</h2>
+      <p class="status">يعرض الطلاب الذين أدوا الاختبار ودرجاتهم، مع توضيح من اجتاز الاختبار واستحق الشهادة.</p>
+      <button type="button" onclick="loadExamResults()">🔄 تحديث السجل</button>
+      <div id="examResultsStatus" class="status" style="margin:10px 0">اضغط تحديث السجل لعرض النتائج.</div>
+      <div id="examResultsList"></div>
+    </section>
+
   </main>
 </div>
 
@@ -314,6 +324,44 @@ function applyPermissions() {
   document.getElementById("roleWelcome").textContent =
     currentRole === "owner" ? "تم تسجيل الدخول بصلاحيات المالك الكاملة." : "تم تسجيل الدخول كمشرف. المحادثات الخاصة بالطلاب غير متاحة لهذا الحساب.";
 }
+
+
+window.loadExamResults = async function() {
+  if (currentRole !== "owner") return;
+  const status = document.getElementById("examResultsStatus");
+  const list = document.getElementById("examResultsList");
+  status.textContent = "جارٍ تحميل نتائج الامتحانات...";
+  list.replaceChildren();
+  try {
+    const resultsQuery = query(collection(db,"examResults"),orderBy("createdAt","desc"));
+    const snapshot = await getDocs(resultsQuery);
+    if (snapshot.empty) {
+      status.textContent = "لا توجد نتائج مسجلة حتى الآن. ستظهر النتائج بعد أن يحل الطلاب الاختبار وهم مسجلون في لوحة الطالب.";
+      return;
+    }
+    status.textContent = "عدد محاولات الامتحان المسجلة: " + snapshot.size;
+    snapshot.forEach((item) => {
+      const data = item.data();
+      const row = document.createElement("div");
+      row.className = "student-item";
+      row.style.cursor = "default";
+      const name = document.createElement("strong");
+      name.textContent = data.studentName || "طالب بدون اسم";
+      const details = document.createElement("div");
+      details.className = "status";
+      const date = data.createdAt?.toDate ? data.createdAt.toDate().toLocaleString("ar-EG") : "التاريخ غير متاح";
+      details.textContent = (data.examTitle || "اختبار أساسيات الحاسب والبرمجة") + " — الدرجة: " + (data.score ?? 0) + "/" + (data.total ?? 5) + " (" + (data.percent ?? 0) + "%) — " + date;
+      const state = document.createElement("div");
+      state.style.cssText = "font-weight:700;margin-top:5px;color:" + (data.passed ? "#16834a" : "#b45309");
+      state.textContent = data.passed ? "✓ اجتاز الاختبار — مستحق للشهادة" : "لم يجتز الاختبار بعد";
+      row.append(name,details,state);
+      list.appendChild(row);
+    });
+  } catch (error) {
+    console.error("Load exam results error:",error);
+    status.textContent = "تعذر تحميل النتائج. تأكد من إضافة صلاحيات examResults في قواعد Firestore ثم اضغط تحديث السجل.";
+  }
+};
 
 window.adminLogin = async function() {
   const email = document.getElementById("adminEmail").value.trim();
@@ -380,6 +428,7 @@ onAuthStateChanged(auth, async (user) => {
     if (currentRole === "owner") {
       startStudentsListener();
       startIncomingNotifications();
+      loadExamResults();
       loadModerators();
     }
   } catch (error) {
