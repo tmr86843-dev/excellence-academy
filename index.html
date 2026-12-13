@@ -527,6 +527,28 @@ footer{background:linear-gradient(120deg,#081a34,#123d70);border-top:1px solid #
 .home-section-note{max-width:1180px;margin:0 auto 10px;padding:0 18px;color:#fff;font-size:12px;line-height:1.8;text-shadow:0 2px 8px #06152b}
 @media(max-width:700px){.command-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.student-command{margin:0 12px 20px;padding:17px}.command-heading{align-items:flex-start;flex-direction:column}.home-actions a{flex:1 1 145px}}
 @media(max-width:380px){.command-grid{grid-template-columns:1fr 1fr}.command-link{padding:12px;min-height:118px}}
+
+/* رحلة الطالب اليومية ومساعد اختيار الوجهة */
+.learning-guide{max-width:1180px;margin:0 auto 24px;padding:22px;border-radius:22px;background:linear-gradient(135deg,#fff,#f2f6fc);border:1px solid #d8e2ef;box-shadow:0 12px 32px #071b3518;color:#142b49}
+.learning-guide h2{margin:0 0 7px;color:#15365d;font-size:clamp(20px,3vw,26px)}
+.learning-guide .guide-intro{margin:0 0 17px;color:#53657b;font-size:13px;line-height:1.8}
+.guide-goals{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.guide-goal{border:1px solid #d4dfed;background:#fff;color:#17375e;border-radius:14px;padding:13px 9px;font:inherit;font-weight:800;cursor:pointer;min-height:80px;transition:.2s}
+.guide-goal span{display:block;font-size:23px;margin-bottom:5px}
+.guide-goal[aria-pressed="true"],.guide-goal:hover{background:#15365d;color:#fff;border-color:#d7b46e;transform:translateY(-2px)}
+.guide-result{margin-top:13px;padding:15px;border-radius:15px;background:#eaf1f9;border:1px solid #d5e1ef;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.guide-result p{margin:4px 0;color:#52647a;font-size:12px;line-height:1.7}
+.guide-result a{display:inline-block;padding:10px 15px;border-radius:10px;background:#c99b50;color:#102b4d;text-decoration:none;font-weight:900}
+.daily-plan{margin-top:17px;padding-top:15px;border-top:1px solid #d9e2ec}
+.daily-plan-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.daily-plan h3{margin:0;color:#17375e;font-size:17px}.plan-count{font-size:12px;color:#53657b;font-weight:800}
+.plan-track{height:9px;border-radius:20px;background:#dce5ef;overflow:hidden;margin:10px 0 13px}.plan-fill{height:100%;width:0;background:linear-gradient(90deg,#c99b50,#1b8c72);transition:width .25s}
+.plan-items{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.plan-item{display:flex;align-items:flex-start;gap:9px;padding:11px;border:1px solid #dce5ef;border-radius:12px;background:#fff;font-size:12px;line-height:1.7;color:#263e5b}
+.plan-item input{width:18px;height:18px;flex:none;accent-color:#18765f;margin-top:2px}
+.plan-item.done span{text-decoration:line-through;color:#718096}
+@media(max-width:700px){.guide-goals{grid-template-columns:repeat(2,minmax(0,1fr))}.plan-items{grid-template-columns:1fr}.learning-guide{margin:0 12px 20px;padding:16px}}
+
 </style>
 </head>
 
@@ -639,6 +661,28 @@ footer{background:linear-gradient(120deg,#081a34,#123d70);border-top:1px solid #
     <a class="command-link" href="library.html"><span class="command-icon">🎬</span><strong>مشاهدة درس</strong><span>انتقل إلى مكتبة الدروس والفيديوهات.</span></a>
     <a class="command-link" href="exams.html"><span class="command-icon">📝</span><strong>حل اختبار</strong><span>اختبر فهمك وتعرّف على نتيجتك.</span></a>
     <a class="command-link" href="student.html"><span class="command-icon">👤</span><strong>لوحة الطالب</strong><span>افتح صفحتك لمتابعة بياناتك ونتائجك.</span></a>
+  </div>
+</section>
+
+
+<section class="learning-guide" aria-label="مساعد الطالب وخطته اليومية" id="learningGuide">
+  <h2>🧭 رحلتك في التفوق</h2>
+  <p class="guide-intro">مش عارف تبدأ منين؟ اختار هدفك، والمنصة هتوصلك للمكان المناسب. وبعدها تابع مهامك اليومية بنفسك.</p>
+  <div class="guide-goals" role="group" aria-label="اختار هدفك">
+    <button class="guide-goal" type="button" data-goal="study" aria-pressed="true"><span>📚</span>عايز أتعلم</button>
+    <button class="guide-goal" type="button" data-goal="review" aria-pressed="false"><span>🎬</span>عايز أراجع</button>
+    <button class="guide-goal" type="button" data-goal="test" aria-pressed="false"><span>📝</span>عايز أختبر نفسي</button>
+    <button class="guide-goal" type="button" data-goal="discover" aria-pressed="false"><span>🌍</span>عايز أكتشف</button>
+  </div>
+  <div class="guide-result" aria-live="polite"><div><strong id="guideResultTitle">ابدأ باختيار مادة تعليمية</strong><p id="guideResultText">تصفّح الأقسام واختر المادة التي تريد تعلمها.</p></div><a id="guideResultLink" href="#subjects">اختيار مادة ←</a></div>
+  <div class="daily-plan">
+    <div class="daily-plan-head"><h3>🎯 خطتي البسيطة لليوم</h3><span class="plan-count" id="planCount">0 من 3 مهام مكتملة</span></div>
+    <div class="plan-track" role="progressbar" aria-label="تقدم مهام اليوم" aria-valuemin="0" aria-valuemax="3" aria-valuenow="0"><div class="plan-fill" id="planFill"></div></div>
+    <div class="plan-items">
+      <label class="plan-item"><input type="checkbox" data-plan="learn"><span>📖 أتعلم شيئًا جديدًا من مادة أو درس.</span></label>
+      <label class="plan-item"><input type="checkbox" data-plan="practice"><span>🧠 أحل سؤالًا أو تحديًا لتنشيط تفكيري.</span></label>
+      <label class="plan-item"><input type="checkbox" data-plan="review"><span>✍️ أراجع معلومة تعلمتها اليوم.</span></label>
+    </div>
   </div>
 </section>
 
@@ -1507,6 +1551,29 @@ onAuthStateChanged(auth,async user=>{
   snap.docs.forEach((doc,index)=>{const data=doc.data(),row=document.createElement("div"),name=document.createElement("strong"),points=document.createElement("span");row.className="champion-row";name.textContent=(["🥇","🥈","🥉","🏅","🏅"][index]||"🏅")+" "+(data.studentName||"طالب");points.textContent=(Number(data.points)||0)+" نقطة";row.append(name,points);host.appendChild(row);});
  }catch(error){console.warn("تعذر تحميل أبطال التفوق:",error);if(host)host.textContent="تعذر تحميل ترتيب الأبطال الآن. تحقق من تسجيل الدخول وصلاحيات قاعدة البيانات.";}
 });
+</script>
+
+
+<script>
+(()=> {
+ const guide=document.getElementById("learningGuide");if(!guide)return;
+ const destinations={
+  study:{title:"ابدأ باختيار مادة تعليمية",text:"تصفّح الأقسام واختر المادة التي تريد تعلمها.",href:"#subjects",label:"اختيار مادة ←"},
+  review:{title:"راجع دروسك بهدوء",text:"افتح مكتبة الدروس واختر الفيديو أو الشرح الذي تريد مراجعته.",href:"library.html",label:"فتح مكتبة الدروس ←"},
+  test:{title:"اختبر معلوماتك",text:"ابدأ اختبارًا إلكترونيًا وتعرّف على مستواك.",href:"exams.html",label:"الذهاب للاختبارات ←"},
+  discover:{title:"اكتشف عالمًا جديدًا",text:"جرّب المعمل الافتراضي والألغاز والقصص والأنشطة التفاعلية.",href:"experience.html",label:"اكتشف عالم التفوق ←"}
+ };
+ const title=document.getElementById("guideResultTitle"),desc=document.getElementById("guideResultText"),link=document.getElementById("guideResultLink");
+ guide.querySelectorAll("[data-goal]").forEach(button=>button.addEventListener("click",()=>{
+  guide.querySelectorAll("[data-goal]").forEach(b=>b.setAttribute("aria-pressed",String(b===button)));
+  const item=destinations[button.dataset.goal];if(!item)return;title.textContent=item.title;desc.textContent=item.text;link.href=item.href;link.textContent=item.label;
+ }));
+ const checks=[...guide.querySelectorAll("[data-plan]")],today=new Date(),dayKey=[today.getFullYear(),String(today.getMonth()+1).padStart(2,"0"),String(today.getDate()).padStart(2,"0")].join("-"),storageKey="excellenceDailyPlan:"+dayKey;
+ let saved={};try{saved=JSON.parse(localStorage.getItem(storageKey)||"{}")||{};}catch(e){}
+ const count=document.getElementById("planCount"),fill=document.getElementById("planFill"),track=guide.querySelector('[role="progressbar"]');
+ function update(){let done=0;checks.forEach(input=>{input.checked=!!saved[input.dataset.plan];input.closest(".plan-item").classList.toggle("done",input.checked);if(input.checked)done++;});count.textContent=done+" من 3 مهام مكتملة";fill.style.width=(done/3*100)+"%";track.setAttribute("aria-valuenow",String(done));}
+ checks.forEach(input=>input.addEventListener("change",()=>{saved[input.dataset.plan]=input.checked;try{localStorage.setItem(storageKey,JSON.stringify(saved));}catch(e){}update();}));update();
+})();
 </script>
 
 </body>
