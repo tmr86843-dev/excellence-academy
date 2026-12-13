@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#123b70">
+<title>الألعاب والترفيه | منصة التفوق</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Cairo,Tahoma,sans-serif;color:#20304a;background:linear-gradient(135deg,#edf4ff,#fdf0fa);min-height:100vh}
+header{background:linear-gradient(135deg,#123b70,#1769aa);color:#fff;padding:18px;text-align:center}header h1{margin:0;font-size:24px}header a{color:#fff;text-decoration:none;display:inline-block;margin-top:6px}
+main{max-width:980px;margin:20px auto;padding:12px}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}.tabs button,.action{border:0;border-radius:12px;padding:11px 16px;background:#1769aa;color:#fff;font:700 15px Cairo;cursor:pointer}.tabs button.active{background:#e879b9}.panel{display:none;background:#fff;padding:18px;border-radius:18px;box-shadow:0 8px 25px #1d35571a}.panel.active{display:block}h2{margin-top:0;color:#174b80}.muted{color:#64748b;font-size:13px}
+.question{font-size:20px;font-weight:800;margin:18px 0}.answers{display:grid;grid-template-columns:1fr 1fr;gap:9px}.answers button,.choice{background:#eef4fc;color:#174b80;border:1px solid #d5e3f2;border-radius:12px;padding:12px;font:700 15px Cairo;cursor:pointer}.answers button:disabled{opacity:.65}.score{font-weight:800;color:#16834a}.memory-grid{display:grid;grid-template-columns:repeat(4,minmax(55px,1fr));gap:9px;max-width:480px;margin:18px auto}.memory-card{min-height:76px;border:0;border-radius:13px;background:#e7effb;font-size:30px;cursor:pointer}.memory-card.open,.memory-card.done{background:#fce7f3}.memory-card.done{opacity:.55}
+.dress-layout{display:grid;grid-template-columns:minmax(220px, .9fr) 1.1fr;gap:18px;align-items:center}.doll-stage{min-height:380px;border-radius:18px;background:linear-gradient(160deg,#ffe5f2,#e7eaff);display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;overflow:hidden}.doll{font-size:104px;line-height:1.2;z-index:1}.dress{font-size:75px;line-height:1;margin-top:-5px;filter:drop-shadow(0 4px 3px #0002)}.doll-name{font-weight:800;color:#8a3c70;margin-top:12px}.controls{display:grid;gap:12px}.controls label{font-weight:700}.controls select,.controls input{width:100%;padding:11px;border:1px solid #d6deea;border-radius:10px;font:15px Cairo;background:#fff}.preview-line{font-size:13px;color:#64748b}
+@media(max-width:650px){.dress-layout{grid-template-columns:1fr}.doll-stage{min-height:300px}.answers{grid-template-columns:1fr 1fr}.memory-card{min-height:65px}}
+</style>
+</head>
+<body>
+<header><h1>🎮 عالم الألعاب والتسلية</h1><a href="index.html">← العودة إلى منصة التفوق</a></header>
+<main>
+<div class="tabs">
+<button class="active" data-panel="brain">🧠 تحدي الذكاء</button>
+<button data-panel="memory">🧩 لعبة الذاكرة</button>
+<button data-panel="barbie">👗 لعبة باربي</button>
+</div>
+<section class="panel active" id="brain">
+<h2>🧠 اختبر ذكاءك</h2><p class="muted">جاوب عن الألغاز واجمع النقاط. كل إجابة صحيحة تساوي 10 نقاط.</p>
+<div class="score">النقاط: <span id="points">0</span></div>
+<div class="question" id="question">استعد للسؤال الأول!</div><div class="answers" id="answers"></div>
+<p id="feedback" aria-live="polite" class="muted"></p><button class="action" id="nextQuestion">السؤال التالي</button>
+</section>
+<section class="panel" id="memory">
+<h2>🧩 اختبر قوة ذاكرتك</h2><p class="muted">افتح بطاقتين في كل مرة وحاول العثور على الصور المتطابقة.</p>
+<p class="score" id="memoryStatus">الأزواج المكتشفة: 0 من 6</p><div class="memory-grid" id="memoryGrid"></div><button class="action" id="restartMemory">إعادة اللعبة</button>
+</section>
+<section class="panel" id="barbie">
+<h2>👗 استوديو باربي للأزياء</h2><p class="muted">اختاري الزي والتسريحة والإكسسوارات ونسّقي إطلالة جديدة.</p>
+<div class="dress-layout">
+<div class="doll-stage"><div id="hairPreview" class="doll">👩🏻</div><div id="dressPreview" class="dress">👗</div><div id="accessoryPreview" style="font-size:32px">✨</div><div class="doll-name">إطلالتي الجميلة</div></div>
+<div class="controls">
+<label>اختاري الملابس<select id="dressChoice"><option value="👗">فستان وردي</option><option value="👚">بلوزة وتنورة</option><option value="👕">إطلالة كاجوال</option><option value="🥻">فستان سهرة</option><option value="🧥">إطلالة شتوية</option></select></label>
+<label>اختاري التسريحة<select id="hairChoice"><option value="👩🏻">شعر بني</option><option value="👩🏼">شعر أشقر</option><option value="👩🏽">شعر داكن</option><option value="👩🏻‍🦰">شعر أحمر</option></select></label>
+<label>الإكسسوارات<select id="accessoryChoice"><option value="✨">تاج لامع</option><option value="🎀">فيونكة</option><option value="💎">قلادة</option><option value="👜">حقيبة</option><option value="🌸">زهور</option><option value="">بدون</option></select></label>
+<label>لون خلفية الاستوديو<input id="stageColor" type="color" value="#ffe5f2"></label>
+<button class="action" id="randomLook">🎲 إطلالة عشوائية</button><p class="preview-line" id="lookStatus" aria-live="polite">غيّري الاختيارات لتصميم إطلالتك.</p>
+</div></div>
+</section>
+</main>
+<script>
+const tabs=[...document.querySelectorAll(".tabs button")];
+tabs.forEach(b=>b.addEventListener("click",()=>{tabs.forEach(x=>x.classList.toggle("active",x===b));document.querySelectorAll(".panel").forEach(p=>p.classList.toggle("active",p.id===b.dataset.panel));}));
+const riddles=[
+{q:"ما الشيء الذي كلما أخذت منه كبر؟",a:["الحفرة","الكتاب","القلم","الباب"],c:0},
+{q:"كم شهرًا في السنة يحتوي على 28 يومًا؟",a:["شهر واحد","شهران","كل الشهور","6 شهور"],c:2},
+{q:"ما العدد التالي: 2، 4، 8، 16، ؟",a:["18","24","30","32"],c:3},
+{q:"شيء له أسنان ولا يعض، ما هو؟",a:["المشط","الأسد","المنشار","السمكة"],c:0},
+{q:"إذا كان اليوم الثلاثاء، فما اليوم بعد 3 أيام؟",a:["الأربعاء","الخميس","الجمعة","السبت"],c:2},
+{q:"ما الذي يكتب ولا يقرأ؟",a:["الكتاب","القلم","الكرسي","الساعة"],c:1}
+];
+let qIndex=0,points=0,answered=false;
+function showQuestion(){const q=riddles[qIndex];document.getElementById("question").textContent=q.q;document.getElementById("feedback").textContent="";document.getElementById("nextQuestion").disabled=true;answered=false;const box=document.getElementById("answers");box.replaceChildren();q.a.forEach((a,i)=>{const b=document.createElement("button");b.textContent=a;b.onclick=()=>{if(answered)return;answered=true;[...box.children].forEach(x=>x.disabled=true);if(i===q.c){points+=10;document.getElementById("feedback").textContent="إجابة صحيحة! أحسنت 🎉";}else{document.getElementById("feedback").textContent="حاول مرة أخرى في السؤال القادم. الإجابة الصحيحة: "+q.a[q.c];}document.getElementById("points").textContent=points;document.getElementById("nextQuestion").disabled=false;};box.append(b);});}
+document.getElementById("nextQuestion").onclick=()=>{qIndex=(qIndex+1)%riddles.length;showQuestion();};showQuestion();
+const symbols=["🌸","⭐","🎈","🍓","🦋","🍀"];
+let first=null,lock=false,matches=0;
+function buildMemory(){first=null;lock=false;matches=0;document.getElementById("memoryStatus").textContent="الأزواج المكتشفة: 0 من 6";const deck=[...symbols,...symbols].sort(()=>Math.random()-.5);const grid=document.getElementById("memoryGrid");grid.replaceChildren();deck.forEach((s)=>{const b=document.createElement("button");b.className="memory-card";b.textContent="؟";b.dataset.symbol=s;b.onclick=()=>{if(lock||b.classList.contains("done")||b===first)return;b.textContent=s;b.classList.add("open");if(!first){first=b;return;}if(first.dataset.symbol===b.dataset.symbol){first.classList.replace("open","done");b.classList.replace("open","done");first=null;matches++;document.getElementById("memoryStatus").textContent="الأزواج المكتشفة: "+matches+" من 6"+(matches===6?" — رائع! أكملت اللعبة 🏆":"");}else{lock=true;const prev=first;first=null;setTimeout(()=>{prev.textContent="؟";b.textContent="؟";prev.classList.remove("open");b.classList.remove("open");lock=false;},700);}};grid.append(b);});}
+document.getElementById("restartMemory").onclick=buildMemory;buildMemory();
+const $=id=>document.getElementById(id);
+function updateLook(){ $("hairPreview").textContent=$("hairChoice").value;$("dressPreview").textContent=$("dressChoice").value;$("accessoryPreview").textContent=$("accessoryChoice").value;$("dollStage").style.background=$("stageColor").value;$("lookStatus").textContent="تم تنسيق الإطلالة! يمكنك تغيير أي اختيار."; }
+["hairChoice","dressChoice","accessoryChoice","stageColor"].forEach(id=>$(id).addEventListener("input",updateLook));
+$("randomLook").onclick=()=>{["hairChoice","dressChoice","accessoryChoice"].forEach(id=>{const el=$(id);el.selectedIndex=Math.floor(Math.random()*el.options.length);});updateLook();};
+</script>
+</body></html>
