@@ -683,14 +683,19 @@ function startIncomingNotifications() {
         if (change.type === "added" && data.sender === "student") {
           const chatDoc = change.doc.ref.parent.parent;
           const chatId = chatDoc ? chatDoc.id : "";
-          const title = "رسالة جديدة من طالب";
-          const body = data.text || "وصل محتوى جديد.";
-          const notice = new Notification(title, { body, tag: "student-message-" + change.doc.id });
-          notice.onclick = () => {
-            window.focus();
-            if (chatId) openStudentChat(chatId, "الطالب");
-            notice.close();
-          };
+          getDoc(doc(db,"supportChats",chatId)).then((profileSnap) => {
+            const studentName = profileSnap.exists()
+              ? (profileSnap.data().displayName || "طالب")
+              : "طالب";
+            const title = "رسالة جديدة من " + studentName;
+            const body = data.text || "وصل محتوى جديد.";
+            const notice = new Notification(title, { body, tag: "student-message-" + change.doc.id });
+            notice.onclick = () => {
+              window.focus();
+              if (chatId) openStudentChat(chatId, studentName);
+              notice.close();
+            };
+          }).catch((error) => console.warn("تعذر جلب اسم صاحب الرسالة:",error));
         }
       });
     }
@@ -706,7 +711,22 @@ function startStudentsListener() {
   const list = document.getElementById("studentsList");
   list.textContent = "جارٍ تحميل الطلاب...";
   const chatsQuery = query(collection(db,"supportChats"),orderBy("createdAt","desc"));
+  let firstStudentSnapshot = true;
   stopStudentsListener = onSnapshot(chatsQuery,(snapshot) => {
+    if (!firstStudentSnapshot && document.hidden && "Notification" in window && Notification.permission === "granted") {
+      snapshot.docChanges().forEach((change) => {
+        if (change.type === "added") {
+          const student = change.doc.data();
+          const studentName = student.displayName || "طالب جديد";
+          const notice = new Notification("تسجيل طالب جديد 🎓", {
+            body: "انضم " + studentName + " إلى منصة التفوق.",
+            tag: "new-student-" + change.doc.id
+          });
+          notice.onclick = () => { window.focus(); openStudentChat(change.doc.id, studentName); notice.close(); };
+        }
+      });
+    }
+    firstStudentSnapshot = false;
     list.replaceChildren();
     if (snapshot.empty) {
       list.textContent = "لا توجد محادثات حتى الآن.";
