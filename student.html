@@ -21,7 +21,7 @@
 <p class="hint muted">استخدم بريدك الحقيقي وكلمة مرور لا تشاركها مع أي شخص. لا توجد رسوم رسائل تحقق.</p>
 </section>
 <section id="panel" class="hide">
-<div class="card"><h2>الصورة الشخصية</h2><div class="profile-box"><img id="profileAvatar" class="profile-avatar" alt="الصورة الشخصية" src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/anonymous.png"><div><p class="muted">ارفع صورة تظهر في حسابك.</p><input id="profilePhotoInput" type="file" accept="image/jpeg,image/png,image/webp" hidden><div class="profile-actions"><button id="choosePhotoButton" type="button">📷 اختيار صورة</button><button id="removePhotoButton" type="button">حذف الصورة</button></div><p class="muted">JPG أو PNG أو WEBP — بحد أقصى 3 ميجابايت.</p></div></div><p id="photoStatus" class="profile-message" aria-live="polite"></p></div>
+<div class="card"><h2>ملفي الشخصي</h2><div class="profile-box"><img id="profileAvatar" class="profile-avatar" alt="الصورة الشخصية" src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/anonymous.png"><div><p class="muted">بياناتك الشخصية المحفوظة في حسابك.</p><input id="profilePhotoInput" type="file" accept="image/jpeg,image/png,image/webp" hidden><div class="profile-actions"><button id="choosePhotoButton" type="button">📷 اختيار صورة</button><button id="removePhotoButton" type="button">حذف الصورة</button></div><p class="muted">JPG أو PNG أو WEBP — بحد أقصى 3 ميجابايت.</p></div></div><p id="photoStatus" class="profile-message" aria-live="polite"></p><hr style="border:0;border-top:1px solid #e5eaf2;margin:18px 0"><h3>تعديل بياناتي</h3><label for="profileName">الاسم الظاهر</label><input id="profileName" maxlength="60" placeholder="اسمك"><label for="profileBio">نبذة عني</label><textarea id="profileBio" maxlength="240" rows="3" style="width:100%;font:inherit;padding:12px;border:1px solid #ccd6e5;border-radius:9px;resize:vertical" placeholder="اكتب نبذة قصيرة عنك"></textarea><button id="saveProfileButton" type="button">💾 حفظ التعديلات</button><p id="profileSaveStatus" class="profile-message" aria-live="polite"></p></div>
 <div class="card"><h2 id="welcome">مرحبًا</h2><p id="uid" class="muted"></p><div class="grid"><div class="stat"><strong id="lessonCount">—</strong>درس متاح</div><div class="stat"><strong id="doneCount">0</strong>درس تمت مراجعته</div><div class="stat"><strong id="bestScore">—</strong>أفضل نتيجة اختبار</div></div></div>
 <div class="card"><h2>اختصاراتك</h2><div class="actions"><a class="link" href="lectures.html">📚 المحاضرات</a><a class="link" href="exams.html">📝 الاختبارات</a><a class="link" href="certificate.html">🏅 شهاداتي</a><a class="link" href="community.html">💬 تواصل مع الإدارة</a></div></div>
 <div class="card"><h3>متابعة التعلم</h3><p class="muted">عند فتح درس من قسم المحاضرات، يمكنك تحديده كمكتمل وسيظهر هنا. يتم حفظ المتابعة على هذا الجهاز.</p><a class="back" href="index.html">العودة للرئيسية</a></div>
@@ -82,7 +82,9 @@ window.emailLogin=async function(){
 };
 async function showDashboard(user,profile){
  const avatar=document.getElementById("profileAvatar");avatar.src=user.photoURL||"https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/anonymous.png";document.getElementById("removePhotoButton").hidden=!user.photoURL;
- document.getElementById("welcome").textContent="أهلًا بك، "+(profile.displayName||"طالب الأكاديمية");
+ document.getElementById("welcome").textContent="أهلًا بك، "+(profile.displayName||user.displayName||"طالب الأكاديمية");
+ document.getElementById("profileName").value=profile.displayName||user.displayName||"";
+ document.getElementById("profileBio").value=profile.bio||"";
  document.getElementById("uid").textContent="رقم الطالب التعريفي: "+user.uid;
  const lessons=await getDocs(collection(db,"lessons"));
  const completed=JSON.parse(localStorage.getItem("academyProgress_"+user.uid)||"[]");
@@ -93,6 +95,27 @@ async function showDashboard(user,profile){
  document.getElementById("register").classList.add("hide");
  document.getElementById("panel").classList.remove("hide");
 }
+
+document.getElementById("saveProfileButton").addEventListener("click",async()=>{
+ const user=auth.currentUser;
+ const status=document.getElementById("profileSaveStatus");
+ const button=document.getElementById("saveProfileButton");
+ const displayName=document.getElementById("profileName").value.trim();
+ const bio=document.getElementById("profileBio").value.trim();
+ if(!user||user.isAnonymous){status.textContent="سجّل الدخول بحسابك أولًا.";return;}
+ if(displayName.length<2||displayName.length>60){status.textContent="اكتب اسمًا من حرفين إلى 60 حرفًا.";return;}
+ button.disabled=true;status.textContent="جارٍ حفظ بياناتك...";
+ try{
+  await updateProfile(user,{displayName});
+  await setDoc(doc(db,"supportChats",user.uid),{ownerUid:user.uid,displayName,bio,updatedAt:serverTimestamp()},{merge:true});
+  localStorage.setItem("academyStudentName",displayName);
+  document.getElementById("welcome").textContent="أهلًا بك، "+displayName;
+  status.textContent="تم حفظ بيانات البروفايل بنجاح.";
+ }catch(error){
+  console.error("Profile save error:",error);
+  status.textContent="تعذر الحفظ. راجع اتصال الإنترنت وصلاحيات قاعدة البيانات.";
+ }finally{button.disabled=false;}
+});
 
 const photoInput=document.getElementById("profilePhotoInput");
 document.getElementById("choosePhotoButton").addEventListener("click",()=>photoInput.click());
