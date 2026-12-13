@@ -119,7 +119,26 @@ service cloud.firestore {
         && request.resource.data.status == 'pending'
         && request.resource.data.imageData is string
         && request.resource.data.imageData.size() <= 300000
-        && request.resource.data.imageData.matches('^data:image/jpeg;base64,.*$');
+        && (request.resource.data.imageData == '' || request.resource.data.imageData.matches('^data:image/jpeg;base64,.*
+      allow read: if isOwner() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow update, delete: if isOwner();
+    }
+
+    // الإعلانات عامة للقراءة ولا ينشرها إلا مالك المنصة.
+    match /announcements/{announcementId} {
+      allow read: if true;
+      allow create: if isOwner()
+        && request.resource.data.createdBy == request.auth.uid
+        && request.resource.data.title is string
+        && request.resource.data.title.size() >= 3
+        && request.resource.data.title.size() <= 70
+        && request.resource.data.message is string
+        && request.resource.data.message.size() >= 5
+        && request.resource.data.message.size() <= 500;
+      allow update, delete: if isOwner();
+    }
+  }
+}));
       allow read: if isOwner() || (signedIn() && resource.data.uid == request.auth.uid);
       allow update, delete: if isOwner();
     }
