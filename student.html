@@ -132,22 +132,24 @@ photoInput.addEventListener("change",async()=>{
     const img=new Image();
     img.onerror=()=>reject(new Error("ملف الصورة غير صالح."));
     img.onload=()=>{
-     const scale=Math.min(1,640/Math.max(img.width,img.height));
+     // ضغط الصورة إلى حجم صغير مناسب لحد Firestore، دون الاعتماد على Firebase Storage.
+     const scale=Math.min(1,320/Math.max(img.width,img.height));
      const canvas=document.createElement("canvas");
      canvas.width=Math.max(1,Math.round(img.width*scale));
      canvas.height=Math.max(1,Math.round(img.height*scale));
      const ctx=canvas.getContext("2d");
      if(!ctx){reject(new Error("تعذر تجهيز الصورة."));return;}
+     ctx.fillStyle="#ffffff";
+     ctx.fillRect(0,0,canvas.width,canvas.height);
      ctx.drawImage(img,0,0,canvas.width,canvas.height);
-     resolve(canvas.toDataURL("image/jpeg",0.72));
+     resolve(canvas.toDataURL("image/jpeg",0.55));
     };
     img.src=reader.result;
    };
    reader.readAsDataURL(file);
   });
-  if(dataUrl.length>700000)throw new Error("الصورة ما زالت كبيرة؛ اختَر صورة أصغر.");
+  if(dataUrl.length>180000)throw new Error("تعذر ضغط الصورة للحجم المطلوب. اختَر صورة أصغر أو أقل تفاصيل.");
   await setDoc(doc(db,"supportChats",user.uid),{ownerUid:user.uid,photoURL:dataUrl,updatedAt:serverTimestamp()},{merge:true});
-  await updateProfile(user,{photoURL:dataUrl});
   document.getElementById("profileAvatar").src=dataUrl;
   document.getElementById("removePhotoButton").hidden=false;
   status.textContent="تم حفظ الصورة الشخصية بنجاح.";
@@ -160,7 +162,6 @@ document.getElementById("removePhotoButton").addEventListener("click",async()=>{
  button.disabled=true;status.textContent="جارٍ حذف الصورة...";
  try{
   // حذف الرابط من حساب الطالب؛ حذف الملف من Cloudinary يحتاج إعدادًا آمنًا من الخادم.
-  await updateProfile(user,{photoURL:null});
   await setDoc(doc(db,"supportChats",user.uid),{photoURL:"",updatedAt:serverTimestamp()},{merge:true});
   document.getElementById("profileAvatar").src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/anonymous.png";
   button.hidden=true;status.textContent="تم حذف الصورة الشخصية.";
