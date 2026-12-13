@@ -1,0 +1,141 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+    function isOwner() {
+      return signedIn() && request.auth.token.email == 'tmr86843@gmail.com';
+    }
+    function owns(uid) {
+      return signedIn() && request.auth.uid == uid;
+    }
+
+    // المواد والدروس متاحة للقراءة، وإدارتها لحساب مالك المنصة فقط.
+    match /subjects/{subjectId} {
+      allow read: if true;
+      allow create, update, delete: if isOwner();
+    }
+    match /lessons/{lessonId} {
+      allow read: if true;
+      allow create, update, delete: if isOwner();
+    }
+
+    // ملف الطالب لا يراه إلا صاحبه أو مالك المنصة.
+    match /supportChats/{uid} {
+      allow create: if owns(uid)
+        && request.resource.data.ownerUid == uid;
+      allow read: if isOwner() || owns(uid);
+      allow update: if isOwner() || (
+        owns(uid)
+        && resource.data.ownerUid == uid
+        && request.resource.data.ownerUid == uid
+      );
+      allow delete: if isOwner();
+
+      match /messages/{messageId} {
+        allow read: if isOwner() || owns(uid);
+        allow create: if isOwner()
+          ? request.resource.data.sender == 'admin'
+            && request.resource.data.text is string
+            && request.resource.data.text.size() > 0
+            && request.resource.data.text.size() <= 2000
+          : owns(uid)
+            && request.resource.data.sender == 'student'
+            && request.resource.data.text is string
+            && request.resource.data.text.size() > 0
+            && request.resource.data.text.size() <= 2000;
+        allow update: if isOwner() || (
+          owns(uid)
+          && resource.data.sender == 'student'
+          && request.resource.data.sender == 'student'
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['text', 'editedAt'])
+          && request.resource.data.text is string
+          && request.resource.data.text.size() > 0
+          && request.resource.data.text.size() <= 2000
+        );
+        allow delete: if isOwner() || (owns(uid) && resource.data.sender == 'student');
+      }
+    }
+
+    // يسمح بقراءة رسائل المحادثات عبر collectionGroup للمدير فقط.
+    match /{path=**}/messages/{messageId} {
+      allow read: if isOwner();
+    }
+
+    // نتائج الاختبارات وسجل النشاط: الطالب يضيف سجله فقط، والإدارة تقرأ الجميع.
+    match /examResults/{resultId} {
+      allow create: if signedIn()
+        && request.resource.data.studentUid == request.auth.uid
+        && request.resource.data.percent is number
+        && request.resource.data.percent >= 0
+        && request.resource.data.percent <= 100;
+      allow read: if isOwner();
+      allow update, delete: if isOwner();
+    }
+    match /studentActivity/{activityId} {
+      allow create: if signedIn()
+        && request.resource.data.studentUid == request.auth.uid;
+      allow read: if isOwner();
+      allow update, delete: if isOwner();
+    }
+
+    // لوحة المتصدرين: كل طالب يكتب سجله فقط. النقاط من جهة العميل ليست مقاومة للغش.
+    match /studentScores/{uid} {
+      allow read: if signedIn();
+      allow create, update: if owns(uid)
+        && request.resource.data.uid == uid
+        && request.resource.data.points is number
+        && request.resource.data.points >= 0
+        && request.resource.data.points <= 100000;
+      allow delete: if isOwner();
+    }
+
+    // مجتمع الطلاب: القراءة للمستخدمين المسجلين، والنشر لصاحب الحساب.
+    match /studentCommunity/{postId} {
+      allow read: if signedIn();
+      allow create: if signedIn()
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.title is string
+        && request.resource.data.title.size() >= 1
+        && request.resource.data.title.size() <= 80
+        && request.resource.data.text is string
+        && request.resource.data.text.size() >= 5
+        && request.resource.data.text.size() <= 700;
+      allow update, delete: if isOwner()
+        || (signedIn() && resource.data.uid == request.auth.uid);
+    }
+
+    // الاقتراحات خاصة بصاحبها والإدارة. الصور مضغوطة إلى JPEG داخل الصفحة.
+    match /studentSuggestions/{suggestionId} {
+      allow create: if signedIn()
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.title is string
+        && request.resource.data.title.size() >= 4
+        && request.resource.data.title.size() <= 80
+        && request.resource.data.text is string
+        && request.resource.data.text.size() >= 10
+        && request.resource.data.text.size() <= 700
+        && request.resource.data.status == 'pending'
+        && request.resource.data.imageData is string
+        && request.resource.data.imageData.size() <= 300000
+        && request.resource.data.imageData.matches('^data:image/jpeg;base64,.*$');
+      allow read: if isOwner() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow update, delete: if isOwner();
+    }
+
+    // الإعلانات عامة للقراءة ولا ينشرها إلا مالك المنصة.
+    match /announcements/{announcementId} {
+      allow read: if true;
+      allow create: if isOwner()
+        && request.resource.data.createdBy == request.auth.uid
+        && request.resource.data.title is string
+        && request.resource.data.title.size() >= 3
+        && request.resource.data.title.size() <= 70
+        && request.resource.data.message is string
+        && request.resource.data.message.size() >= 5
+        && request.resource.data.message.size() <= 500;
+      allow update, delete: if isOwner();
+    }
+  }
+}
