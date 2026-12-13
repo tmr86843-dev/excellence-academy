@@ -463,12 +463,48 @@ footer{background:linear-gradient(120deg,#081a34,#123d70);border-top:1px solid #
 .daily-mission{max-width:1120px;margin:0 auto 24px;padding:18px 20px;border:1px solid #d5e2f4;border-radius:20px;background:linear-gradient(120deg,#102b50,#1c5790);color:#fff;display:flex;align-items:center;justify-content:space-between;gap:16px;box-shadow:0 12px 30px #071b3825}.daily-mission h2{margin:0 0 5px;font-size:19px;color:#ffe4a8}.daily-mission p{margin:0;color:#e3edf9;line-height:1.8;font-size:13px}.daily-mission button{flex:0 0 auto;background:linear-gradient(120deg,#f3d48f,#d5a94e);color:#102b50;font-weight:800;border-radius:11px}.daily-mission button.done{background:#d1fae5;color:#14532d}
 @media(max-width:520px){.notification-panel{top:110px;left:10px}.daily-mission{margin:0 12px 20px;align-items:flex-start;flex-direction:column}.daily-mission button{width:100%}.header-actions{gap:6px}.notification-trigger{min-width:38px;height:38px}}
 
+
+/* بوابة التفوق السينمائية */
+#intro{isolation:isolate;overflow:hidden;background:radial-gradient(circle at 50% 38%,#245b91 0,#102b50 42%,#061329 100%);animation:introGlow 10s ease-in-out both}
+#intro:before,#intro:after{content:"";position:absolute;z-index:-1;left:50%;top:42%;width:min(78vw,390px);aspect-ratio:1;border:1px solid #e8c77f88;border-radius:50%;transform:translate(-50%,-50%);box-shadow:0 0 35px #d9b66f44,inset 0 0 35px #d9b66f22;animation:portalTurn 12s linear infinite}
+#intro:after{width:min(62vw,310px);border-style:dashed;border-color:#b8d9ff77;animation:portalTurn 18s linear infinite reverse}
+.intro-emblem{width:88px;height:88px;margin:0 auto 18px;border:1px solid #f4d99c;border-radius:26px;background:linear-gradient(145deg,#f4d99c,#bd9146);display:grid;place-items:center;color:#102b50;font-size:42px;box-shadow:0 0 38px #e8c77f66;animation:emblemFloat 2.8s ease-in-out infinite}
+#intro .bismillah{font-size:clamp(20px,5vw,30px);text-shadow:0 3px 20px #0008}
+#intro .welcome{font-size:clamp(25px,6vw,38px);font-weight:800;text-shadow:0 5px 22px #0008}
+#intro .welcome strong{display:block;color:#f4d99c;font-size:1.16em}
+#intro .intro-progress{width:min(280px,75vw);height:5px;margin:24px auto 8px;border-radius:9px;background:#ffffff30;overflow:hidden}
+#intro .intro-progress span{display:block;height:100%;width:0;background:linear-gradient(90deg,#e8c77f,#fff0bd);box-shadow:0 0 12px #f4d99c;animation:introProgress 10s linear forwards}
+#intro .intro-count{font-size:12px;color:#dbeafe}
+#intro .intro-skip{margin-top:17px;padding:8px 18px;border:1px solid #ffffff70;border-radius:24px;background:#ffffff12;color:#fff;font:600 13px Cairo,sans-serif}
+@keyframes portalTurn{to{transform:translate(-50%,-50%) rotate(360deg)}}
+@keyframes emblemFloat{50%{transform:translateY(-7px) scale(1.03)}}
+@keyframes introProgress{to{width:100%}}
+@keyframes introGlow{0%{filter:brightness(.7)}20%,80%{filter:brightness(1.08)}100%{filter:brightness(1)}}
+.weekly-surprise,.achievement-wall{max-width:1120px;margin:22px auto;padding:20px;border-radius:20px;border:1px solid #e8d6ad;background:linear-gradient(135deg,#fffdf7,#f1f6ff);color:#18375e;box-shadow:0 10px 28px #102b5010}
+.weekly-surprise{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.weekly-surprise h2,.achievement-wall h2{margin:0 0 7px;color:#153d6b}
+.weekly-surprise p,.achievement-wall p{margin:0;line-height:1.9;color:#52627a}
+.weekly-surprise button{flex:0 0 auto;background:linear-gradient(120deg,#f3d48f,#d5a94e);color:#102b50;font-weight:800}
+.surprise-reveal{display:none;margin-top:12px;padding:12px;border-radius:12px;background:#fff7df;border:1px dashed #d5a94e;font-weight:700;line-height:1.9}
+.surprise-reveal.open{display:block}
+.badge-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:14px}
+.achievement-badge{padding:14px 8px;text-align:center;border-radius:15px;border:1px solid #dce5f2;background:#fff;color:#718096;opacity:.58}
+.achievement-badge.unlocked{opacity:1;border-color:#e4c47e;background:linear-gradient(145deg,#fffdf6,#fff);color:#173b70;box-shadow:0 6px 18px #d9b66f22}
+.achievement-badge strong{display:block;font-size:26px;margin-bottom:5px}
+.achievement-badge span{display:block;font-size:12px;font-weight:800}
+.champions-list{display:grid;gap:8px;margin-top:12px}
+.champion-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 13px;border-radius:12px;background:#f3f7fd;border:1px solid #e4ebf5}
+.champion-row strong{color:#173b70}.champion-row span{color:#936c2c;font-weight:800}
+@media(max-width:600px){.weekly-surprise{align-items:stretch;flex-direction:column;margin:16px 12px}.weekly-surprise button{width:100%}.achievement-wall{margin:16px 12px}.badge-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(prefers-reduced-motion:reduce){#intro,#intro:before,#intro:after,.intro-emblem{animation:none!important}#intro .intro-progress span{animation:none;width:100%}}
+
 </style>
 </head>
 
 <body>
 
 <div id="intro">
+  <div class="intro-emblem" aria-hidden="true">🎓</div>
   <div class="bismillah">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div>
   <div class="intro-line"></div>
   <div class="knowledge-verse" id="introVerse">﴿وَقُلْ رَبِّ زِدْنِي عِلْمًا﴾</div>
@@ -477,8 +513,11 @@ footer{background:linear-gradient(120deg,#081a34,#123d70);border-top:1px solid #
   <div class="hadith-source" id="introHadithSource">رواه مسلم</div>
   <div class="welcome">
     مرحبًا بكم في<br>
-    منصة التفوق
+    <strong>منصة التفوق</strong>
   </div>
+  <div class="intro-progress" aria-hidden="true"><span></span></div>
+  <div class="intro-count" id="introCount" aria-live="off">تجهيز رحلتك التعليمية — ١٠ ثوانٍ</div>
+  <button type="button" class="intro-skip" id="introSkip">تخطي المقدمة</button>
 </div>
 
 <div id="welcome-note" role="dialog" aria-modal="true" aria-labelledby="welcome-title">
@@ -570,7 +609,10 @@ footer{background:linear-gradient(120deg,#081a34,#123d70);border-top:1px solid #
   <div class="motivation-foot">🌟 أنت قادر على التعلّم والتطوّر، وخطوتك اليوم تصنع فرقًا.</div>
 </section>
 
-<section class="daily-mission" aria-label="مهمة اليوم"><div><h2>🎯 مهمة التفوق اليومية</h2><p id="dailyMissionText">ابدأ تحدي اليوم واختبر معلوماتك، وكل محاولة تقرّبك من هدفك.</p></div><button type="button" id="dailyMissionButton">ابدأ المهمة</button></section>
+<section class="daily-mission" aria-label="مهمة اليوم"><div><h2>🎯 مهمة التفوق اليومية</h2><p id="dailyMissionText">ابدأ تحدي اليوم واختبر معلوماتك، وكل محاولة تقرّبك من هدفك.</p></div><button type="button" id="dailyMissionButton">ابدأ التحدي</button></section>
+<section class="weekly-surprise" aria-label="المفاجأة الأسبوعية"><div><div class="motivation-mark">🎁 مفاجأة التفوق الأسبوعية</div><h2>كل أسبوع فرصة جديدة!</h2><p>افتح مفاجأتك الأسبوعية واكتشف رسالة تشجيع ومهمة إضافية.</p><div class="surprise-reveal" id="weeklySurpriseReveal" aria-live="polite"></div></div><button type="button" id="weeklySurpriseButton">افتح مفاجأتك</button></section>
+<section class="achievement-wall" aria-label="أوسمة الطلاب"><h2>🏅 أوسمة التفوق</h2><p>كل خطوة تعلم وإنجاز تقرّبك من وسام جديد. تُفتح الأوسمة وفق نقاط التحديات المسجلة على حسابك.</p><div class="badge-grid" id="achievementBadges"><div class="achievement-badge unlocked"><strong>🌱</strong><span>بداية الرحلة</span></div><div class="achievement-badge"><strong>📘</strong><span>طالب مجتهد</span></div><div class="achievement-badge"><strong>🏅</strong><span>صاحب إنجاز</span></div><div class="achievement-badge"><strong>⭐</strong><span>نجم التفوق</span></div></div></section>
+<section class="achievement-wall" aria-label="أبطال التفوق"><h2>🏆 حائط أبطال التفوق</h2><p>أعلى الطلاب نقاطًا في التحديات المسجلة على المنصة.</p><div class="champions-list" id="championsList"><div class="notification-empty">سجّل الدخول لعرض ترتيب الأبطال.</div></div></section>
 <h2 class="section-title" id="subjects">📚 الأقسام التعليمية</h2>
 
 <section class="container" id="cards">
@@ -1194,7 +1236,7 @@ window.academyAccessReady = new Promise(resolve => {
     } else if(status && localStorage.getItem("academyGuestMode")==="yes"){
       status.textContent = "👤 دخول كضيف"; status.href = "login.html";
     }
-    if(first){ first=false; resolve({loggedIn, studentName}); }
+    if(first){ first=false; resolve({loggedIn, studentName, uid: user && !user.isAnonymous ? user.uid : null}); }
   });
 });
 </script>
@@ -1263,7 +1305,13 @@ window.addEventListener("DOMContentLoaded", function () {
   const gate = document.getElementById("auth-gate");
   const guestButton = document.getElementById("guestEnter");
   const authStatus = document.getElementById("authStatus");
-  function showWelcomeAfterGate(){
+  function showWelcomeAfterGate(access){
+    if(access && access.studentName){
+      const title=document.getElementById("welcome-title");
+      const sign=welcome.querySelector(".welcome-sign");
+      if(title) title.textContent="أهلًا بعودتك يا "+access.studentName+"!";
+      if(sign) sign.textContent="سعداء بوجودك مجددًا — واصل رحلتك نحو التفوق 🌟";
+    }
     gate.classList.remove("show");
     welcome.style.display = "flex";
     requestAnimationFrame(function(){ welcome.classList.add("show"); });
@@ -1279,34 +1327,37 @@ window.addEventListener("DOMContentLoaded", function () {
     if (event.target === welcome) closeWelcome();
   });
 
-  if (intro) {
-    window.setTimeout(function () {
-      intro.classList.add("hide");
-      window.setTimeout(function () {
-        intro.remove();
-        if (window.academyAccessReady) {
-          window.academyAccessReady.then(function(access){
-            if(access.loggedIn){
-              if(authStatus){authStatus.textContent="✓ تم تسجيل الدخول";authStatus.href="student.html";}
-              showWelcomeAfterGate();
-            } else if(localStorage.getItem("academyGuestMode")==="yes") {
-              if(authStatus){authStatus.textContent="👤 دخول كضيف";authStatus.href="login.html";}
-              showWelcomeAfterGate();
-            } else {
-              gate.classList.add("show");
-            }
-          });
-        } else { gate.classList.add("show"); }
-      }, 850);
-    }, 10000);
-  } else {
-    if(window.academyAccessReady){
-      window.academyAccessReady.then(function(access){
-        if(access.loggedIn || localStorage.getItem("academyGuestMode")==="yes") showWelcomeAfterGate();
-        else gate.classList.add("show");
-      });
-    } else gate.classList.add("show");
+  let introTimer=null,countdownTimer=null;
+  function finishIntro(){
+    if(introTimer) window.clearTimeout(introTimer);
+    if(countdownTimer) window.clearInterval(countdownTimer);
+    if(!intro || !document.body.contains(intro)) return;
+    intro.classList.add("hide");
+    window.setTimeout(function(){
+      intro.remove();
+      if(window.academyAccessReady){
+        window.academyAccessReady.then(function(access){
+          if(access.loggedIn){
+            if(authStatus){authStatus.textContent="✓ تم تسجيل الدخول";authStatus.href="student.html";}
+            showWelcomeAfterGate(access);
+          }else if(localStorage.getItem("academyGuestMode")==="yes"){
+            if(authStatus){authStatus.textContent="👤 دخول كضيف";authStatus.href="login.html";}
+            showWelcomeAfterGate();
+          }else gate.classList.add("show");
+        });
+      }else gate.classList.add("show");
+    },850);
   }
+  const skipIntro=document.getElementById("introSkip");
+  if(skipIntro) skipIntro.addEventListener("click",finishIntro);
+  const countNode=document.getElementById("introCount");
+  let secondsLeft=10;
+  countdownTimer=window.setInterval(function(){
+    secondsLeft=Math.max(0,secondsLeft-1);
+    if(countNode) countNode.textContent=secondsLeft?("تجهيز رحلتك التعليمية — "+secondsLeft+" ثوانٍ"):"أهلًا بك!";
+  },1000);
+  if(intro) introTimer=window.setTimeout(finishIntro,10000);
+  else finishIntro();
 });
 </script>
 
@@ -1327,7 +1378,37 @@ const missions=["راجع درسًا واحدًا لمدة 20 دقيقة، ثم 
 const missionText=document.getElementById("dailyMissionText"),missionButton=document.getElementById("dailyMissionButton"),missionKey="academyDailyMissionDone_"+new Date().toISOString().slice(0,10);
 if(missionText)missionText.textContent=missions[Math.floor(Date.now()/86400000)%missions.length];
 function updateMission(){const done=localStorage.getItem(missionKey)==="yes";missionButton.textContent=done?"✓ أنجزت مهمة اليوم":"أنجزت المهمة";missionButton.classList.toggle("done",done);missionButton.disabled=done;}
-missionButton?.addEventListener("click",()=>{localStorage.setItem(missionKey,"yes");updateMission();});updateMission();
+missionButton?.addEventListener("click",()=>{window.location.href="excellence-center.html";});updateMission();
 </script>
+
+<script type="module">
+import {auth,db} from "./firebase.js";
+import {onAuthStateChanged} from "https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js";
+import {collection,getDocs,query,orderBy,limit} from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
+const surpriseMessages=[
+"رسالتك لهذا الأسبوع: لا تقارن بدايتك بمنتصف طريق شخص آخر. تقدّمك الصغير يستحق التقدير. مهمتك الإضافية: راجع درسًا واحدًا واكتب ثلاث فوائد تعلمتها.",
+"مفاجأتك: أنت أقرب لهدفك مما تظن. مهمتك الإضافية: حل خمسة أسئلة تدريبية وراجع الإجابات بهدوء.",
+"رسالة التفوق: الاستمرار أهم من السرعة. مهمتك الإضافية: علّم شخصًا معلومة جديدة تعلمتها هذا الأسبوع.",
+"هدية الأسبوع: خصص وقتًا لترتيب ملاحظاتك، ثم اختر موضوعًا واحدًا تريد إتقانه."
+];
+function weekKey(date){const d=new Date(Date.UTC(date.getFullYear(),date.getMonth(),date.getDate()));const day=d.getUTCDay()||7;d.setUTCDate(d.getUTCDate()+4-day);const yearStart=new Date(Date.UTC(d.getUTCFullYear(),0,1));const week=Math.ceil((((d-yearStart)/86400000)+1)/7);return d.getUTCFullYear()+"-W"+week;}
+const surpriseButton=document.getElementById("weeklySurpriseButton"),surpriseReveal=document.getElementById("weeklySurpriseReveal"),surpriseKey="academyWeeklySurprise_"+weekKey(new Date());
+function revealSurprise(){const index=Math.abs([...surpriseKey].reduce((a,c)=>a+c.charCodeAt(0),0))%surpriseMessages.length;surpriseReveal.textContent=surpriseMessages[index];surpriseReveal.classList.add("open");surpriseButton.textContent="تم فتح مفاجأة هذا الأسبوع ✓";surpriseButton.disabled=true;try{localStorage.setItem(surpriseKey,"opened");}catch(e){}}
+if(surpriseButton){surpriseButton.addEventListener("click",revealSurprise);try{if(localStorage.getItem(surpriseKey)==="opened")revealSurprise();}catch(e){}}
+function renderBadges(points){const host=document.getElementById("achievementBadges");if(!host)return;const items=[{icon:"🌱",name:"بداية الرحلة",min:0},{icon:"📘",name:"طالب مجتهد",min:100},{icon:"🏅",name:"صاحب إنجاز",min:250},{icon:"⭐",name:"نجم التفوق",min:500}];host.replaceChildren();items.forEach(item=>{const card=document.createElement("div");card.className="achievement-badge"+(points>=item.min?" unlocked":"");const icon=document.createElement("strong"),label=document.createElement("span");icon.textContent=item.icon;label.textContent=item.name;card.append(icon,label);host.appendChild(card);});}
+onAuthStateChanged(auth,async user=>{
+ const host=document.getElementById("championsList");
+ if(!user||user.isAnonymous){renderBadges(0);return;}
+ try{
+  const local=JSON.parse(localStorage.getItem("academyPlus_"+user.uid)||"{}");
+  renderBadges(Number(local.points)||0);
+  const snap=await getDocs(query(collection(db,"studentScores"),orderBy("points","desc"),limit(5)));
+  if(!host)return;host.replaceChildren();
+  if(snap.empty){host.textContent="لا توجد نقاط مسجلة بعد. كن أول أبطال التفوق!";return;}
+  snap.docs.forEach((doc,index)=>{const data=doc.data(),row=document.createElement("div"),name=document.createElement("strong"),points=document.createElement("span");row.className="champion-row";name.textContent=(["🥇","🥈","🥉","🏅","🏅"][index]||"🏅")+" "+(data.studentName||"طالب");points.textContent=(Number(data.points)||0)+" نقطة";row.append(name,points);host.appendChild(row);});
+ }catch(error){console.warn("تعذر تحميل أبطال التفوق:",error);if(host)host.textContent="تعذر تحميل ترتيب الأبطال الآن. تحقق من تسجيل الدخول وصلاحيات قاعدة البيانات.";}
+});
+</script>
+
 </body>
 </html>
