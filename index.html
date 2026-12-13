@@ -508,6 +508,25 @@ footer{background:linear-gradient(120deg,#081a34,#123d70);border-top:1px solid #
 @keyframes smileBounce{0%,100%{transform:translateY(0) rotate(0)}30%{transform:translateY(-5px) rotate(-4deg)}60%{transform:translateY(0) rotate(4deg)}}
 @media(prefers-reduced-motion:reduce){#welcome-note .welcome-card,#welcome-note .welcome-icon{animation:none}}
 
+
+/* تحديث الواجهة الرئيسية: تصميم سينمائي + مركز قيادة الطالب */
+.home-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.home-actions a{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:11px 17px;border-radius:12px;text-decoration:none;font-weight:800;font-size:13px;transition:.2s}
+.home-actions .primary{background:linear-gradient(120deg,#f4d99c,#c99a4c);color:#102b50;box-shadow:0 8px 20px #0003}
+.home-actions .secondary{border:1px solid #ffffff80;background:#ffffff14;color:#fff}
+.home-actions a:hover{transform:translateY(-2px);filter:brightness(1.06)}
+.student-command{max-width:1180px;margin:0 auto 24px;padding:22px;border:1px solid #e8c77f88;border-radius:22px;background:linear-gradient(135deg,#081a34f5,#123d70f2);color:#fff;box-shadow:0 18px 42px #06152b45}
+.command-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:15px}
+.command-heading h2{margin:0;color:#ffe4a8;font-size:clamp(19px,3vw,25px)}
+.command-heading p{margin:4px 0 0;color:#dbeafe;font-size:13px;line-height:1.8}
+.command-label{padding:6px 10px;border:1px solid #e8c77f88;border-radius:20px;color:#ffe4a8;font-size:11px;white-space:nowrap}
+.command-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:11px}
+.command-link{display:flex;flex-direction:column;gap:6px;min-height:125px;padding:15px;border:1px solid #ffffff30;border-radius:16px;background:#ffffff12;color:#fff;text-decoration:none;transition:.2s}
+.command-link:hover{background:#ffffff20;transform:translateY(-3px);border-color:#e8c77f}
+.command-link .command-icon{font-size:27px}.command-link strong{color:#ffe4a8;font-size:14px}.command-link span:last-child{font-size:11px;line-height:1.7;color:#dbeafe}
+.home-section-note{max-width:1180px;margin:0 auto 10px;padding:0 18px;color:#fff;font-size:12px;line-height:1.8;text-shadow:0 2px 8px #06152b}
+@media(max-width:700px){.command-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.student-command{margin:0 12px 20px;padding:17px}.command-heading{align-items:flex-start;flex-direction:column}.home-actions a{flex:1 1 145px}}
+@media(max-width:380px){.command-grid{grid-template-columns:1fr 1fr}.command-link{padding:12px;min-height:118px}}
 </style>
 </head>
 
@@ -613,6 +632,16 @@ footer{background:linear-gradient(120deg,#081a34,#123d70);border-top:1px solid #
     oninput="searchSubjects()">
 </section>
 
+<section class="student-command" aria-label="مركز قيادة الطالب">
+  <div class="command-heading"><div><h2>🧭 مركز قيادة الطالب</h2><p>كل أدواتك المهمة في مكان واحد. اختَر الخطوة التي تريد البدء بها.</p></div><span class="command-label">بوابتك السريعة للتعلّم</span></div>
+  <div class="command-grid">
+    <a class="command-link" href="#subjects"><span class="command-icon">📚</span><strong>اختيار مادة</strong><span>تصفّح المواد والأقسام التعليمية.</span></a>
+    <a class="command-link" href="library.html"><span class="command-icon">🎬</span><strong>مشاهدة درس</strong><span>انتقل إلى مكتبة الدروس والفيديوهات.</span></a>
+    <a class="command-link" href="exams.html"><span class="command-icon">📝</span><strong>حل اختبار</strong><span>اختبر فهمك وتعرّف على نتيجتك.</span></a>
+    <a class="command-link" href="student.html"><span class="command-icon">👤</span><strong>لوحة الطالب</strong><span>افتح صفحتك لمتابعة بياناتك ونتائجك.</span></a>
+  </div>
+</section>
+
 <section class="motivation-card" aria-label="رسالة تشجيعية للطالب">
   <div class="motivation-mark">✦ رسالة اليوم ✦</div>
   <h2 id="motivationTitle">كل إنجاز كبير يبدأ بخطوة صغيرة</h2>
@@ -620,12 +649,12 @@ footer{background:linear-gradient(120deg,#081a34,#123d70);border-top:1px solid #
   <div class="motivation-foot">🌟 أنت قادر على التعلّم والتطوّر، وخطوتك اليوم تصنع فرقًا.</div>
 </section>
 
-<section class="daily-mission" aria-label="مهمة اليوم"><div><h2>🎯 مهمة التفوق اليومية</h2><p id="dailyMissionText">ابدأ تحدي اليوم واختبر معلوماتك، وكل محاولة تقرّبك من هدفك.</p></div><button type="button" id="dailyMissionButton">ابدأ التحدي</button></section>
+<p class="home-section-note">✨ محتوى يتجدد لمساعدتك على الاستمرار: مهمة يومية، حكاية علمية، ولغز للتفكير.</p>\n<section class="daily-mission" aria-label="مهمة اليوم"><div><h2>🎯 مهمة التفوق اليومية</h2><p id="dailyMissionText">ابدأ تحدي اليوم واختبر معلوماتك، وكل محاولة تقرّبك من هدفك.</p></div><button type="button" id="dailyMissionButton">ابدأ التحدي</button></section>
 <section class="weekly-surprise" aria-label="حكاية عالم ومفاجأة التفوق"><div><div class="motivation-mark">🎬 حكاية علمية في كل زيارة</div><h2>حكاية جديدة مع كل دخول!</h2><p>في كل مرة تفتح فيها المنصة ستجد حكاية مختلفة عن عالم أو عالمة، واكتشاف غيّر حياتنا، وسؤال صغير لاختبار ذكائك.</p><div class="surprise-reveal" id="weeklySurpriseReveal" aria-live="polite"></div></div><button type="button" id="weeklySurpriseButton">افتح حكاية اليوم</button></section>
 <section class="weekly-surprise brain-challenge" aria-label="لغز التفوق"><div><div class="motivation-mark">🧩 تحدي الذكاء السريع</div><h2>لغز صغير… وفكرة كبيرة!</h2><p id="brainRiddleText">فكر في اللغز قبل كشف الإجابة.</p><div class="surprise-reveal" id="brainRiddleAnswer" aria-live="polite"></div></div><button type="button" id="brainRiddleButton">اكشف الحل</button></section>
 <section class="achievement-wall" aria-label="أوسمة الطلاب"><h2>🏅 أوسمة التفوق</h2><p>كل خطوة تعلم وإنجاز تقرّبك من وسام جديد. تُفتح الأوسمة وفق نقاط التحديات المسجلة على حسابك.</p><div class="badge-grid" id="achievementBadges"><div class="achievement-badge unlocked"><strong>🌱</strong><span>بداية الرحلة</span></div><div class="achievement-badge"><strong>📘</strong><span>طالب مجتهد</span></div><div class="achievement-badge"><strong>🏅</strong><span>صاحب إنجاز</span></div><div class="achievement-badge"><strong>⭐</strong><span>نجم التفوق</span></div></div></section>
 <section class="achievement-wall" aria-label="أبطال التفوق"><h2>🏆 حائط أبطال التفوق</h2><p>أعلى الطلاب نقاطًا في التحديات المسجلة على المنصة.</p><div class="champions-list" id="championsList"><div class="notification-empty">سجّل الدخول لعرض ترتيب الأبطال.</div></div></section>
-<h2 class="section-title" id="subjects">📚 الأقسام التعليمية</h2>
+<h2 class="section-title" id="subjects">📚 الأقسام التعليمية</h2>\n<p class="home-section-note">اختر القسم الذي تحتاجه، وستجد المواد والخدمات مرتبة في بطاقات واضحة.</p>
 
 <section class="container" id="cards">
   <p class="status">جاري تحميل المواد...</p>
