@@ -218,7 +218,6 @@ service cloud.firestore {
           'uid', 'studentName', 'title', 'text', 'createdAt'
         ])
         && request.resource.data.uid == request.auth.uid
-        && request.resource.data.studentName is string
         && request.resource.data.title is string
         && request.resource.data.title.size() >= 1
         && request.resource.data.title.size() <= 80
@@ -234,7 +233,7 @@ service cloud.firestore {
     match /studentSuggestions/{suggestionId} {
       allow create: if signedIn()
         && request.resource.data.keys().hasOnly([
-          'uid', 'studentName', 'title', 'text',
+          'uid', 'title', 'text',
           'imageData', 'status', 'createdAt'
         ])
         && request.resource.data.uid == request.auth.uid
