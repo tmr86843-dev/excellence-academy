@@ -440,6 +440,13 @@ footer{background:linear-gradient(120deg,#081a34,#123d70);border-top:1px solid #
 @media(min-width:850px){.container{grid-template-columns:repeat(3,minmax(0,1fr))}.hero{margin-left:auto;margin-right:auto;max-width:1180px}.section-title{max-width:1180px;margin-left:auto;margin-right:auto}}
 @media(max-width:520px){.container{grid-template-columns:1fr}.hero{min-height:210px}.owner{max-width:125px}}
 
+.motivation-card{max-width:1120px;margin:22px auto 28px;padding:22px 20px;border:1px solid #e8d6ad;border-radius:20px;background:linear-gradient(135deg,#fffdf7,#f1f6ff);color:#18375e;text-align:center;box-shadow:0 10px 28px #102b5010;position:relative;overflow:hidden}
+.motivation-card:before{content:"";position:absolute;inset:0 auto 0 0;width:5px;background:linear-gradient(#d9b66f,#2e67a2)}
+.motivation-mark{font-size:12px;font-weight:800;letter-spacing:1px;color:#a47728}
+.motivation-card h2{margin:8px 0;color:#153d6b;font-size:clamp(19px,4vw,25px)}
+.motivation-card p{margin:7px auto;max-width:760px;line-height:1.9;color:#52627a}
+.motivation-foot{margin-top:10px;font-size:13px;font-weight:700;color:#936c2c}
+@media(max-width:520px){.motivation-card{margin:16px 12px 22px;padding:18px 15px}}
 </style>
 </head>
 
@@ -448,10 +455,10 @@ footer{background:linear-gradient(120deg,#081a34,#123d70);border-top:1px solid #
 <div id="intro">
   <div class="bismillah">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div>
   <div class="intro-line"></div>
-  <div class="knowledge-verse">﴿وَقُلْ رَبِّ زِدْنِي عِلْمًا﴾</div>
-  <div class="verse-source">[طه: ١١٤]</div>
-  <div class="knowledge-hadith">«مَن سَلَكَ طريقًا يَلْتَمِسُ فيه عِلْمًا، سَهَّلَ اللهُ له به طريقًا إلى الجَنَّةِ»</div>
-  <div class="hadith-source">رواه مسلم</div>
+  <div class="knowledge-verse" id="introVerse">﴿وَقُلْ رَبِّ زِدْنِي عِلْمًا﴾</div>
+  <div class="verse-source" id="introVerseSource">[طه: ١١٤]</div>
+  <div class="knowledge-hadith" id="introHadith">«مَن سَلَكَ طريقًا يَلْتَمِسُ فيه عِلْمًا، سَهَّلَ اللهُ له به طريقًا إلى الجَنَّةِ»</div>
+  <div class="hadith-source" id="introHadithSource">رواه مسلم</div>
   <div class="welcome">
     مرحبًا بكم في<br>
     منصة التفوق
@@ -531,6 +538,13 @@ footer{background:linear-gradient(120deg,#081a34,#123d70);border-top:1px solid #
     type="text"
     placeholder="ابحث عن مادة..."
     oninput="searchSubjects()">
+</section>
+
+<section class="motivation-card" aria-label="رسالة تشجيعية للطالب">
+  <div class="motivation-mark">✦ رسالة اليوم ✦</div>
+  <h2 id="motivationTitle">كل إنجاز كبير يبدأ بخطوة صغيرة</h2>
+  <p id="motivationText">لا تنتظر أن تكون مستعدًا تمامًا؛ ابدأ بما تستطيع، وتقدّم قليلًا كل يوم.</p>
+  <div class="motivation-foot">🌟 أنت قادر على التعلّم والتطوّر، وخطوتك اليوم تصنع فرقًا.</div>
 </section>
 
 <h2 class="section-title" id="subjects">📚 الأقسام التعليمية</h2>
@@ -1181,6 +1195,32 @@ window.academyAccessReady = new Promise(resolve => {
 })();
 /* إخفاء شاشة المقدمة ثم عرض رسالة ترحيب الطالب، دون تشغيل صوت */
 window.addEventListener("DOMContentLoaded", function () {
+  // ثلاث لوحات ترحيب تتبدّل بالتتابع في كل زيارة جديدة.
+  const welcomeBoards = [
+    {verse:"﴿وَقُلْ رَبِّ زِدْنِي عِلْمًا﴾",verseSource:"[طه: ١١٤]",hadith:"«مَن سَلَكَ طريقًا يَلْتَمِسُ فيه عِلْمًا، سَهَّلَ اللهُ له به طريقًا إلى الجَنَّةِ»",hadithSource:"رواه مسلم"},
+    {verse:"﴿يَرْفَعِ اللَّهُ الَّذِينَ آمَنُوا مِنكُمْ وَالَّذِينَ أُوتُوا الْعِلْمَ دَرَجَاتٍ﴾",verseSource:"[المجادلة: ١١]",hadith:"«مَن يُرِدِ اللهُ به خيرًا يُفَقِّهْهُ في الدِّينِ»",hadithSource:"متفق عليه"},
+    {verse:"﴿قُلْ هَلْ يَسْتَوِي الَّذِينَ يَعْلَمُونَ وَالَّذِينَ لَا يَعْلَمُونَ﴾",verseSource:"[الزمر: ٩]",hadith:"«خَيْرُكُمْ مَن تَعَلَّمَ القُرْآنَ وَعَلَّمَهُ»",hadithSource:"رواه البخاري"}
+  ];
+  const encouragements = [
+    ["كل إنجاز كبير يبدأ بخطوة صغيرة","لا تنتظر أن تكون مستعدًا تمامًا؛ ابدأ بما تستطيع، وتقدّم قليلًا كل يوم."],
+    ["تعلّم اليوم، وافتخر بنفسك غدًا","لو واجهت درسًا صعبًا، خُذ وقتك وقسّمه إلى أجزاء صغيرة. المحاولة المستمرة تصنع التقدّم."],
+    ["اجعل هدفك أن تصبح أفضل من أمس","ليس مطلوبًا أن تنجز كل شيء مرة واحدة. افتح درسًا واحدًا وابدأ، فكل خطوة لها قيمة."]
+  ];
+  let boardIndex=0;
+  try{
+    const previous=Number(localStorage.getItem("academyWelcomeRotation"));
+    boardIndex=Number.isInteger(previous)&&previous>=0?((previous+1)%welcomeBoards.length):0;
+    localStorage.setItem("academyWelcomeRotation",String(boardIndex));
+  }catch(error){ boardIndex=Math.floor(Math.random()*welcomeBoards.length); }
+  const board=welcomeBoards[boardIndex];
+  const setText=(id,value)=>{const el=document.getElementById(id);if(el)el.textContent=value;};
+  setText("introVerse",board.verse);
+  setText("introVerseSource",board.verseSource);
+  setText("introHadith",board.hadith);
+  setText("introHadithSource",board.hadithSource);
+  setText("motivationTitle",encouragements[boardIndex][0]);
+  setText("motivationText",encouragements[boardIndex][1]);
+
   const intro = document.getElementById("intro");
   const welcome = document.getElementById("welcome-note");
   const enter = document.getElementById("welcome-enter");
