@@ -527,7 +527,7 @@ footer{background:linear-gradient(120deg,#081a34,#123d70);border-top:1px solid #
   </div>
   <div class="intro-progress" aria-hidden="true"><span></span></div>
   <div class="intro-count" id="introCount" aria-live="off">تجهيز رحلتك التعليمية — ١٠ ثوانٍ</div>
-  <button type="button" class="intro-skip" id="introSkip">تخطي المقدمة</button>
+  <div class="intro-count" id="introSceneCount" aria-live="off">مشهد ترحيبي ١ من ٣</div>
 </div>
 
 <div id="welcome-note" role="dialog" aria-modal="true" aria-labelledby="welcome-title">
@@ -620,7 +620,7 @@ footer{background:linear-gradient(120deg,#081a34,#123d70);border-top:1px solid #
 </section>
 
 <section class="daily-mission" aria-label="مهمة اليوم"><div><h2>🎯 مهمة التفوق اليومية</h2><p id="dailyMissionText">ابدأ تحدي اليوم واختبر معلوماتك، وكل محاولة تقرّبك من هدفك.</p></div><button type="button" id="dailyMissionButton">ابدأ التحدي</button></section>
-<section class="weekly-surprise" aria-label="حكاية عالم ومفاجأة التفوق"><div><div class="motivation-mark">🎁 مفاجأة التفوق الأسبوعية</div><h2>حكاية جديدة كل يومين!</h2><p>كل يومين حكاية جديدة عن عالم أو عالمة، واكتشاف غيّر حياتنا، وسؤال صغير لاختبار ذكائك.</p><div class="surprise-reveal" id="weeklySurpriseReveal" aria-live="polite"></div></div><button type="button" id="weeklySurpriseButton">افتح حكاية اليومين</button></section>
+<section class="weekly-surprise" aria-label="حكاية عالم ومفاجأة التفوق"><div><div class="motivation-mark">🎬 حكاية علمية في كل زيارة</div><h2>حكاية جديدة مع كل دخول!</h2><p>في كل مرة تفتح فيها المنصة ستجد حكاية مختلفة عن عالم أو عالمة، واكتشاف غيّر حياتنا، وسؤال صغير لاختبار ذكائك.</p><div class="surprise-reveal" id="weeklySurpriseReveal" aria-live="polite"></div></div><button type="button" id="weeklySurpriseButton">افتح حكاية اليوم</button></section>
 <section class="weekly-surprise brain-challenge" aria-label="لغز التفوق"><div><div class="motivation-mark">🧩 تحدي الذكاء السريع</div><h2>لغز صغير… وفكرة كبيرة!</h2><p id="brainRiddleText">فكر في اللغز قبل كشف الإجابة.</p><div class="surprise-reveal" id="brainRiddleAnswer" aria-live="polite"></div></div><button type="button" id="brainRiddleButton">اكشف الحل</button></section>
 <section class="achievement-wall" aria-label="أوسمة الطلاب"><h2>🏅 أوسمة التفوق</h2><p>كل خطوة تعلم وإنجاز تقرّبك من وسام جديد. تُفتح الأوسمة وفق نقاط التحديات المسجلة على حسابك.</p><div class="badge-grid" id="achievementBadges"><div class="achievement-badge unlocked"><strong>🌱</strong><span>بداية الرحلة</span></div><div class="achievement-badge"><strong>📘</strong><span>طالب مجتهد</span></div><div class="achievement-badge"><strong>🏅</strong><span>صاحب إنجاز</span></div><div class="achievement-badge"><strong>⭐</strong><span>نجم التفوق</span></div></div></section>
 <section class="achievement-wall" aria-label="أبطال التفوق"><h2>🏆 حائط أبطال التفوق</h2><p>أعلى الطلاب نقاطًا في التحديات المسجلة على المنصة.</p><div class="champions-list" id="championsList"><div class="notification-empty">سجّل الدخول لعرض ترتيب الأبطال.</div></div></section>
@@ -1371,8 +1371,17 @@ window.addEventListener("DOMContentLoaded", function () {
       }else gate.classList.add("show");
     },850);
   }
-  const skipIntro=document.getElementById("introSkip");
-  if(skipIntro) skipIntro.addEventListener("click",finishIntro);
+  const introScenes=[
+    {icon:"🎓",verse:"﴿وَقُلْ رَبِّ زِدْنِي عِلْمًا﴾",source:"[طه: ١١٤]",hadith:"«مَن سَلَكَ طريقًا يَلْتَمِسُ فيه عِلْمًا، سَهَّلَ اللهُ له به طريقًا إلى الجَنَّةِ»",hadithSource:"رواه مسلم"},
+    {icon:"🌌",verse:"﴿يَرْفَعِ اللَّهُ الَّذِينَ آمَنُوا مِنكُمْ وَالَّذِينَ أُوتُوا الْعِلْمَ دَرَجَاتٍ﴾",source:"[المجادلة: ١١]",hadith:"بالعلم نكتشف أسرار الكون، وبالاجتهاد نصنع مستقبلًا أفضل.",hadithSource:"رسالة منصة التفوق"},
+    {icon:"🚀",verse:"﴿قُلْ هَلْ يَسْتَوِي الَّذِينَ يَعْلَمُونَ وَالَّذِينَ لَا يَعْلَمُونَ﴾",source:"[الزمر: ٩]",hadith:"كل زيارة بداية جديدة، وكل معلومة خطوة نحو التميز.",hadithSource:"رحلتك تبدأ الآن"}
+  ];
+  let sceneNumber=0;
+  try{sceneNumber=(Number(localStorage.getItem("academyIntroScene")||"-1")+1)%introScenes.length;localStorage.setItem("academyIntroScene",String(sceneNumber));}catch(e){sceneNumber=Math.floor(Math.random()*introScenes.length);}
+  const scene=introScenes[sceneNumber];
+  const introIcon=document.querySelector("#intro .intro-emblem");
+  if(introIcon)introIcon.textContent=scene.icon;
+  [["introVerse",scene.verse],["introVerseSource",scene.source],["introHadith",scene.hadith],["introHadithSource",scene.hadithSource],["introSceneCount","المشهد الترحيبي "+(sceneNumber+1)+" من ٣"]].forEach(([id,value])=>{const node=document.getElementById(id);if(node)node.textContent=value;});
   const countNode=document.getElementById("introCount");
   let secondsLeft=10;
   countdownTimer=window.setInterval(function(){
@@ -1427,11 +1436,16 @@ const scientistStories=[
 {title:"آدا لوفلايس… أفكار مبكرة عن البرمجة",story:"كتبت آدا لوفلايس ملاحظات عن الآلة التحليلية، ووصفت طريقة لتنفيذ سلسلة من العمليات الحسابية؛ لذلك تُذكر في تاريخ البرمجة.",fact:"تُعد ملاحظاتها من أقدم الأوصاف المنشورة لخوارزمية مخصصة لآلة حوسبة.",question:"بأي مجال ارتبط اسم آدا؟",answer:"تاريخ البرمجة والحوسبة."}
 
 ];
-function storyCycleKey(date){return Math.floor(Date.UTC(date.getFullYear(),date.getMonth(),date.getDate())/86400000/2);}
-const surpriseButton=document.getElementById("weeklySurpriseButton"),surpriseReveal=document.getElementById("weeklySurpriseReveal"),surpriseKey="academyStoryCycle_"+storyCycleKey(new Date());
-function revealSurprise(){
- const index=Math.abs(storyCycleKey(new Date()))%scientistStories.length;
- const story=scientistStories[index];surpriseReveal.replaceChildren();
+const surpriseButton=document.getElementById("weeklySurpriseButton"),surpriseReveal=document.getElementById("weeklySurpriseReveal");
+let currentStoryIndex=0;
+try{
+ const last=Number(localStorage.getItem("academyLastScientistStory")||"-1");
+ currentStoryIndex=(last+1)%scientistStories.length;
+ localStorage.setItem("academyLastScientistStory",String(currentStoryIndex));
+}catch(e){currentStoryIndex=Math.floor(Math.random()*scientistStories.length);}
+function revealSurprise(next=false){
+ if(next)currentStoryIndex=(currentStoryIndex+1)%scientistStories.length;
+ const story=scientistStories[currentStoryIndex];surpriseReveal.replaceChildren();
  const heading=document.createElement("h3");heading.textContent="📚 "+story.title;
  const body=document.createElement("p");body.textContent=story.story;
  const fact=document.createElement("p");fact.textContent="✨ معلومة مدهشة: "+story.fact;
@@ -1440,10 +1454,13 @@ function revealSurprise(){
  const answer=document.createElement("p");answer.className="story-answer";answer.hidden=true;answer.textContent="الإجابة: "+story.answer;
  answerButton.addEventListener("click",()=>{answer.hidden=!answer.hidden;answerButton.textContent=answer.hidden?"اكشف الإجابة":"إخفاء الإجابة";});
  surpriseReveal.append(heading,body,fact,question,answerButton,answer);
- surpriseReveal.classList.add("open");surpriseButton.textContent="تم فتح حكاية اليومين ✓";surpriseButton.disabled=true;
- try{localStorage.setItem(surpriseKey,"opened");}catch(e){}
+ surpriseReveal.classList.add("open");surpriseButton.textContent="📖 اقرأ حكاية عالم آخر";surpriseButton.disabled=false;
+ try{localStorage.setItem("academyLastScientistStory",String(currentStoryIndex));}catch(e){}
 }
-if(surpriseButton){surpriseButton.addEventListener("click",revealSurprise);try{if(localStorage.getItem(surpriseKey)==="opened")revealSurprise();}catch(e){}}
+if(surpriseButton){
+ surpriseButton.addEventListener("click",()=>revealSurprise(true));
+ revealSurprise(false);
+}
 const riddlePool=[{q:"شيء كلما أخذت منه كبر، ما هو؟",a:"الحفرة."},{q:"له أسنان ولا يعض، ما هو؟",a:"المشط."},{q:"ما العدد التالي: 2، 4، 8، 16، ؟",a:"32؛ كل عدد يساوي ضعف السابق."},{q:"كم شهرًا في السنة يحتوي على 28 يومًا؟",a:"كل شهور السنة."},{q:"ما الشيء الذي يكتب ولا يقرأ؟",a:"القلم."},{q:"عدد إذا ضربته في نفسه كان الناتج 49، ما هو؟",a:"7 أو -7، وإذا قصدنا عددًا موجبًا فهو 7."}];const riddleDay=Math.floor(Date.now()/86400000),riddle=riddlePool[riddleDay%riddlePool.length];const riddleText=document.getElementById("brainRiddleText"),riddleAnswer=document.getElementById("brainRiddleAnswer"),riddleButton=document.getElementById("brainRiddleButton");if(riddleText)riddleText.textContent=riddle.q;if(riddleButton)riddleButton.addEventListener("click",()=>{riddleAnswer.textContent="💡 الحل: "+riddle.a;riddleAnswer.classList.add("open");riddleButton.textContent="أحسنت التفكير!";riddleButton.disabled=true;});
 function renderBadges(points){const host=document.getElementById("achievementBadges");if(!host)return;const items=[{icon:"🌱",name:"بداية الرحلة",min:0},{icon:"📘",name:"طالب مجتهد",min:100},{icon:"🏅",name:"صاحب إنجاز",min:250},{icon:"⭐",name:"نجم التفوق",min:500}];host.replaceChildren();items.forEach(item=>{const card=document.createElement("div");card.className="achievement-badge"+(points>=item.min?" unlocked":"");const icon=document.createElement("strong"),label=document.createElement("span");icon.textContent=item.icon;label.textContent=item.name;card.append(icon,label);host.appendChild(card);});}
 onAuthStateChanged(auth,async user=>{
