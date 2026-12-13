@@ -167,10 +167,19 @@ body{background-color:#edf3fb;background-image:linear-gradient(135deg,#071a35a8,
 .chat-header h2{font-size:20px}
 .status{line-height:1.8}
 #messages{height:min(58vh,560px);min-height:340px;padding:18px;background-color:#f1f6fc;background-size:cover;background-position:center}
+.room-welcome{display:flex;align-items:flex-start;gap:12px;padding:15px 18px;margin:12px 0;border-radius:16px;background:linear-gradient(120deg,#fff8e8,#fff);border:1px solid #f0dfb8;box-shadow:0 6px 18px #7c5a1510}
+.welcome-mark{display:grid;place-items:center;flex:0 0 34px;height:34px;border-radius:11px;background:#f3dfb2;color:#8b6725;font-size:19px}
+.room-welcome strong{display:block;color:#173b70;font-size:14px}
+.room-welcome p{margin:3px 0 0;color:#64748b;font-size:12px;line-height:1.8}
 .message{padding:12px 15px;border-radius:17px;line-height:1.8;max-width:min(82%,560px);box-shadow:0 5px 16px #17365b12}
 .message.student{background:#e2efff;border:1px solid #cfe2fb;border-bottom-right-radius:5px}
 .message.admin{background:#fff;border:1px solid #e7edf5;border-bottom-left-radius:5px}
 .message-time{font-size:10px;color:#74839a}
+.message-footer{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:7px}
+.message-actions{display:flex;gap:5px}
+.message-action{padding:4px 9px;border-radius:8px;background:#edf3fb;color:#24527f;font:700 10px Cairo,sans-serif}
+.message-action.delete{background:#fff0f0;color:#b42318}
+.message-action:hover{filter:brightness(.97)}
 .support-intro{display:flex;align-items:center;gap:10px;padding:13px 20px;background:#f8fbff;border-bottom:1px solid #e9eff7}
 .support-intro div{display:grid;gap:1px;flex:1}
 .support-intro strong{font-size:13px;color:#173b70}
@@ -187,7 +196,7 @@ body{background-color:#edf3fb;background-image:linear-gradient(135deg,#071a35a8,
 #chatStatus{padding:0 18px 12px}
 #emojiPanel{margin:8px 16px}
 input:focus,select:focus{outline:3px solid #2563eb20;border-color:#4c83d6}
-@media(max-width:550px){#messages{height:55vh;min-height:300px;padding:12px}.support-lock{display:none}.chat-header{padding:16px}.message{max-width:92%}.quick-prompts{padding-inline:12px}.composer{padding:10px 12px 15px}}
+@media(max-width:550px){#messages{height:55vh;min-height:300px;padding:12px}.support-lock{display:none}.chat-header{padding:16px}.message{max-width:92%}.quick-prompts{padding-inline:12px}.composer{padding:10px 12px 15px}.room-welcome{padding:12px}.message-footer{align-items:flex-start;flex-wrap:wrap}}
 </style>
 </head>
 
@@ -237,6 +246,11 @@ input:focus,select:focus{outline:3px solid #2563eb20;border-color:#4c83d6}
       </div>
     </div>
 
+    <div class="room-welcome" role="status">
+      <span class="welcome-mark">✦</span>
+      <div><strong>مرحبًا بكم في غرفة الإدارة 🌟</strong>
+      <p>المدير عمر يرحّب بكم، ويتمنى لكم يومًا سعيدًا مليئًا بالنجاح والتوفيق. نحن هنا لمساعدتكم دائمًا.</p></div>
+    </div>
     <div class="support-intro">
       <span class="support-online-dot"></span>
       <div><strong>الدعم المباشر</strong><small>اكتب رسالتك وسنرد عليك عند مراجعة الإدارة للرسائل.</small></div>
@@ -298,7 +312,7 @@ input:focus,select:focus{outline:3px solid #2563eb20;border-color:#4c83d6}
 <script type="module">
 import { auth, db } from "./firebase.js";
 import { createUserWithEmailAndPassword, signInWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js";
-import { doc, getDoc, setDoc, collection, addDoc, query, orderBy, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
+import { doc, getDoc, setDoc, collection, addDoc, query, orderBy, onSnapshot, serverTimestamp, updateDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
 let student=null,stopMessages=null,firstMessagesSnapshot=true;
 function showRegisterError(message){const box=document.getElementById("registerStatus");box.textContent=message;box.classList.remove("hidden");}
 window.startChat=async function(){
@@ -426,7 +440,26 @@ function startMessagesListener(){
 
       }
 
-      message.appendChild(time);
+      const footer = document.createElement("div");
+      footer.className = "message-footer";
+      footer.appendChild(time);
+      if(data.sender === "student" && student && item.id){
+        const actions = document.createElement("div");
+        actions.className = "message-actions";
+        const editButton = document.createElement("button");
+        editButton.type = "button";
+        editButton.className = "message-action";
+        editButton.textContent = "تعديل";
+        editButton.onclick = () => editOwnMessage(item.id, data.text || "");
+        const deleteButton = document.createElement("button");
+        deleteButton.type = "button";
+        deleteButton.className = "message-action delete";
+        deleteButton.textContent = "حذف";
+        deleteButton.onclick = () => deleteOwnMessage(item.id);
+        actions.append(editButton, deleteButton);
+        footer.appendChild(actions);
+      }
+      message.appendChild(footer);
       box.appendChild(message);
 
     });
@@ -476,6 +509,38 @@ window.attachmentNotice = function(){
 
 };
 
+
+// تعديل أو حذف رسائل الطالب نفسه فقط.
+window.editOwnMessage = async function(messageId, oldText){
+  if(!student || !messageId) return;
+  const nextText = prompt("عدّل رسالتك:", oldText);
+  if(nextText === null) return;
+  const cleanText = nextText.trim();
+  if(!cleanText){ alert("لا يمكن حفظ رسالة فارغة."); return; }
+  if(cleanText.length > 2000){ alert("الرسالة طويلة جدًا. الحد الأقصى 2000 حرف."); return; }
+  if(cleanText === oldText) return;
+  try{
+    await updateDoc(doc(db,"supportChats",student.uid,"messages",messageId),{
+      text:cleanText, editedAt:serverTimestamp()
+    });
+    document.getElementById("chatStatus").textContent = "تم تعديل رسالتك.";
+  }catch(error){
+    console.error("Edit own message:",error);
+    document.getElementById("chatStatus").textContent = "لم نتمكن من تعديل الرسالة. تأكد من تحديث قواعد Firestore للسماح بتعديل رسائل الطالب نفسه.";
+  }
+};
+
+window.deleteOwnMessage = async function(messageId){
+  if(!student || !messageId) return;
+  if(!confirm("هل تريد حذف هذه الرسالة؟ لا يمكن التراجع عن الحذف.")) return;
+  try{
+    await deleteDoc(doc(db,"supportChats",student.uid,"messages",messageId));
+    document.getElementById("chatStatus").textContent = "تم حذف رسالتك.";
+  }catch(error){
+    console.error("Delete own message:",error);
+    document.getElementById("chatStatus").textContent = "لم نتمكن من حذف الرسالة. تأكد من تحديث قواعد Firestore للسماح بحذف رسائل الطالب نفسه.";
+  }
+};
 
 // إرسال الرسائل النصية فقط
 window.quickMessage = function(value){
