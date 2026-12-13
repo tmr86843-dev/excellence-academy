@@ -486,7 +486,7 @@ footer{background:linear-gradient(120deg,#081a34,#123d70);border-top:1px solid #
 .weekly-surprise p,.achievement-wall p{margin:0;line-height:1.9;color:#52627a}
 .weekly-surprise button{flex:0 0 auto;background:linear-gradient(120deg,#f3d48f,#d5a94e);color:#102b50;font-weight:800}
 .surprise-reveal{display:none;margin-top:12px;padding:12px;border-radius:12px;background:#fff7df;border:1px dashed #d5a94e;font-weight:700;line-height:1.9}
-.surprise-reveal.open{display:block}
+.surprise-reveal.open{display:block}.surprise-reveal h3{margin:2px 0 10px;color:#153d6b;font-size:18px}.surprise-reveal p{margin:8px 0;line-height:2;color:#40536c}.story-answer-button{margin-top:8px;padding:9px 16px;border-radius:10px;background:linear-gradient(120deg,#1d4ed8,#2563eb);color:#fff;font-weight:800}.story-answer{padding:10px 12px;border-radius:10px;background:#e8f4ff;border-right:4px solid #2563eb;font-weight:700}.story-answer[hidden]{display:none}
 .badge-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:14px}
 .achievement-badge{padding:14px 8px;text-align:center;border-radius:15px;border:1px solid #dce5f2;background:#fff;color:#718096;opacity:.58}
 .achievement-badge.unlocked{opacity:1;border-color:#e4c47e;background:linear-gradient(145deg,#fffdf6,#fff);color:#173b70;box-shadow:0 6px 18px #d9b66f22}
@@ -522,7 +522,7 @@ footer{background:linear-gradient(120deg,#081a34,#123d70);border-top:1px solid #
 
 <div id="welcome-note" role="dialog" aria-modal="true" aria-labelledby="welcome-title">
   <div class="welcome-card">
-    <div class="welcome-icon">🎓✨</div>
+    <div class="welcome-icon">😄🌟</div>
     <h2 id="welcome-title">لقد جئت إلى المكان الصحيح!</h2>
     <p>هنا ستجد كل ما تريد من علم ومعرفة، ودروس تساعدك على التعلم والتفوق.</p>
     <p>وإذا لم تعثر على ما تبحث عنه، يمكنك التواصل مع مدير المنصة ليساعدك.</p>
@@ -610,7 +610,7 @@ footer{background:linear-gradient(120deg,#081a34,#123d70);border-top:1px solid #
 </section>
 
 <section class="daily-mission" aria-label="مهمة اليوم"><div><h2>🎯 مهمة التفوق اليومية</h2><p id="dailyMissionText">ابدأ تحدي اليوم واختبر معلوماتك، وكل محاولة تقرّبك من هدفك.</p></div><button type="button" id="dailyMissionButton">ابدأ التحدي</button></section>
-<section class="weekly-surprise" aria-label="المفاجأة الأسبوعية"><div><div class="motivation-mark">🎁 مفاجأة التفوق الأسبوعية</div><h2>كل أسبوع فرصة جديدة!</h2><p>افتح مفاجأتك الأسبوعية واكتشف رسالة تشجيع ومهمة إضافية.</p><div class="surprise-reveal" id="weeklySurpriseReveal" aria-live="polite"></div></div><button type="button" id="weeklySurpriseButton">افتح مفاجأتك</button></section>
+<section class="weekly-surprise" aria-label="حكاية عالم ومفاجأة التفوق"><div><div class="motivation-mark">🎁 مفاجأة التفوق الأسبوعية</div><h2>حكاية عالم تغيّر بها العالم!</h2><p>كل أسبوع حكاية قصيرة عن عالم أو عالمة، واكتشاف غيّر حياتنا، وسؤال صغير لاختبار ذكائك.</p><div class="surprise-reveal" id="weeklySurpriseReveal" aria-live="polite"></div></div><button type="button" id="weeklySurpriseButton">اكتشف حكاية الأسبوع</button></section>
 <section class="achievement-wall" aria-label="أوسمة الطلاب"><h2>🏅 أوسمة التفوق</h2><p>كل خطوة تعلم وإنجاز تقرّبك من وسام جديد. تُفتح الأوسمة وفق نقاط التحديات المسجلة على حسابك.</p><div class="badge-grid" id="achievementBadges"><div class="achievement-badge unlocked"><strong>🌱</strong><span>بداية الرحلة</span></div><div class="achievement-badge"><strong>📘</strong><span>طالب مجتهد</span></div><div class="achievement-badge"><strong>🏅</strong><span>صاحب إنجاز</span></div><div class="achievement-badge"><strong>⭐</strong><span>نجم التفوق</span></div></div></section>
 <section class="achievement-wall" aria-label="أبطال التفوق"><h2>🏆 حائط أبطال التفوق</h2><p>أعلى الطلاب نقاطًا في التحديات المسجلة على المنصة.</p><div class="champions-list" id="championsList"><div class="notification-empty">سجّل الدخول لعرض ترتيب الأبطال.</div></div></section>
 <h2 class="section-title" id="subjects">📚 الأقسام التعليمية</h2>
@@ -1306,17 +1306,29 @@ window.addEventListener("DOMContentLoaded", function () {
   const guestButton = document.getElementById("guestEnter");
   const authStatus = document.getElementById("authStatus");
   function showWelcomeAfterGate(access){
+    const title=document.getElementById("welcome-title");
+    const sign=welcome.querySelector(".welcome-sign");
+    const paragraphs=welcome.querySelectorAll(".welcome-card p");
+    const icon=welcome.querySelector(".welcome-icon");
     if(access && access.studentName){
-      const title=document.getElementById("welcome-title");
-      const sign=welcome.querySelector(".welcome-sign");
-      if(title) title.textContent="أهلًا بعودتك يا "+access.studentName+"!";
-      if(sign) sign.textContent="سعداء بوجودك مجددًا — واصل رحلتك نحو التفوق 🌟";
+      const name=access.studentName;
+      if(title) title.textContent="أهلًا يا "+name+"، نورت منصة التفوق! 😊";
+      if(paragraphs[0]) paragraphs[0].textContent="مكانك هنا يا "+name+"! اتعلم براحتك، واكتشف مهاراتك، وكل إنجاز صغير ليك يستحق الاحتفال.";
+      if(paragraphs[1]) paragraphs[1].textContent="ابدأ من القسم اللي بتحبه، ولو احتجت مساعدة هتلاقي طريق التواصل مع الإدارة قدامك.";
+      if(sign) sign.textContent="ابتسامتك بداية يوم جميل… وإحنا مستنيين نشوف إنجازك 🌟";
+      if(icon) icon.textContent="😄🎓";
+    }else{
+      if(title) title.textContent="لقد جئت إلى المكان الصحيح!";
+      if(paragraphs[0]) paragraphs[0].textContent="هنا ستجد كل ما تريد من علم ومعرفة، ودروس تساعدك على التعلم والتفوق.";
+      if(paragraphs[1]) paragraphs[1].textContent="وإذا لم تعثر على ما تبحث عنه، يمكنك التواصل مع مدير المنصة ليساعدك.";
+      if(sign) sign.textContent="يسعدنا دخولك، أهلًا بك في عالمنا الخاص 😄";
+      if(icon) icon.textContent="😄🌟";
     }
     gate.classList.remove("show");
     welcome.style.display = "flex";
     requestAnimationFrame(function(){ welcome.classList.add("show"); });
     if (welcomeAutoCloseTimer) window.clearTimeout(welcomeAutoCloseTimer);
-    welcomeAutoCloseTimer = window.setTimeout(closeWelcome, 7000);
+    welcomeAutoCloseTimer = window.setTimeout(closeWelcome, 8500);
   }
   guestButton.addEventListener("click", function(){
     localStorage.setItem("academyGuestMode","yes");
@@ -1385,15 +1397,30 @@ missionButton?.addEventListener("click",()=>{window.location.href="excellence-ce
 import {auth,db} from "./firebase.js";
 import {onAuthStateChanged} from "https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js";
 import {collection,getDocs,query,orderBy,limit} from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
-const surpriseMessages=[
-"رسالتك لهذا الأسبوع: لا تقارن بدايتك بمنتصف طريق شخص آخر. تقدّمك الصغير يستحق التقدير. مهمتك الإضافية: راجع درسًا واحدًا واكتب ثلاث فوائد تعلمتها.",
-"مفاجأتك: أنت أقرب لهدفك مما تظن. مهمتك الإضافية: حل خمسة أسئلة تدريبية وراجع الإجابات بهدوء.",
-"رسالة التفوق: الاستمرار أهم من السرعة. مهمتك الإضافية: علّم شخصًا معلومة جديدة تعلمتها هذا الأسبوع.",
-"هدية الأسبوع: خصص وقتًا لترتيب ملاحظاتك، ثم اختر موضوعًا واحدًا تريد إتقانه."
+const scientistStories=[
+{title:"ابن الهيثم… العالم الذي جعل الضوء سرًّا مفهومًا",story:"كان ابن الهيثم شغوفًا بفهم كيف نرى الأشياء. لم يكتفِ بالتخمين، بل أجرى تجارب على الضوء والرؤية وشرح أن الضوء ينتقل من الأجسام إلى العين. جمع أفكاره في كتاب المناظر، وأصبحت دراساته علامة مهمة في تاريخ علم البصريات.",fact:"من الأفكار المرتبطة بدراساته الغرفة المظلمة التي ساعدت العلماء على فهم تكوّن الصور.",question:"ما المجال العلمي الذي اشتهر به ابن الهيثم؟",answer:"علم البصريات ودراسة الضوء والرؤية."},
+{title:"الخوارزمي… خطوات صغيرة صنعت عالم البرمجة",story:"عاش محمد بن موسى الخوارزمي في العصر العباسي، وكتب أعمالًا مؤثرة في الحساب والجبر. ساعدت طريقته المنظمة في حل المسائل على انتشار التفكير الرياضي، وارتبطت كلمة Algorithm باسمه بعد انتقال اسمه إلى اللغات الأوروبية.",fact:"كلمة «الجبر» انتشرت عالميًا من عنوان أحد أشهر مؤلفاته.",question:"بماذا ارتبط اسم الخوارزمي في عالم الحاسوب؟",answer:"بكلمة Algorithm، أي الخوارزمية: خطوات مرتبة لحل مشكلة."},
+{title:"الجزري… مهندس جعل الآلات تتحرك",story:"كان بديع الزمان الجزري مهندسًا بارعًا عاش في القرن الثاني عشر. صمّم ساعات مائية وأجهزة ميكانيكية مبتكرة، وشرح تصميماته برسوم وتفاصيل دقيقة في كتابه عن الحيل الهندسية.",fact:"تُظهر تصميماته كيف يمكن تحويل فكرة بسيطة إلى آلة تؤدي حركة مفيدة.",question:"ما نوع الابتكارات التي اشتهر بها الجزري؟",answer:"الساعات المائية والأجهزة والآلات الميكانيكية."},
+{title:"ماري كوري… شغف بالعلم لا يتوقف",story:"كرّست ماري كوري سنوات طويلة لدراسة النشاط الإشعاعي، وتعاونت مع بيير كوري في أبحاث قادت إلى اكتشاف عنصري البولونيوم والراديوم. أصبحت أول امرأة تحصل على جائزة نوبل، وهي أول شخص يفوز بها في مجالين علميين مختلفين.",fact:"حصلت على نوبل في الفيزياء عام 1903، ثم الكيمياء عام 1911.",question:"في أي مجال علمي اشتهرت أبحاث ماري كوري؟",answer:"دراسة النشاط الإشعاعي."},
+{title:"أحمد زويل… مصري رأى حركة الذرات",story:"بدأ أحمد زويل رحلته العلمية في مصر، ثم واصل أبحاثه في الولايات المتحدة. طوّر مجال كيمياء الفيمتو الذي يدرس التفاعلات الكيميائية في أزمنة شديدة القِصر، فساعد العلماء على متابعة حركة الذرات والجزيئات أثناء التفاعل.",fact:"حصل على جائزة نوبل في الكيمياء عام 1999.",question:"ما المجال الذي نال عنه أحمد زويل جائزة نوبل؟",answer:"كيمياء الفيمتو ودراسة التفاعلات الكيميائية فائقة السرعة."},
+{title:"كاثرين جونسون… رياضيات ساعدت في رحلات الفضاء",story:"كانت كاثرين جونسون عالمة رياضيات أمريكية، واستخدمت الحسابات الدقيقة لمساعدة فرق الفضاء على فهم المسارات المدارية. أسهم عملها في دعم رحلات فضائية مبكرة، وأصبحت مثالًا على قوة الرياضيات والعمل الجماعي.",fact:"كانت دقة الحسابات الرياضية أساسية للتخطيط الآمن للرحلات الفضائية.",question:"ما العلم الذي استخدمته كاثرين جونسون في عملها؟",answer:"الرياضيات والحسابات المدارية."}
 ];
 function weekKey(date){const d=new Date(Date.UTC(date.getFullYear(),date.getMonth(),date.getDate()));const day=d.getUTCDay()||7;d.setUTCDate(d.getUTCDate()+4-day);const yearStart=new Date(Date.UTC(d.getUTCFullYear(),0,1));const week=Math.ceil((((d-yearStart)/86400000)+1)/7);return d.getUTCFullYear()+"-W"+week;}
 const surpriseButton=document.getElementById("weeklySurpriseButton"),surpriseReveal=document.getElementById("weeklySurpriseReveal"),surpriseKey="academyWeeklySurprise_"+weekKey(new Date());
-function revealSurprise(){const index=Math.abs([...surpriseKey].reduce((a,c)=>a+c.charCodeAt(0),0))%surpriseMessages.length;surpriseReveal.textContent=surpriseMessages[index];surpriseReveal.classList.add("open");surpriseButton.textContent="تم فتح مفاجأة هذا الأسبوع ✓";surpriseButton.disabled=true;try{localStorage.setItem(surpriseKey,"opened");}catch(e){}}
+function revealSurprise(){
+ const index=Math.abs([...surpriseKey].reduce((a,c)=>a+c.charCodeAt(0),0))%scientistStories.length;
+ const story=scientistStories[index];surpriseReveal.replaceChildren();
+ const heading=document.createElement("h3");heading.textContent="📚 "+story.title;
+ const body=document.createElement("p");body.textContent=story.story;
+ const fact=document.createElement("p");fact.textContent="✨ معلومة مدهشة: "+story.fact;
+ const question=document.createElement("p");question.textContent="🧠 سؤال المفاجأة: "+story.question;
+ const answerButton=document.createElement("button");answerButton.type="button";answerButton.className="story-answer-button";answerButton.textContent="اكشف الإجابة";
+ const answer=document.createElement("p");answer.className="story-answer";answer.hidden=true;answer.textContent="الإجابة: "+story.answer;
+ answerButton.addEventListener("click",()=>{answer.hidden=!answer.hidden;answerButton.textContent=answer.hidden?"اكشف الإجابة":"إخفاء الإجابة";});
+ surpriseReveal.append(heading,body,fact,question,answerButton,answer);
+ surpriseReveal.classList.add("open");surpriseButton.textContent="تم فتح حكاية هذا الأسبوع ✓";surpriseButton.disabled=true;
+ try{localStorage.setItem(surpriseKey,"opened");}catch(e){}
+}
 if(surpriseButton){surpriseButton.addEventListener("click",revealSurprise);try{if(localStorage.getItem(surpriseKey)==="opened")revealSurprise();}catch(e){}}
 function renderBadges(points){const host=document.getElementById("achievementBadges");if(!host)return;const items=[{icon:"🌱",name:"بداية الرحلة",min:0},{icon:"📘",name:"طالب مجتهد",min:100},{icon:"🏅",name:"صاحب إنجاز",min:250},{icon:"⭐",name:"نجم التفوق",min:500}];host.replaceChildren();items.forEach(item=>{const card=document.createElement("div");card.className="achievement-badge"+(points>=item.min?" unlocked":"");const icon=document.createElement("strong"),label=document.createElement("span");icon.textContent=item.icon;label.textContent=item.name;card.append(icon,label);host.appendChild(card);});}
 onAuthStateChanged(auth,async user=>{
