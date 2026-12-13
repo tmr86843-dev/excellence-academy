@@ -1225,7 +1225,12 @@ window.addEventListener("DOMContentLoaded", function () {
   const welcome = document.getElementById("welcome-note");
   const enter = document.getElementById("welcome-enter");
 
+  let welcomeAutoCloseTimer = null;
   function closeWelcome() {
+    if (welcomeAutoCloseTimer) {
+      window.clearTimeout(welcomeAutoCloseTimer);
+      welcomeAutoCloseTimer = null;
+    }
     welcome.classList.remove("show");
     window.setTimeout(function () { welcome.style.display = "none"; }, 450);
   }
@@ -1238,6 +1243,8 @@ window.addEventListener("DOMContentLoaded", function () {
     gate.classList.remove("show");
     welcome.style.display = "flex";
     requestAnimationFrame(function(){ welcome.classList.add("show"); });
+    if (welcomeAutoCloseTimer) window.clearTimeout(welcomeAutoCloseTimer);
+    welcomeAutoCloseTimer = window.setTimeout(closeWelcome, 20000);
   }
   guestButton.addEventListener("click", function(){
     localStorage.setItem("academyGuestMode","yes");
