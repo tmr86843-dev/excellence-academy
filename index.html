@@ -498,6 +498,16 @@ footer{background:linear-gradient(120deg,#081a34,#123d70);border-top:1px solid #
 @media(max-width:600px){.weekly-surprise{align-items:stretch;flex-direction:column;margin:16px 12px}.weekly-surprise button{width:100%}.achievement-wall{margin:16px 12px}.badge-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(prefers-reduced-motion:reduce){#intro,#intro:before,#intro:after,.intro-emblem{animation:none!important}#intro .intro-progress span{animation:none;width:100%}}
 
+
+/* ترحيب مرح ولمسات تفاعلية */
+#welcome-note .welcome-card{position:relative;overflow:hidden;border-radius:28px;background:radial-gradient(circle at 50% 0,#fff9e9 0,#fff 48%,#edf5ff 100%);box-shadow:0 24px 70px #0007,0 0 0 1px #e8c77f55;animation:welcomePop .55s cubic-bezier(.2,.8,.2,1) both}
+#welcome-note .welcome-icon{width:92px;height:92px;margin:0 auto 14px;display:grid;place-items:center;border-radius:50%;font-size:48px;background:linear-gradient(145deg,#fff4cf,#ffe3a0);border:3px solid #e9c77d;box-shadow:0 8px 25px #c99a3d35;animation:smileBounce 2.2s ease-in-out infinite}
+#welcome-note h2{font-size:clamp(21px,5vw,27px);line-height:1.6}
+#welcome-note .welcome-sign{display:inline-block;padding:8px 13px;border-radius:14px;background:#fff6df}
+@keyframes welcomePop{from{opacity:0;transform:translateY(16px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes smileBounce{0%,100%{transform:translateY(0) rotate(0)}30%{transform:translateY(-5px) rotate(-4deg)}60%{transform:translateY(0) rotate(4deg)}}
+@media(prefers-reduced-motion:reduce){#welcome-note .welcome-card,#welcome-note .welcome-icon{animation:none}}
+
 </style>
 </head>
 
@@ -610,7 +620,8 @@ footer{background:linear-gradient(120deg,#081a34,#123d70);border-top:1px solid #
 </section>
 
 <section class="daily-mission" aria-label="مهمة اليوم"><div><h2>🎯 مهمة التفوق اليومية</h2><p id="dailyMissionText">ابدأ تحدي اليوم واختبر معلوماتك، وكل محاولة تقرّبك من هدفك.</p></div><button type="button" id="dailyMissionButton">ابدأ التحدي</button></section>
-<section class="weekly-surprise" aria-label="حكاية عالم ومفاجأة التفوق"><div><div class="motivation-mark">🎁 مفاجأة التفوق الأسبوعية</div><h2>حكاية عالم تغيّر بها العالم!</h2><p>كل أسبوع حكاية قصيرة عن عالم أو عالمة، واكتشاف غيّر حياتنا، وسؤال صغير لاختبار ذكائك.</p><div class="surprise-reveal" id="weeklySurpriseReveal" aria-live="polite"></div></div><button type="button" id="weeklySurpriseButton">اكتشف حكاية الأسبوع</button></section>
+<section class="weekly-surprise" aria-label="حكاية عالم ومفاجأة التفوق"><div><div class="motivation-mark">🎁 مفاجأة التفوق الأسبوعية</div><h2>حكاية جديدة كل يومين!</h2><p>كل يومين حكاية جديدة عن عالم أو عالمة، واكتشاف غيّر حياتنا، وسؤال صغير لاختبار ذكائك.</p><div class="surprise-reveal" id="weeklySurpriseReveal" aria-live="polite"></div></div><button type="button" id="weeklySurpriseButton">افتح حكاية اليومين</button></section>
+<section class="weekly-surprise brain-challenge" aria-label="لغز التفوق"><div><div class="motivation-mark">🧩 تحدي الذكاء السريع</div><h2>لغز صغير… وفكرة كبيرة!</h2><p id="brainRiddleText">فكر في اللغز قبل كشف الإجابة.</p><div class="surprise-reveal" id="brainRiddleAnswer" aria-live="polite"></div></div><button type="button" id="brainRiddleButton">اكشف الحل</button></section>
 <section class="achievement-wall" aria-label="أوسمة الطلاب"><h2>🏅 أوسمة التفوق</h2><p>كل خطوة تعلم وإنجاز تقرّبك من وسام جديد. تُفتح الأوسمة وفق نقاط التحديات المسجلة على حسابك.</p><div class="badge-grid" id="achievementBadges"><div class="achievement-badge unlocked"><strong>🌱</strong><span>بداية الرحلة</span></div><div class="achievement-badge"><strong>📘</strong><span>طالب مجتهد</span></div><div class="achievement-badge"><strong>🏅</strong><span>صاحب إنجاز</span></div><div class="achievement-badge"><strong>⭐</strong><span>نجم التفوق</span></div></div></section>
 <section class="achievement-wall" aria-label="أبطال التفوق"><h2>🏆 حائط أبطال التفوق</h2><p>أعلى الطلاب نقاطًا في التحديات المسجلة على المنصة.</p><div class="champions-list" id="championsList"><div class="notification-empty">سجّل الدخول لعرض ترتيب الأبطال.</div></div></section>
 <h2 class="section-title" id="subjects">📚 الأقسام التعليمية</h2>
@@ -1404,11 +1415,22 @@ const scientistStories=[
 {title:"ماري كوري… شغف بالعلم لا يتوقف",story:"كرّست ماري كوري سنوات طويلة لدراسة النشاط الإشعاعي، وتعاونت مع بيير كوري في أبحاث قادت إلى اكتشاف عنصري البولونيوم والراديوم. أصبحت أول امرأة تحصل على جائزة نوبل، وهي أول شخص يفوز بها في مجالين علميين مختلفين.",fact:"حصلت على نوبل في الفيزياء عام 1903، ثم الكيمياء عام 1911.",question:"في أي مجال علمي اشتهرت أبحاث ماري كوري؟",answer:"دراسة النشاط الإشعاعي."},
 {title:"أحمد زويل… مصري رأى حركة الذرات",story:"بدأ أحمد زويل رحلته العلمية في مصر، ثم واصل أبحاثه في الولايات المتحدة. طوّر مجال كيمياء الفيمتو الذي يدرس التفاعلات الكيميائية في أزمنة شديدة القِصر، فساعد العلماء على متابعة حركة الذرات والجزيئات أثناء التفاعل.",fact:"حصل على جائزة نوبل في الكيمياء عام 1999.",question:"ما المجال الذي نال عنه أحمد زويل جائزة نوبل؟",answer:"كيمياء الفيمتو ودراسة التفاعلات الكيميائية فائقة السرعة."},
 {title:"كاثرين جونسون… رياضيات ساعدت في رحلات الفضاء",story:"كانت كاثرين جونسون عالمة رياضيات أمريكية، واستخدمت الحسابات الدقيقة لمساعدة فرق الفضاء على فهم المسارات المدارية. أسهم عملها في دعم رحلات فضائية مبكرة، وأصبحت مثالًا على قوة الرياضيات والعمل الجماعي.",fact:"كانت دقة الحسابات الرياضية أساسية للتخطيط الآمن للرحلات الفضائية.",question:"ما العلم الذي استخدمته كاثرين جونسون في عملها؟",answer:"الرياضيات والحسابات المدارية."}
+,{title:"عباس بن فرناس… حلم الطيران",story:"اهتم عباس بن فرناس بفهم حركة الطيور والهواء، وصنع تجربة مبكرة لدراسة الطيران. تبقى قصته مثالًا على الفضول والتجربة والتعلم من النتائج.",fact:"التجربة العلمية لا تنجح دائمًا من أول مرة؛ المهم أن نتعلم ونحسن الفكرة.",question:"ما الدرس الأهم من قصته؟",answer:"الفضول والتجربة والتعلم من النتائج."},
+{title:"ابن سينا… طبيب موسوعي",story:"جمع ابن سينا بين دراسة الطب والفلسفة والعلوم، وكتب كتاب القانون في الطب الذي ظل مرجعًا مهمًا في تاريخ الطب لقرون.",fact:"تُرجم كتاب القانون في الطب إلى لغات عديدة.",question:"ما أشهر كتاب طبي ارتبط بابن سينا؟",answer:"كتاب القانون في الطب."},
+{title:"نيوتن… سر الجاذبية",story:"درس إسحاق نيوتن الحركة والجاذبية، وساعدت أفكاره في صياغة قوانين تفسر حركة الأجسام على الأرض وفي السماء.",fact:"قوانين نيوتن للحركة أساس مهم في الميكانيكا الكلاسيكية.",question:"ما القوة التي اشتهر نيوتن بدراستها؟",answer:"قوة الجاذبية."},
+{title:"أينشتاين… خيال يشرح الكون",story:"طوّر ألبرت أينشتاين النظرية النسبية، التي غيّرت فهم العلماء للزمان والمكان والجاذبية.",fact:"العلاقة E=mc² تربط بين الكتلة والطاقة.",question:"ما النظرية التي اشتهر بها أينشتاين؟",answer:"النظرية النسبية."},
+{title:"سميرة موسى… العلم لخدمة الإنسان",story:"كانت سميرة موسى عالمة مصرية متخصصة في الفيزياء النووية، وآمنت بأهمية توظيف العلم لخدمة المجتمع وإتاحة المعرفة.",fact:"كانت من أوائل العالمات المصريات المتخصصات في الفيزياء النووية.",question:"في أي مجال تخصصت؟",answer:"الفيزياء النووية."},
+{title:"جابر بن حيان… قوة التجربة",story:"ارتبط اسم جابر بن حيان بتاريخ الكيمياء، وتناولت المؤلفات المنسوبة إليه المواد والتجارب والعمليات الكيميائية.",fact:"التجربة والتوثيق من أهم أسس العمل العلمي.",question:"ما العادة العلمية التي تبرزها قصته؟",answer:"الملاحظة الدقيقة وتدوين التجارب."},
+{title:"روزاليند فرانكلين… صورة كشفت سرًا",story:"أسهمت أبحاث روزاليند فرانكلين باستخدام حيود الأشعة السينية في فهم البنية الحلزونية للحمض النووي DNA.",fact:"تُعرف إحدى صورها الشهيرة باسم الصورة 51.",question:"ما الجزيء الذي ساعدت أبحاثها في فهم بنيته؟",answer:"الحمض النووي DNA."},
+{title:"تيم برنرز لي… الويب يربط العالم",story:"طوّر تيم برنرز لي شبكة الويب العالمية لتسهيل مشاركة المعلومات والربط بين الوثائق عبر الإنترنت.",fact:"الويب خدمة تعمل عبر الإنترنت، وليس هو الإنترنت كله.",question:"ما الفكرة الأساسية للويب؟",answer:"ربط المعلومات والوثائق ومشاركتها."},
+{title:"فاروق الباز… قراءة الأرض من الفضاء",story:"شارك فاروق الباز في أبحاث علوم القمر والاستشعار عن بعد، وساعدت خبرته في دراسة تضاريس الأرض والصحراء بالصور والبيانات الفضائية.",fact:"الاستشعار عن بعد يتيح دراسة أماكن واسعة دون الوجود فيها مباشرة.",question:"ما التقنية التي تساعد على دراسة الأرض من بعيد؟",answer:"الاستشعار عن بعد والصور الفضائية."},
+{title:"آدا لوفلايس… أفكار مبكرة عن البرمجة",story:"كتبت آدا لوفلايس ملاحظات عن الآلة التحليلية، ووصفت طريقة لتنفيذ سلسلة من العمليات الحسابية؛ لذلك تُذكر في تاريخ البرمجة.",fact:"تُعد ملاحظاتها من أقدم الأوصاف المنشورة لخوارزمية مخصصة لآلة حوسبة.",question:"بأي مجال ارتبط اسم آدا؟",answer:"تاريخ البرمجة والحوسبة."}
+
 ];
-function weekKey(date){const d=new Date(Date.UTC(date.getFullYear(),date.getMonth(),date.getDate()));const day=d.getUTCDay()||7;d.setUTCDate(d.getUTCDate()+4-day);const yearStart=new Date(Date.UTC(d.getUTCFullYear(),0,1));const week=Math.ceil((((d-yearStart)/86400000)+1)/7);return d.getUTCFullYear()+"-W"+week;}
-const surpriseButton=document.getElementById("weeklySurpriseButton"),surpriseReveal=document.getElementById("weeklySurpriseReveal"),surpriseKey="academyWeeklySurprise_"+weekKey(new Date());
+function storyCycleKey(date){return Math.floor(Date.UTC(date.getFullYear(),date.getMonth(),date.getDate())/86400000/2);}
+const surpriseButton=document.getElementById("weeklySurpriseButton"),surpriseReveal=document.getElementById("weeklySurpriseReveal"),surpriseKey="academyStoryCycle_"+storyCycleKey(new Date());
 function revealSurprise(){
- const index=Math.abs([...surpriseKey].reduce((a,c)=>a+c.charCodeAt(0),0))%scientistStories.length;
+ const index=Math.abs(storyCycleKey(new Date()))%scientistStories.length;
  const story=scientistStories[index];surpriseReveal.replaceChildren();
  const heading=document.createElement("h3");heading.textContent="📚 "+story.title;
  const body=document.createElement("p");body.textContent=story.story;
@@ -1418,10 +1440,11 @@ function revealSurprise(){
  const answer=document.createElement("p");answer.className="story-answer";answer.hidden=true;answer.textContent="الإجابة: "+story.answer;
  answerButton.addEventListener("click",()=>{answer.hidden=!answer.hidden;answerButton.textContent=answer.hidden?"اكشف الإجابة":"إخفاء الإجابة";});
  surpriseReveal.append(heading,body,fact,question,answerButton,answer);
- surpriseReveal.classList.add("open");surpriseButton.textContent="تم فتح حكاية هذا الأسبوع ✓";surpriseButton.disabled=true;
+ surpriseReveal.classList.add("open");surpriseButton.textContent="تم فتح حكاية اليومين ✓";surpriseButton.disabled=true;
  try{localStorage.setItem(surpriseKey,"opened");}catch(e){}
 }
 if(surpriseButton){surpriseButton.addEventListener("click",revealSurprise);try{if(localStorage.getItem(surpriseKey)==="opened")revealSurprise();}catch(e){}}
+const riddlePool=[{q:"شيء كلما أخذت منه كبر، ما هو؟",a:"الحفرة."},{q:"له أسنان ولا يعض، ما هو؟",a:"المشط."},{q:"ما العدد التالي: 2، 4، 8، 16، ؟",a:"32؛ كل عدد يساوي ضعف السابق."},{q:"كم شهرًا في السنة يحتوي على 28 يومًا؟",a:"كل شهور السنة."},{q:"ما الشيء الذي يكتب ولا يقرأ؟",a:"القلم."},{q:"عدد إذا ضربته في نفسه كان الناتج 49، ما هو؟",a:"7 أو -7، وإذا قصدنا عددًا موجبًا فهو 7."}];const riddleDay=Math.floor(Date.now()/86400000),riddle=riddlePool[riddleDay%riddlePool.length];const riddleText=document.getElementById("brainRiddleText"),riddleAnswer=document.getElementById("brainRiddleAnswer"),riddleButton=document.getElementById("brainRiddleButton");if(riddleText)riddleText.textContent=riddle.q;if(riddleButton)riddleButton.addEventListener("click",()=>{riddleAnswer.textContent="💡 الحل: "+riddle.a;riddleAnswer.classList.add("open");riddleButton.textContent="أحسنت التفكير!";riddleButton.disabled=true;});
 function renderBadges(points){const host=document.getElementById("achievementBadges");if(!host)return;const items=[{icon:"🌱",name:"بداية الرحلة",min:0},{icon:"📘",name:"طالب مجتهد",min:100},{icon:"🏅",name:"صاحب إنجاز",min:250},{icon:"⭐",name:"نجم التفوق",min:500}];host.replaceChildren();items.forEach(item=>{const card=document.createElement("div");card.className="achievement-badge"+(points>=item.min?" unlocked":"");const icon=document.createElement("strong"),label=document.createElement("span");icon.textContent=item.icon;label.textContent=item.name;card.append(icon,label);host.appendChild(card);});}
 onAuthStateChanged(auth,async user=>{
  const host=document.getElementById("championsList");
