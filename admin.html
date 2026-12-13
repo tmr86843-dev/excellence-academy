@@ -120,6 +120,28 @@ button:disabled{opacity:.5;cursor:not-allowed}
   .students-list{max-height:220px}
   .container{padding:10px}
 }
+
+.admin-shortcuts{display:flex;flex-wrap:wrap;gap:8px;margin:15px 0}
+.admin-shortcuts a{display:inline-flex;align-items:center;padding:8px 12px;border-radius:10px;background:#eef4fc;color:#174b80;text-decoration:none;font-size:12px;font-weight:700;border:1px solid #dce7f4}
+.support-workspace{border:1px solid #d8e5f4;box-shadow:0 14px 34px #0b2b5018}
+.support-heading{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;padding-bottom:15px;margin-bottom:14px;border-bottom:1px solid #e8eef6}
+.support-heading h2{margin:3px 0 4px;font-size:22px}
+.support-heading p{margin:0}
+.support-kicker{font-size:10px;letter-spacing:1.5px;color:#b18a43;font-weight:800}
+.chat-layout{grid-template-columns:minmax(220px,285px) minmax(0,1fr);align-items:stretch}
+.students-list{max-height:560px;padding:5px;background:#f7faff;border:1px solid #e5edf7;border-radius:14px}
+.student-search{margin:8px 0 10px;background:#f8fbff}
+.student-item{background:white;border-color:#e4ebf4;border-radius:12px;transition:.18s ease}
+.student-item:hover{background:#eef5ff;transform:translateY(-1px)}
+.chat-box{min-height:380px;max-height:560px;border:1px solid #e2eaf4;border-radius:15px;padding:16px}
+.chat-message{padding:11px 14px;border-radius:15px;line-height:1.8;box-shadow:0 4px 12px #16365b0c}
+.student-message{border:1px solid #d3e4fa;border-bottom-right-radius:5px}
+.admin-message{border:1px solid #d7ecdf;border-bottom-left-radius:5px}
+.chat-send input{border-radius:12px}
+.chat-send button{border-radius:12px;min-width:85px}
+.tracking-workspace{border:1px solid #e4eaf2;background:linear-gradient(145deg,#fff,#f8fbff)}
+.tracking-workspace h3{color:#174b80}
+@media(max-width:700px){.chat-layout{grid-template-columns:1fr}.students-list{max-height:230px}.chat-box{min-height:320px;max-height:55vh}.support-heading{align-items:flex-start}}
 </style>
 </head>
 
@@ -153,9 +175,14 @@ button:disabled{opacity:.5;cursor:not-allowed}
     <div class="card">
       <h2>مرحبًا بك في لوحة الإدارة</h2>
       <p class="status" id="roleWelcome">جارٍ التحقق من الصلاحيات...</p>
+      <div class="admin-shortcuts">
+        <a href="#studentSupportSection">💬 مركز المحادثات والدعم</a>
+        <a href="#studentTrackingSection">📊 متابعة التصفح والدرجات</a>
+        <a href="#subjectsSection">📚 إدارة المواد</a>
+      </div>
       <button class="danger" onclick="adminLogout()">تسجيل الخروج</button>
     </div><!-- إدارة المواد -->
-    <section class="card">
+    <section class="card" id="subjectsSection">
       <h2>إدارة المواد</h2>
 
       <label>اسم المادة الجديدة</label>
@@ -201,15 +228,19 @@ button:disabled{opacity:.5;cursor:not-allowed}
       <div id="lessonsList">جارٍ تحميل الدروس...</div>
     </section>
 
-    <!-- رسائل الطلاب -->
-    <section class="card" id="studentSupportSection">
-      <h2>متابعة الطلاب والتواصل مع الإدارة</h2>
-      <p class="status">اختر طالبًا لعرض الدروس التي فتحها والاختبارات التي حلها ودرجاته، بالإضافة إلى محادثته.</p>
+    <!-- مساحة مستقلة للمحادثات والدعم -->
+    <section class="card support-workspace" id="studentSupportSection">
+      <div class="support-heading">
+        <div><span class="support-kicker">STUDENT CARE</span><h2>مركز المحادثات والدعم</h2>
+        <p class="status">كل محادثات الطلاب في مكان واحد. اختر طالبًا لفتح محادثته والرد عليه مباشرة.</p></div>
+        <button type="button" class="secondary" onclick="enableAdminNotifications()">🔔 تفعيل إشعارات الطلاب</button>
+      </div>
 
       <div class="chat-layout">
 
         <div>
-          <h3>قائمة الطلاب</h3>
+          <h3>الطلاب والمحادثات</h3>
+          <input id="studentSearch" class="student-search" type="search" placeholder="ابحث باسم الطالب...">
           <div id="studentsList" class="students-list">
             جارٍ تحميل الطلاب...
           </div>
@@ -225,7 +256,6 @@ button:disabled{opacity:.5;cursor:not-allowed}
               <option value="purple">بنفسجي</option>
               <option value="cream">كريمي</option>
             </select>
-            <button type="button" class="secondary" onclick="enableAdminNotifications()">🔔 تفعيل إشعارات الطلاب</button>
           </div>
           <div id="chatMessages" class="chat-box">
             <p class="status">لم يتم اختيار محادثة بعد.</p>
@@ -239,15 +269,17 @@ button:disabled{opacity:.5;cursor:not-allowed}
 
       </div>
 
-      <div class="card" style="margin-top:18px">
-        <h3>سجل الطالب: التصفح والامتحانات والدرجات</h3>
+    </section>
+
+    <!-- سجل التصفح منفصل عن صندوق المحادثات -->
+    <section class="card tracking-workspace" id="studentTrackingSection">
+        <h3>📊 سجل الطالب: التصفح والامتحانات والدرجات</h3>
         <p id="trackingStatus" class="status">اختر طالبًا من القائمة لعرض سجله.</p>
         <button type="button" class="secondary" onclick="refreshStudentTracking()">تحديث سجل الطالب</button>
         <h4>الدروس والأنشطة</h4>
         <div id="studentActivityList"></div>
         <h4>الامتحانات والدرجات</h4>
         <div id="studentExamList"></div>
-      </div>
     </section>
 
   </main>
@@ -814,6 +846,13 @@ window.sendAdminReply = async function() {
     button.disabled = false;
   }
 };
+
+document.getElementById("studentSearch")?.addEventListener("input", (event) => {
+  const term = event.target.value.trim().toLocaleLowerCase("ar");
+  document.querySelectorAll("#studentsList .student-item").forEach((row) => {
+    row.style.display = row.textContent.toLocaleLowerCase("ar").includes(term) ? "" : "none";
+  });
+});
 
 document.getElementById("adminReply").addEventListener("keydown",(event) => {
   if (event.key === "Enter") {
