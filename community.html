@@ -197,7 +197,7 @@ body{background-color:#edf3fb;background-image:linear-gradient(135deg,#071a35a8,
 #emojiPanel{margin:8px 16px}
 input:focus,select:focus{outline:3px solid #2563eb20;border-color:#4c83d6}
 @media(max-width:550px){#messages{height:55vh;min-height:300px;padding:12px}.support-lock{display:none}.chat-header{padding:16px}.message{max-width:92%}.quick-prompts{padding-inline:12px}.composer{padding:10px 12px 15px}.room-welcome{padding:12px}.message-footer{align-items:flex-start;flex-wrap:wrap}}
-</style>
+\n.current-profile{display:flex;align-items:center;gap:8px;margin-bottom:8px;color:#173b70;font-size:12px;font-weight:800}.current-profile img{width:34px;height:34px;object-fit:cover;border-radius:50%;border:2px solid #e8c77f;background:#edf2f8}\n</style>
 </head>
 
 <body>
@@ -230,7 +230,7 @@ input:focus,select:focus{outline:3px solid #2563eb20;border-color:#4c83d6}
 
     <div class="chat-header">
       <div>
-        <h2>محادثة الإدارة</h2>
+        <div class="current-profile"><img id="currentProfilePhoto" src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/anonymous.png" alt="الصورة الشخصية"><span id="currentProfileName">الطالب</span></div>\n        <h2>محادثة الإدارة</h2>
         <div class="status">أنت تتواصل مباشرة مع إدارة الأكاديمية.</div>
       </div>
 
@@ -311,10 +311,22 @@ input:focus,select:focus{outline:3px solid #2563eb20;border-color:#4c83d6}
 
 <script type="module">
 import { auth, db } from "./firebase.js";
-import { createUserWithEmailAndPassword, signInWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js";
+import { createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, setPersistence, browserLocalPersistence, updateProfile } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js";
 import { doc, getDoc, setDoc, collection, addDoc, query, orderBy, onSnapshot, serverTimestamp, updateDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
-let student=null,stopMessages=null,firstMessagesSnapshot=true;
+let student=null,studentProfile={},stopMessages=null,firstMessagesSnapshot=true;
 function showRegisterError(message){const box=document.getElementById("registerStatus");box.textContent=message;box.classList.remove("hidden");}
+function enterChat(user,profile={}){
+ student=user;studentProfile=profile||{};
+ const displayName=studentProfile.displayName||user.displayName||localStorage.getItem("academyStudentName")||"طالب الأكاديمية";
+ document.getElementById("studentName").value=displayName;
+ document.getElementById("currentProfileName").textContent=displayName;
+ document.getElementById("currentProfilePhoto").src=studentProfile.photoURL||user.photoURL||"https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/anonymous.png";
+ localStorage.setItem("academyUid",user.uid);
+ localStorage.setItem("academyStudentName",displayName);
+ document.getElementById("registerArea").classList.add("hidden");
+ document.getElementById("chatArea").classList.remove("hidden");
+ startMessagesListener();
+}
 window.startChat=async function(){
  const name=document.getElementById("studentName").value.trim();
  const email=document.getElementById("studentEmail").value.trim().toLowerCase();
@@ -325,18 +337,19 @@ window.startChat=async function(){
  if(password.length<6){showRegisterError("كلمة المرور يجب ألا تقل عن 6 أحرف.");return;}
  button.disabled=true;button.textContent="جارٍ الدخول...";
  try{
-  try{student=(await createUserWithEmailAndPassword(auth,email,password)).user;}
-  catch(error){if(error.code==="auth/email-already-in-use")student=(await signInWithEmailAndPassword(auth,email,password)).user;else throw error;}
+  await setPersistence(auth,browserLocalPersistence);
+  try{
+   student=(await createUserWithEmailAndPassword(auth,email,password)).user;
+   await updateProfile(student,{displayName:name});
+  }catch(error){
+   if(error.code==="auth/email-already-in-use")student=(await signInWithEmailAndPassword(auth,email,password)).user;
+   else throw error;
+  }
   const ref=doc(db,"supportChats",student.uid),snap=await getDoc(ref);
   let profile;
   if(!snap.exists()){profile={ownerUid:student.uid,displayName:name,phone:"",createdAt:serverTimestamp()};await setDoc(ref,profile);}
   else profile=snap.data();
-  document.getElementById("studentName").value=profile.displayName||name;
-  localStorage.setItem("academyUid",student.uid);
-  localStorage.setItem("academyStudentName",profile.displayName||name);
-  document.getElementById("registerArea").classList.add("hidden");
-  document.getElementById("chatArea").classList.remove("hidden");
-  startMessagesListener();
+  enterChat(student,profile);
  }catch(error){
   console.error("Community email sign-in:",error);
   const messages={"auth/invalid-email":"البريد الإلكتروني غير صحيح.","auth/weak-password":"كلمة المرور ضعيفة؛ استخدم 6 أحرف على الأقل.","auth/invalid-credential":"البريد أو كلمة المرور غير صحيحة.","auth/wrong-password":"كلمة المرور غير صحيحة.","auth/user-not-found":"لا يوجد حساب بهذا البريد.","auth/too-many-requests":"محاولات كثيرة. انتظر قليلًا ثم حاول.","auth/network-request-failed":"تحقق من اتصال الإنترنت."};
@@ -344,6 +357,20 @@ window.startChat=async function(){
  }finally{button.disabled=false;button.textContent="إنشاء حساب أو الدخول";}
 };
 // الاستماع إلى الرسائل الجديدة والقديمة
+// استعادة جلسة الطالب تلقائيًا على نفس الجهاز دون طلب تسجيل الدخول كل مرة.
+onAuthStateChanged(auth,async(user)=>{
+ if(!user||user.isAnonymous)return;
+ try{
+  const snap=await getDoc(doc(db,"supportChats",user.uid));
+  const profile=snap.exists()?snap.data():{displayName:user.displayName||"طالب الأكاديمية"};
+  enterChat(user,profile);
+ }catch(error){
+  console.error("تعذر استعادة محادثة الطالب:",error);
+  document.getElementById("registerStatus").textContent="تعذر استعادة الحساب الآن. حدّث الصفحة أو سجّل الدخول مرة أخرى.";
+  document.getElementById("registerStatus").classList.remove("hidden");
+ }
+});
+
 function startMessagesListener(){
 
   if(stopMessages) stopMessages();
@@ -392,7 +419,7 @@ function startMessagesListener(){
       const sender = document.createElement("strong");
 
       sender.textContent =
-        data.sender === "admin" ? "إدارة الأكاديمية" : "أنت";
+        data.sender === "admin" ? "إدارة الأكاديمية" : (studentProfile.displayName || student.displayName || "أنت");
 
       message.appendChild(sender);
 
