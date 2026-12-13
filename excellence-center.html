@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#102b50"><title>مركز التميز - منصة التفوق</title>
+<link rel="icon" href="./academy-icon.svg">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Cairo,Tahoma,sans-serif;color:#17345d;background:linear-gradient(130deg,#071a35dc,#123d70c9),url("./academy-background(2).png") center/cover fixed;min-height:100vh}
+header{padding:18px clamp(14px,4vw,40px);background:#081b37ed;color:#fff;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;border-bottom:1px solid #e8c77f66}
+header h1{font-size:clamp(19px,4vw,27px);margin:0;color:#f2d59a}header p{margin:3px 0 0;color:#dbe7f8;font-size:12px}
+a.back{color:#fff;text-decoration:none;border:1px solid #e8c77f;padding:8px 13px;border-radius:10px;font-size:13px}
+main{width:min(1120px,94%);margin:22px auto 50px}
+.welcome,.panel{background:#ffffffF2;border:1px solid #ffffffb8;border-radius:19px;padding:20px;margin:14px 0;box-shadow:0 12px 30px #06152b30}
+.welcome{background:linear-gradient(120deg,#fff,#edf4ff)}.welcome h2{margin:0 0 6px;color:#123c70}.muted{color:#64748b;font-size:13px;line-height:1.9}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:15px}.stat{background:#edf4ff;border-radius:13px;padding:12px;text-align:center}.stat b{display:block;color:#175cd3;font-size:24px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.panel h2{margin:0 0 8px;color:#123c70;font-size:19px}.panel p{line-height:1.9}
+button,input,textarea{font:inherit}button{border:0;border-radius:10px;background:#175cd3;color:white;padding:10px 15px;font-weight:700;cursor:pointer}button:disabled{opacity:.55;cursor:not-allowed}
+input,textarea{width:100%;padding:11px;border:1px solid #d5deea;border-radius:10px;background:#fff;margin:6px 0 10px}textarea{min-height:85px;resize:vertical}
+.quiz-q{padding:12px;background:#f4f7fc;border-radius:12px;margin:10px 0}.quiz-q strong{display:block;margin-bottom:8px}.answers{display:grid;grid-template-columns:1fr 1fr;gap:7px}.answers button{background:#e8eef8;color:#17345d;text-align:right}.answers button.selected{background:#175cd3;color:white}.answers button.correct{background:#dcfce7;color:#166534}.answers button.wrong{background:#fee2e2;color:#991b1b}
+.pill{display:inline-block;background:#e8f0ff;color:#175cd3;border-radius:20px;padding:4px 10px;font-size:12px;font-weight:700}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+#posts{display:grid;gap:9px}.post{padding:12px;background:#f5f8fd;border:1px solid #e3eaf5;border-radius:12px}.post small{color:#64748b}
+.certificate{border:5px double #c49a4e;padding:22px;text-align:center;background:#fffdf6;border-radius:12px;margin-top:12px}.certificate h3{font-size:25px;color:#17345d}.certificate strong{color:#9a6b1f}
+.notice{padding:10px;border-radius:10px;background:#fff7e6;color:#805b1b;font-size:13px;line-height:1.8}
+@media(max-width:700px){.grid{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr 1fr}.answers{grid-template-columns:1fr}}
+@media print{body{background:white}.no-print,header,.grid,.welcome{display:none!important}main{width:100%;margin:0}.panel{box-shadow:none;border:0}.certificate{margin:20px;border:6px double #c49a4e}}
+</style></head>
+<body>
+<header><div><h1>🏆 مركز التميز</h1><p>نقاطك، تحدياتك، إنجازاتك وخطتك للتقدم</p></div><a class="back" href="./student.html">العودة للوحة الطالب</a></header>
+<main>
+<section class="welcome"><div class="row"><div><h2 id="hello">أهلًا بك في مركز التميز</h2><div class="muted">كل خطوة تعلم بتقربك من هدفك. ابدأ بتحدي اليوم واجمع نقاطك.</div></div><span class="pill" id="rank">مستوى البداية</span></div>
+<div class="stats"><div class="stat"><b id="points">0</b><span>نقطة</span></div><div class="stat"><b id="level">1</b><span>المستوى</span></div><div class="stat"><b id="best">—</b><span>أفضل نتيجة</span></div></div></section>
+<div class="grid">
+<section class="panel"><h2>⚡ تحدي اليوم</h2><p class="muted">10 أسئلة قصيرة. تحصل على 10 نقاط عن كل إجابة صحيحة، ويمكنك لعب تحدي جديد غدًا.</p><div id="quiz"><button id="startQuiz">ابدأ تحدي اليوم</button></div><p id="quizStatus" class="muted" aria-live="polite"></p></section>
+<section class="panel"><h2>🧠 المساعد الدراسي</h2><p class="muted">اكتب اسم موضوع أو سؤالًا دراسيًا للحصول على توجيه ومراجعة مبسطة. هذه نسخة إرشادية وليست محادثة ذكاء اصطناعي مفتوحة.</p><input id="ask" placeholder="مثال: الخوارزميات، HTML، تكنولوجيا التعليم"><button id="askBtn">اعرض المساعدة</button><div id="answer" class="notice" style="margin-top:10px">اكتب موضوعًا دراسيًا للبدء.</div></section>
+<section class="panel"><h2>📊 تقرير تقدمي</h2><p class="muted">ملخص التحديات والإنجازات المسجلة على هذا الجهاز.</p><div id="report" class="notice">جارٍ تجهيز التقرير...</div><p class="muted">ملحوظة: سجل النقاط والتحدي المحلي محفوظ على هذا الجهاز، وليس مزامنة سحابية.</p></section>
+<section class="panel"><h2>🏅 شهادات الإنجاز</h2><p class="muted">احصل على شهادة تقدير عند تحقيق 80% أو أكثر في تحدي اليوم.</p><div id="certStatus" class="notice">أكمل تحديًا أولًا لمعرفة أهليتك للشهادة.</div><div id="certificate" hidden class="certificate"><div>🎓 منصة التفوق 🎓</div><h3>شهادة إنجاز وتفوق</h3><p>تشهد منصة التفوق بأن الطالب</p><strong id="certName"></strong><p>قد أتم تحدي اليوم بنجاح وحقق نتيجة</p><h3 id="certScore"></h3><p>مع أطيب التمنيات بمزيد من النجاح والتقدم</p></div><button id="printCert" hidden class="no-print">🖨️ طباعة الشهادة</button></section>
+</div>
+<section class="panel"><div class="row"><div><h2>💬 مجتمع الطلاب</h2><p class="muted">شارك سؤالًا أو فكرة تعليمية، واحترم خصوصية الآخرين.</p></div><span class="pill">مشاركة تعليمية</span></div>
+<div class="notice">المجتمع يحتاج تفعيل قواعد Firestore الإضافية الموضحة أسفل الصفحة قبل نشر المشاركات.</div>
+<input id="postTitle" maxlength="80" placeholder="عنوان المشاركة"><textarea id="postText" maxlength="700" placeholder="اكتب سؤالك أو فكرتك التعليمية..."></textarea><button id="postBtn">نشر المشاركة</button><p id="communityStatus" class="muted" aria-live="polite"></p><div id="posts"></div></section>
+<section class="panel no-print"><h2>🔗 أدوات سريعة</h2><div class="row"><a href="./library.html">مكتبة الدروس</a><a href="./exams.html">الاختبارات</a><a href="./community.html">مراسلة الإدارة</a><a href="./games.html">تحدي العباقرة</a></div></section>
+</main>
+<script type="module">
+import {auth,db} from "./firebase.js";
+import {onAuthStateChanged} from "https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js";
+import {doc,getDoc,collection,addDoc,getDocs,query,orderBy,limit,serverTimestamp} from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
+const $=id=>document.getElementById(id);
+let user=null,studentName="طالب",questions=[],answers=[],lastResult=null;
+const key=()=> "academyPlus_"+user.uid;
+const questionsBank=[
+{q:"ما المقصود بالخوارزمية؟",a:["خطوات مرتبة لحل مشكلة","نوع من الصور","لغة تصميم فقط","جهاز تخزين"],c:0},
+{q:"أي لغة تُستخدم لبناء هيكل صفحات الويب؟",a:["HTML","SQL","Python فقط","Photoshop"],c:0},
+{q:"ما وظيفة CSS؟",a:["تنسيق مظهر الصفحة","إدارة قواعد البيانات","تشغيل نظام التشغيل","ضغط الملفات"],c:0},
+{q:"أي مما يلي يعد وحدة إدخال؟",a:["لوحة المفاتيح","الشاشة","السماعة","الطابعة"],c:0},
+{q:"ما معنى البيانات؟",a:["حقائق خام قبل معالجتها","نتائج نهائية دائمًا","برنامج تشغيل","شبكة إنترنت"],c:0},
+{q:"ما الهدف من تكنولوجيا التعليم؟",a:["تحسين التعليم والتعلم","استبدال كل المعلمين","زيادة صعوبة الدرس","إلغاء الأنشطة"],c:0},
+{q:"أي امتداد شائع لملفات صفحات الويب؟",a:[".html",".mp3",".jpg",".exe"],c:0},
+{q:"ما المقصود بالنسخ الاحتياطي؟",a:["إنشاء نسخة لحماية البيانات","حذف الملفات","تغيير كلمة المرور","إغلاق الجهاز"],c:0},
+{q:"أي مما يلي يساعد على حماية الحساب؟",a:["كلمة مرور قوية وعدم مشاركتها","إرسال كلمة المرور للأصدقاء","استخدام كلمة واحدة للجميع","فتح روابط مجهولة"],c:0},
+{q:"ما فائدة تقسيم المشكلة إلى خطوات؟",a:["تسهيل فهمها وحلها","جعلها مستحيلة","إلغاء التفكير","زيادة الأخطاء"],c:0},
+{q:"أي عنصر يحدد عنوانًا رئيسيًا في HTML؟",a:["h1","img","br","footer"],c:0},
+{q:"ما المقصود بالشبكة؟",a:["أجهزة متصلة لتبادل البيانات","ملف نصي","برنامج رسم","نوع معالج"],c:0}
+];
+const studyHelp=[
+{keys:["خوارزم","algorithm","البرمجة"],title:"الخوارزميات والبرمجة",body:"الخوارزمية هي مجموعة خطوات مرتبة وواضحة لحل مشكلة. ابدأ بتحديد المدخلات، ثم خطوات المعالجة، ثم المخرجات. جرّب كتابة خطوات حل مسألة بسيطة قبل تحويلها إلى كود."},
+{keys:["html","صفحات الويب"],title:"HTML",body:"HTML تبني هيكل صفحة الويب باستخدام عناصر مثل العنوان h1 والفقرة p والرابط a والصورة img. تذكّر أن HTML للمحتوى والهيكل، وليست مسؤولة وحدها عن الألوان والتنسيق."},
+{keys:["css","التنسيق"],title:"CSS",body:"CSS تتحكم في مظهر الصفحة: الألوان والخطوط والمسافات والتخطيط. يمكن ربطها بملف خارجي أو كتابتها داخل وسم style."},
+{keys:["تكنولوجيا التعليم","التعليم"],title:"تكنولوجيا التعليم",body:"تكنولوجيا التعليم مجال يستخدم التخطيط والموارد والوسائل والعمليات لتحسين التعلم وحل المشكلات التعليمية، وليس مجرد استخدام جهاز أو شاشة."},
+{keys:["حاسب","مكونات","hardware"],title:"مكونات الحاسب",body:"تنقسم المكونات إلى مكونات مادية يمكن لمسها مثل المعالج والذاكرة والشاشة، ومكونات برمجية مثل نظام التشغيل والتطبيقات."},
+{keys:["شبك","network","الإنترنت"],title:"الشبكات",body:"الشبكة تربط جهازين أو أكثر لتبادل البيانات والموارد. الإنترنت شبكة عالمية ضخمة، بينما الشبكة المحلية تربط أجهزة في نطاق محدود."},
+{keys:["مذاكرة","تنظيم الوقت","الدراسة"],title:"مهارات الدراسة",body:"قسّم المهمة إلى أجزاء صغيرة، وحدد هدفًا واضحًا لكل جلسة، واستخدم الاسترجاع النشط: أغلق الكتاب وحاول تذكر الفكرة ثم راجع ما فاتك."}
+];
+function saved(){try{return JSON.parse(localStorage.getItem(key())||'{"points":0,"played":{},"best":0,"total":0}')}catch{return {points:0,played:{},best:0,total:0}}}
+function save(data){localStorage.setItem(key(),JSON.stringify(data));renderStats()}
+function renderStats(){const d=saved();$("points").textContent=d.points;$("level").textContent=Math.floor(d.points/100)+1;$("rank").textContent=d.points>=500?"نجم التفوق":d.points>=250?"متقدم":d.points>=100?"مجتهد":"مستوى البداية";$("best").textContent=d.total?d.best+"%":"—";$("report").textContent="إجمالي النقاط: "+d.points+" — عدد التحديات المكتملة: "+d.total+" — أفضل نتيجة: "+(d.total?d.best+"%":"لم تسجل نتيجة بعد.")+" — المستوى الحالي: "+(Math.floor(d.points/100)+1)}
+function showCertificate(score){if(score>=80){$("certStatus").textContent="مبروك! أنت مؤهل لشهادة الإنجاز."; $("certificate").hidden=false;$("printCert").hidden=false;$("certName").textContent=studentName;$("certScore").textContent=score+"%"}else{$("certStatus").textContent="واصل المحاولة. تحتاج إلى 80% على الأقل للحصول على الشهادة.";$("certificate").hidden=true;$("printCert").hidden=true}}
+function renderQuestion(){const q=questions[answers.length];if(!q){finishQuiz();return}const wrap=document.createElement("div");wrap.className="quiz-q";const title=document.createElement("strong");title.textContent=(answers.length+1)+". "+q.q;const opts=document.createElement("div");opts.className="answers";q.a.forEach((v,i)=>{const b=document.createElement("button");b.textContent=v;b.onclick=()=>{answers.push(i);renderQuestion()};opts.appendChild(b)});wrap.append(title,opts);$("quiz").replaceChildren(wrap);$("quizStatus").textContent="السؤال "+(answers.length+1)+" من "+questions.length}
+function startQuiz(){const d=saved(),today=new Date().toLocaleDateString("en-CA");if(d.played[today]!==undefined){$("quiz").textContent="أنهيت تحدي اليوم بالفعل. ارجع غدًا لتحدٍ جديد.";showCertificate(d.played[today]);return}questions=[...questionsBank].sort(()=>Math.random()-.5).slice(0,10);answers=[];$("quizStatus").textContent="بالتوفيق!";renderQuestion()}
+function finishQuiz(){const score=Math.round(answers.reduce((n,a,i)=>n+(a===questions[i].c?1:0),0)/questions.length*100);const d=saved(),today=new Date().toLocaleDateString("en-CA");d.points+=answers.reduce((n,a,i)=>n+(a===questions[i].c?10:0),0);d.played[today]=score;d.total++;d.best=Math.max(d.best,score);save(d);lastResult=score;$("quiz").textContent="انتهى التحدي! نتيجتك "+score+"%";$("quizStatus").textContent="أجبت إجابة صحيحة عن "+Math.round(score/10)+" من 10. نقاطك أُضيفت على هذا الجهاز.";showCertificate(score)}
+$("startQuiz").onclick=startQuiz;$("printCert").onclick=()=>window.print();$("askBtn").onclick=()=>{const q=$("ask").value.trim().toLowerCase();const found=studyHelp.find(x=>x.keys.some(k=>q.includes(k.toLowerCase())));$("answer").textContent=found?found.title+": "+found.body:"لم أجد موضوعًا مطابقًا في المراجعة الجاهزة. جرّب كلمات مثل الخوارزميات أو HTML أو CSS أو الشبكات أو تكنولوجيا التعليم، أو اسأل الإدارة."};
+async function loadPosts(){try{const q=query(collection(db,"studentCommunity"),orderBy("createdAt","desc"),limit(30));const snap=await getDocs(q);$("posts").replaceChildren();snap.forEach(item=>{const d=item.data(),el=document.createElement("article");el.className="post";const title=document.createElement("strong");title.textContent=d.title;const body=document.createElement("p");body.textContent=d.text;const meta=document.createElement("small");meta.textContent=(d.studentName||"طالب")+" • "+(d.createdAt?.toDate?d.createdAt.toDate().toLocaleString("ar-EG"):"حديثًا");el.append(title,body,meta);$("posts").append(el)});if(snap.empty)$("posts").textContent="لا توجد مشاركات حتى الآن."}catch(e){console.warn(e);$("communityStatus").textContent="لم يتم تفعيل قواعد مجتمع الطلاب بعد. أضف القواعد المطلوبة ثم حدّث الصفحة."}}
+$("postBtn").onclick=async()=>{const title=$("postTitle").value.trim(),text=$("postText").value.trim();if(!title||text.length<5){$("communityStatus").textContent="اكتب عنوانًا ونصًا لا يقل عن 5 أحرف.";return}try{await addDoc(collection(db,"studentCommunity"),{uid:user.uid,studentName,title,text,createdAt:serverTimestamp()});$("postTitle").value="";$("postText").value="";$("communityStatus").textContent="تم نشر مشاركتك.";await loadPosts()}catch(e){console.error(e);$("communityStatus").textContent="تعذر النشر. فعّل قواعد مجتمع الطلاب أولًا."}};
+onAuthStateChanged(auth,async u=>{if(!u||u.isAnonymous){location.replace("./login.html");return}user=u;try{const p=await getDoc(doc(db,"supportChats",u.uid));studentName=p.exists()?(p.data().displayName||u.displayName||"طالب"):(u.displayName||"طالب")}catch{}$("hello").textContent="أهلًا بك، "+studentName;renderStats();loadPosts();});
+</script></body></html>
