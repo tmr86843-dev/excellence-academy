@@ -405,7 +405,7 @@ window.loadStudentSuggestions=async function(){
    const data=item.data(),card=document.createElement("article");
    card.style.cssText="padding:14px;margin:10px 0;border:1px solid #dce6f2;border-radius:13px;background:#f8fbff";
    const title=document.createElement("h3");title.textContent=data.title||"اقتراح بدون عنوان";
-   const meta=document.createElement("p");meta.className="status";meta.textContent=(data.studentName||"طالب")+" — "+(data.status==="approved"?"تمت الموافقة":data.status==="rejected"?"مرفوض":"قيد المراجعة");
+   const meta=document.createElement("p");meta.className="status";meta.textContent="مجهول أمام الطلاب • حساب صاحب الاقتراح: "+(data.uid||"غير متاح")+" — "+(data.status==="approved"?"تمت الموافقة":data.status==="rejected"?"مرفوض":"قيد المراجعة");
    const body=document.createElement("p");body.textContent=data.text||"";
    card.append(title,meta,body);
    if(typeof data.imageData==="string"&&data.imageData.startsWith("data:image/jpeg;base64,")){
