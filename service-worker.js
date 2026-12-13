@@ -1,4 +1,4 @@
-const CACHE_NAME = "excellence-academy-v28";
+const CACHE_NAME = "excellence-academy-v29";
 const APP_SHELL = [
   "./",
   "./index.html",
