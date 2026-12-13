@@ -237,7 +237,6 @@ service cloud.firestore {
           'imageData', 'status', 'createdAt'
         ])
         && request.resource.data.uid == request.auth.uid
-        && request.resource.data.studentName is string
         && request.resource.data.title is string
         && request.resource.data.title.size() >= 4
         && request.resource.data.title.size() <= 80
