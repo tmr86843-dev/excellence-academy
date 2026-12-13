@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#102b50">
+<title>مكتبة الدروس والفيديوهات | منصة التفوق</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(145deg,#edf3fc,#f8faff);color:#17324f;font-family:Cairo,Tahoma,sans-serif}
+header{padding:25px 16px;text-align:center;color:#fff;background:linear-gradient(130deg,#102b50,#175cd3)}header h1{margin:0 0 8px}header p{margin:0;color:#dce8fa}
+main{max-width:1050px;margin:22px auto;padding:14px}.top{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:16px}
+a.btn,button{font:inherit;border:0;border-radius:10px;padding:10px 15px;background:#175cd3;color:#fff;text-decoration:none;cursor:pointer}
+a.secondary{background:#e5eefb;color:#173b70}
+.intro,.subject,.lesson{background:#fff;border:1px solid #e5ebf4;border-radius:15px;padding:17px;margin:12px 0;box-shadow:0 5px 18px #102b500b}
+.filters{display:grid;grid-template-columns:1fr 220px;gap:10px;margin:16px 0}
+input,select{width:100%;font:inherit;padding:12px;border:1px solid #cbd6e5;border-radius:10px;background:#fff}
+.subjects{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}
+.subject{margin:0;cursor:pointer;transition:.2s}.subject.active{border:2px solid #175cd3;background:#f2f7ff}.subject strong{display:block;font-size:16px}.subject small{color:#64748b}
+.lesson h3{margin:0 0 8px;color:#175cd3}.lesson p{line-height:1.95;white-space:pre-line}.meta{font-size:12px;color:#64748b}
+.lesson details{background:#f4f7fc;border-radius:10px;padding:12px;margin-top:10px}.lesson summary{cursor:pointer;font-weight:700}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.video{background:#bd7b19}.empty{padding:20px;text-align:center;color:#64748b}
+@media(max-width:600px){.filters{grid-template-columns:1fr}}
+</style></head>
+<body>
+<header><h1>📚 مكتبة منصة التفوق</h1><p>دروس مرتبة + شرح مبسط + طريق مباشر للبحث عن فيديو الشرح</p></header>
+<main>
+<div class="top"><a class="btn secondary" href="index.html">← الرئيسية</a><a class="btn secondary" href="student.html">لوحة الطالب</a><a class="btn secondary" href="lectures.html">المحاضرات المضافة</a></div>
+<section class="intro"><strong>ابدأ من هنا</strong><p>اختَر المادة، ثم افتح الدرس. ستجد شرحًا مكتوبًا ونقاطًا للمراجعة، وزرًا للبحث عن فيديو يشرح نفس الموضوع على يوتيوب. نتائج الفيديوهات تأتي من يوتيوب وقد تختلف جودتها؛ اختر شرحًا مناسبًا لمستواك.</p></section>
+<div id="subjects" class="subjects"></div>
+<div class="filters"><input id="search" placeholder="🔎 ابحث باسم الدرس أو الموضوع..."><select id="level"><option value="">كل المستويات</option><option value="مبتدئ">مبتدئ</option><option value="متوسط">متوسط</option><option value="متقدم">متقدم</option></select></div>
+<p id="count" class="meta" aria-live="polite"></p><section id="lessons"></section>
+</main>
+<script>
+const courses=[
+{ id:"computer",name:"أساسيات الحاسب",icon:"💻",desc:"مكونات الحاسب وأنظمة التشغيل والإنترنت",items:[
+["ما هو الحاسب؟","مقدمة","الحاسب جهاز إلكتروني يستقبل البيانات ويعالجها وفق تعليمات محددة ثم يعرض النتائج أو يخزنها. تتكون دورة العمل الأساسية من إدخال البيانات، المعالجة، الإخراج، والتخزين.","ميّز بين البيانات الخام والمعلومات الناتجة بعد المعالجة.","مبتدئ"],
+["وحدات الإدخال والإخراج","الأجهزة","وحدات الإدخال ترسل البيانات إلى الحاسب مثل لوحة المفاتيح والفأرة والميكروفون. وحدات الإخراج تعرض النتائج مثل الشاشة والطابعة والسماعات. بعض الأجهزة تجمع الوظيفتين مثل شاشة اللمس.","اسأل نفسك: هل الجهاز يرسل بيانات للحاسب أم يعرض نتيجة منه؟","مبتدئ"],
+["المعالج والذاكرة","مكونات الحاسب","وحدة المعالجة المركزية تنفذ التعليمات وتنسق العمليات. ذاكرة RAM سريعة ومؤقتة وتفقد محتواها غالبًا عند انقطاع الكهرباء، بينما وحدات التخزين تحتفظ بالملفات لفترة طويلة.","لا تخلط بين RAM ومساحة التخزين مثل SSD.","متوسط"],
+["أنظمة التشغيل","البرمجيات","نظام التشغيل يدير موارد الجهاز ويتيح تشغيل التطبيقات والتعامل مع الملفات والأجهزة. من أمثلته Windows وLinux وAndroid وmacOS.","التطبيق يؤدي مهمة للمستخدم، أما نظام التشغيل فيدير بيئة تشغيل التطبيقات.","مبتدئ"],
+["الإنترنت وأمان الحسابات","الشبكات","الإنترنت شبكة عالمية تربط أجهزة وشبكات عديدة. استخدم كلمات مرور قوية وفريدة، وفعّل التحقق بخطوتين، ولا تفتح روابط مجهولة أو تشارك رموز الدخول.","افحص عنوان الموقع قبل إدخال بياناتك، ولا ترسل رمز التحقق لأي شخص.","متوسط"]
+]},
+{ id:"programming",name:"البرمجة وتطوير الويب",icon:"👨‍💻",desc:"منطق البرمجة وHTML وCSS وJavaScript",items:[
+["مقدمة في البرمجة","بداية الطريق","البرمجة هي كتابة تعليمات واضحة للحاسب لحل مشكلة أو تنفيذ مهمة. ابدأ بتحديد المشكلة، ثم قسّمها إلى خطوات صغيرة، وبعدها اختبر الحل وعدّله.","اكتب خطوات حل مسألة بسيطة بلغة مفهومة قبل تحويلها إلى كود.","مبتدئ"],
+["الخوارزميات ومخططات التدفق","حل المشكلات","الخوارزمية مجموعة خطوات مرتبة ومحددة لحل مشكلة. يمكن تمثيلها نصيًا أو بمخطط تدفق يوضح البداية والعمليات والقرارات والنهاية.","يجب أن تكون الخطوات واضحة، منتهية، وقابلة للتنفيذ.","مبتدئ"],
+["المتغيرات وأنواع البيانات","أساسيات الكود","المتغير اسم يشير إلى قيمة يمكن للبرنامج استخدامها. من أنواع البيانات الشائعة الأعداد الصحيحة والعشرية والنصوص والقيم المنطقية true وfalse.","اختر نوع البيانات وفق طبيعة القيمة التي ستخزنها.","مبتدئ"],
+["الشروط واتخاذ القرار","منطق البرمجة","تسمح جمل if وelse بتنفيذ مسارات مختلفة حسب تحقق شرط. يجب أن يكون الشرط تعبيرًا يمكن تقييمه إلى صحيح أو خطأ.","اختبر الحالات الحدية مثل الصفر والقيم الفارغة.","متوسط"],
+["الحلقات التكرارية","تكرار الأوامر","تستخدم for وwhile لتكرار مجموعة أوامر. اختر for عندما يكون عدد التكرارات معلومًا غالبًا، وwhile عندما يعتمد الاستمرار على شرط.","تأكد من تحديث شرط الحلقة حتى لا تستمر بلا نهاية.","متوسط"],
+["مقدمة HTML","بناء صفحات الويب","HTML لغة توصيف تحدد بنية الصفحة ومحتواها. استخدم العناوين h1 إلى h6 والفقرات p والروابط a والصور img والقوائم ul وol.","HTML للبنية والمحتوى، وليست مسؤولة وحدها عن التصميم.","مبتدئ"],
+["مقدمة CSS","تنسيق الصفحات","CSS تتحكم في ألوان العناصر وأحجامها ومسافاتها وتوزيعها. يمكن تحديد العنصر باستخدام اسم الوسم أو class أو id.","استخدم Flexbox وGrid لبناء تخطيطات مرنة تناسب الشاشات المختلفة.","مبتدئ"],
+["مقدمة JavaScript","تفاعل المواقع","JavaScript تضيف التفاعل والمنطق إلى صفحات الويب، مثل الاستجابة للنقر والتحقق من المدخلات وتحديث المحتوى.","ابدأ بالمتغيرات والدوال والشروط ثم تعامل مع أحداث الصفحة.","متوسط"]
+]},
+{ id:"design",name:"التصميم والجرافيك",icon:"🎨",desc:"مبادئ التصميم والصورة والألوان",items:[
+["مبادئ التصميم الأساسية","التكوين","التصميم الجيد ينظم العناصر بحيث تكون الرسالة واضحة. من المبادئ المهمة التوازن والتباين والمحاذاة والتكرار والتقارب والتسلسل البصري.","ابدأ بتحديد العنصر الأهم واجعله أوضح من العناصر الثانوية.","مبتدئ"],
+["نظرية الألوان","الألوان","تساعد عجلة الألوان على فهم العلاقات بين الألوان. الألوان المتكاملة تصنع تباينًا واضحًا، والمتجاورة تعطي انسجامًا بصريًا. راعِ وضوح النص على الخلفية.","لا تعتمد على اللون وحده لشرح معلومة؛ أضف نصًا أو رمزًا.","مبتدئ"],
+["الخطوط والطباعة","Typography","اختيار الخط وحجمه ووزنه وتباعد الأسطر يؤثر في سهولة القراءة. استخدم عددًا محدودًا من الخطوط، واهتم بالتباين بين العنوان والنص.","اختبر التصميم على شاشة هاتف قبل اعتماده.","متوسط"],
+["زوايا التصوير والتكوين","التصوير","زاوية التصوير هي موضع الكاميرا بالنسبة للموضوع، مثل مستوى العين والزاوية المرتفعة والمنخفضة. التكوين يحدد توزيع العناصر داخل الإطار.","اختر الزاوية لخدمة معنى الصورة، وليس لمجرد التنويع.","متوسط"],
+["تصميم الملصق التعليمي","تطبيق عملي","الملصق التعليمي يشرح فكرة واحدة برسالة قصيرة. ابدأ بعنوان واضح، ثم معلومة أساسية، ثم رسم أو أيقونة داعمة، واختم بمصدر موثوق عند الحاجة.","قلل النصوص الطويلة واترك مساحة بيضاء حول العناصر.","متقدم"]
+]},
+{ id:"education",name:"تكنولوجيا التعليم",icon:"📖",desc:"التعلم والوسائل التعليمية والتقويم",items:[
+["مفهوم تكنولوجيا التعليم","مدخل تربوي","تكنولوجيا التعليم مجال منظم يستخدم النظريات والموارد والعمليات لتصميم التعلم وتنفيذه وتقويمه وتحسينه. لا يقتصر على الأجهزة، بل يشمل التخطيط والاستراتيجيات والبيئة التعليمية.","فرّق بين استخدام جهاز في الفصل وبين تصميم تجربة تعلم متكاملة.","مبتدئ"],
+["الوسائل التعليمية","التعلم بالوسائط","الوسيلة التعليمية مورد يساعد على توضيح المفاهيم وجذب الانتباه وتقديم الخبرة. قد تكون صورة أو نموذجًا أو تسجيلًا صوتيًا أو فيديو أو نشاطًا تفاعليًا.","اختر الوسيلة بناءً على هدف الدرس وخصائص المتعلمين.","مبتدئ"],
+["التصميم التعليمي","تخطيط الدرس","التصميم التعليمي يبدأ بتحليل احتياجات المتعلمين، ثم تحديد الأهداف، واختيار المحتوى والأنشطة، وإنتاج المواد، ثم التقويم والتحسين.","اكتب هدفًا قابلًا للملاحظة والقياس قبل اختيار النشاط.","متوسط"],
+["التقويم التربوي","قياس التعلم","التقويم القبلي يحدد نقطة البداية، والتكويني يتابع التعلم أثناء الدرس، والختامي يقيس ما تحقق في نهاية الوحدة أو المقرر.","استخدم نتائج التقويم لتحسين التدريس، لا لإعطاء درجة فقط.","متوسط"],
+["إتاحة التعلم لذوي الاحتياجات","تعليم شامل","التصميم الشامل للتعلم يقدم المعلومات بأكثر من طريقة، ويتيح للمتعلم التعبير عن فهمه بوسائل متنوعة. من أمثلته النص الواضح والتباين الجيد والترجمة النصية للفيديو.","راعِ اختلاف القدرات ووفّر بدائل مناسبة دون عزل المتعلم.","متقدم"]
+]},
+{ id:"skills",name:"مهارات الدراسة",icon:"🧠",desc:"التلخيص والبحث وإدارة الوقت",items:[
+["كيف تلخص درسًا؟","التعلم الفعال","اقرأ الدرس كاملًا أولًا، ثم استخرج الفكرة الرئيسية والعناوين والمصطلحات والأمثلة. اكتب المعنى بأسلوبك، ثم راجع الملخص بمقارنته بالمصدر.","الملخص الجيد أقصر من الدرس لكنه لا يحذف الأفكار الأساسية.","مبتدئ"],
+["مهارات البحث العلمي","البحث","ابدأ بسؤال محدد، وابحث في مصادر موثوقة، وسجّل بيانات المصدر، وقارن المعلومات، ثم اكتب النتائج بلغتك مع توثيق المراجع.","لا تنسب كلام الآخرين لنفسك، ولا تعتمد على مصدر واحد في الموضوعات المهمة.","متوسط"],
+["إدارة وقت المذاكرة","تنظيم","قسّم المهمة الكبيرة إلى جلسات قصيرة ذات هدف واضح. رتّب الأولويات، وحدد فترات راحة، وراجع ما تعلمته على فترات متباعدة.","ضع هدفًا محددًا لكل جلسة بدلًا من كتابة «مذاكرة المادة» فقط.","مبتدئ"]
+]}
+];
+let selected="";
+const subjects=document.getElementById("subjects"),list=document.getElementById("lessons");
+function drawSubjects(){
+ subjects.replaceChildren();
+ courses.forEach(c=>{const b=document.createElement("button");b.className="subject"+(selected===c.id?" active":"");b.innerHTML="<strong>"+c.icon+" "+c.name+"</strong><small>"+c.items.length+" دروس · "+c.desc+"</small>";b.onclick=()=>{selected=selected===c.id?"":c.id;drawSubjects();render();};subjects.append(b);});
+}
+function render(){
+ const term=document.getElementById("search").value.trim().toLowerCase(),level=document.getElementById("level").value;
+ list.replaceChildren();let total=0;
+ courses.filter(c=>!selected||c.id===selected).forEach(c=>{
+  const rows=c.items.filter(x=>(!level||x[4]===level)&&(!term||(c.name+" "+x.join(" ")).toLowerCase().includes(term)));
+  rows.forEach((x,i)=>{total++;const card=document.createElement("article");card.className="lesson";
+   const h=document.createElement("h3");h.textContent=c.icon+" "+x[0];
+   const meta=document.createElement("div");meta.className="meta";meta.textContent=c.name+" · "+x[1]+" · "+x[4];
+   const p=document.createElement("p");p.textContent=x[2];
+   const details=document.createElement("details");const summary=document.createElement("summary");summary.textContent="💡 نقطة مهمة للمراجعة";const note=document.createElement("p");note.textContent=x[3];details.append(summary,note);
+   const actions=document.createElement("div");actions.className="actions";
+   const video=document.createElement("a");video.className="btn video";video.target="_blank";video.rel="noopener";video.href="https://www.youtube.com/results?search_query="+encodeURIComponent(c.name+" "+x[0]+" شرح عربي");video.textContent="▶ ابحث عن فيديو شرح";
+   actions.append(video);card.append(h,meta,p,details,actions);list.append(card);
+  });
+ });
+ document.getElementById("count").textContent="عدد الدروس الظاهرة: "+total+" من "+courses.reduce((n,c)=>n+c.items.length,0);
+ if(!total){const e=document.createElement("p");e.className="empty";e.textContent="لا توجد دروس مطابقة. جرّب كلمة بحث أخرى.";list.append(e);}
+}
+document.getElementById("search").addEventListener("input",render);
+document.getElementById("level").addEventListener("change",render);
+drawSubjects();render();
+</script></body></html>
