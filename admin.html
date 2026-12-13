@@ -182,7 +182,8 @@ button:disabled{opacity:.5;cursor:not-allowed}
       </div>
       <button class="danger" onclick="adminLogout()">تسجيل الخروج</button>
     </div><!-- إدارة المواد -->
-    <section class="card" id="subjectsSection">
+    <section class="card" id="announcementsSection"><h2>🔔 إرسال إشعار للطلاب</h2><p class="status">سيظهر الإعلان في جرس الإشعارات أعلى الصفحة الرئيسية للطلاب.</p><label for="announcementTitle">عنوان الإشعار</label><input id="announcementTitle" type="text" maxlength="70" placeholder="مثال: تم إضافة درس جديد"><label for="announcementMessage">نص الإشعار</label><textarea id="announcementMessage" maxlength="500" rows="3" placeholder="اكتب رسالة قصيرة وواضحة للطلاب..."></textarea><button type="button" onclick="publishAnnouncement()">نشر الإشعار</button><p id="announcementStatus" class="status" aria-live="polite"></p></section>
+<section class="card" id="subjectsSection">
       <h2>إدارة المواد</h2>
 
       <label>اسم المادة الجديدة</label>
@@ -387,6 +388,18 @@ window.refreshStudentTracking = function() {
   if (selectedStudentId) loadStudentTracking(selectedStudentId);
 };
 
+
+
+window.publishAnnouncement=async function(){
+ if(currentRole!=="owner"||!currentUser)return alert("نشر الإشعارات متاح لمدير المنصة فقط.");
+ const ti=document.getElementById("announcementTitle"),mi=document.getElementById("announcementMessage"),status=document.getElementById("announcementStatus"),title=ti.value.trim(),message=mi.value.trim(),button=document.querySelector("#announcementsSection button");
+ if(title.length<3||title.length>70){status.textContent="اكتب عنوانًا من 3 إلى 70 حرفًا.";return;}
+ if(message.length<5||message.length>500){status.textContent="اكتب رسالة من 5 إلى 500 حرف.";return;}
+ button.disabled=true;status.textContent="جارٍ نشر الإشعار...";
+ try{await addDoc(collection(db,"announcements"),{title,message,active:true,createdAt:serverTimestamp(),createdBy:currentUser.uid});ti.value="";mi.value="";status.textContent="تم نشر الإشعار بنجاح، وسيظهر للطلاب عند فتح المنصة.";}
+ catch(error){console.error("Publish announcement:",error);status.textContent="تعذر النشر. راجع قواعد Firestore للسماح للمدير بالنشر وللطلاب بقراءة الإعلانات.";}
+ finally{button.disabled=false;}
+};
 
 window.adminLogin = async function() {
   const email = document.getElementById("adminEmail").value.trim();
