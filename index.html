@@ -447,6 +447,18 @@ footer{background:linear-gradient(120deg,#081a34,#123d70);border-top:1px solid #
 .motivation-card p{margin:7px auto;max-width:760px;line-height:1.9;color:#52627a}
 .motivation-foot{margin-top:10px;font-size:13px;font-weight:700;color:#936c2c}
 @media(max-width:520px){.motivation-card{margin:16px 12px 22px;padding:18px 15px}}
+
+/* مركز الإشعارات والهوية الجديدة */
+.brand .logo{overflow:hidden;padding:0;background:transparent;border:0;box-shadow:none}.brand .logo img{display:block;width:100%;height:100%;object-fit:contain}
+.header-actions{display:flex;align-items:center;gap:8px}.notification-trigger{position:relative;display:inline-flex;align-items:center;justify-content:center;min-width:42px;height:40px;padding:7px 10px;border:1px solid #e8cb8d;border-radius:12px;background:#ffffff13;color:#fff;font-size:19px}
+.notification-count{position:absolute;top:-7px;right:-7px;min-width:19px;height:19px;padding:0 5px;border-radius:20px;background:#ef4444;color:#fff;font:800 11px/19px Arial,sans-serif;text-align:center;border:2px solid #102b50}.notification-count[hidden]{display:none}
+.notification-panel{position:fixed;top:118px;left:14px;z-index:10020;width:min(390px,calc(100vw - 28px));max-height:min(70vh,560px);overflow:auto;padding:14px;border:1px solid #e8cb8d;border-radius:18px;background:#fff;color:#17345d;box-shadow:0 18px 50px #06152b55;display:none}.notification-panel.open{display:block}
+.notification-panel-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-bottom:10px;border-bottom:1px solid #e8edf5}.notification-panel-head h3{margin:0;font-size:17px}
+.notification-empty{padding:22px 8px;text-align:center;color:#718096}.notification-item{padding:12px 10px;margin-top:9px;border-radius:12px;background:#f3f7fd;border:1px solid #e4ebf5}.notification-item.unread{background:#fff9e9;border-color:#ecd59f}
+.notification-item strong{display:block;color:#173b70;font-size:14px}.notification-item p{margin:5px 0;color:#52627a;font-size:13px;line-height:1.8;white-space:pre-wrap;overflow-wrap:anywhere}.notification-item small{color:#8a6a34;font-size:11px}
+.daily-mission{max-width:1120px;margin:0 auto 24px;padding:18px 20px;border:1px solid #d5e2f4;border-radius:20px;background:linear-gradient(120deg,#102b50,#1c5790);color:#fff;display:flex;align-items:center;justify-content:space-between;gap:16px;box-shadow:0 12px 30px #071b3825}.daily-mission h2{margin:0 0 5px;font-size:19px;color:#ffe4a8}.daily-mission p{margin:0;color:#e3edf9;line-height:1.8;font-size:13px}.daily-mission button{flex:0 0 auto;background:linear-gradient(120deg,#f3d48f,#d5a94e);color:#102b50;font-weight:800;border-radius:11px}.daily-mission button.done{background:#d1fae5;color:#14532d}
+@media(max-width:520px){.notification-panel{top:110px;left:10px}.daily-mission{margin:0 12px 20px;align-items:flex-start;flex-direction:column}.daily-mission button{width:100%}.header-actions{gap:6px}.notification-trigger{min-width:38px;height:38px}}
+
 </style>
 </head>
 
@@ -490,7 +502,7 @@ footer{background:linear-gradient(120deg,#081a34,#123d70);border-top:1px solid #
 <header>
   <div class="header-top">
     <div class="brand">
-      <div class="logo">🎓</div>
+      <div class="logo"><img src="./academy-icon.svg" alt="شعار منصة التفوق"></div>
       <div>
         <h2>منصة التفوق</h2>
         <small>أكاديمية تعليمية</small>
@@ -505,10 +517,17 @@ footer{background:linear-gradient(120deg,#081a34,#123d70);border-top:1px solid #
 
   <div class="header-bottom">
     <p>طريقك للعلم والنجاح يبدأ من هنا</p>
-    <button class="menu-toggle" id="menuToggle" type="button" aria-expanded="false" aria-controls="sideMenu">☰ القائمة</button>
+    <div class="header-actions">
+      <button class="notification-trigger" id="notificationToggle" type="button" aria-label="الإشعارات" aria-expanded="false" aria-controls="notificationPanel">🔔<span class="notification-count" id="notificationCount" hidden>0</span></button>
+      <button class="menu-toggle" id="menuToggle" type="button" aria-expanded="false" aria-controls="sideMenu">☰ القائمة</button>
+    </div>
   </div>
   <a class="auth-chip" id="authStatus" href="login.html">🔐 تسجيل الدخول</a>
 </header>
+<section class="notification-panel" id="notificationPanel" aria-label="إشعارات المنصة" aria-live="polite">
+  <div class="notification-panel-head"><h3>🔔 إشعارات منصة التفوق</h3><button type="button" id="closeNotifications" aria-label="إغلاق الإشعارات">×</button></div>
+  <div id="notificationList"><div class="notification-empty">جارٍ تحميل الإشعارات...</div></div>
+</section>
 <div class="menu-overlay" id="menuOverlay"></div>
 <aside class="side-menu" id="sideMenu" aria-label="القائمة الرئيسية">
   <div class="side-menu-head"><span>🎓 منصة التفوق</span><button class="side-menu-close" id="menuClose" type="button" aria-label="إغلاق القائمة">×</button></div>
@@ -547,6 +566,7 @@ footer{background:linear-gradient(120deg,#081a34,#123d70);border-top:1px solid #
   <div class="motivation-foot">🌟 أنت قادر على التعلّم والتطوّر، وخطوتك اليوم تصنع فرقًا.</div>
 </section>
 
+<section class="daily-mission" aria-label="مهمة اليوم"><div><h2>🎯 مهمة التفوق اليومية</h2><p id="dailyMissionText">ابدأ تحدي اليوم واختبر معلوماتك، وكل محاولة تقرّبك من هدفك.</p></div><button type="button" id="dailyMissionButton">ابدأ المهمة</button></section>
 <h2 class="section-title" id="subjects">📚 الأقسام التعليمية</h2>
 
 <section class="container" id="cards">
@@ -583,7 +603,7 @@ footer{background:linear-gradient(120deg,#081a34,#123d70);border-top:1px solid #
 </footer>
 
 <script>
-</script>>
+</script>
 
 <script type="module">
 
@@ -1284,6 +1304,26 @@ window.addEventListener("DOMContentLoaded", function () {
     } else gate.classList.add("show");
   }
 });
+</script>
+
+<script type="module">
+import { db } from "./firebase.js";
+import { collection, onSnapshot } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
+const toggle=document.getElementById("notificationToggle"),panel=document.getElementById("notificationPanel"),closeButton=document.getElementById("closeNotifications"),list=document.getElementById("notificationList"),count=document.getElementById("notificationCount");
+const readKey="academyReadAnnouncements";let announcements=[],readIds=new Set();
+try{readIds=new Set(JSON.parse(localStorage.getItem(readKey)||"[]"));}catch(error){}
+function updateCount(){try{localStorage.setItem(readKey,JSON.stringify([...readIds].slice(-250)));}catch(error){}const n=announcements.filter(x=>!readIds.has(x.id)).length;count.textContent=n>99?"99+":String(n);count.hidden=n===0;}
+function render(){list.replaceChildren();if(!announcements.length){const empty=document.createElement("div");empty.className="notification-empty";empty.textContent="لا توجد إعلانات جديدة حاليًا. تابعنا لمعرفة كل جديد 🌟";list.appendChild(empty);updateCount();return;}
+announcements.slice(0,20).forEach(item=>{const card=document.createElement("article");card.className="notification-item"+(readIds.has(item.id)?"":" unread");const title=document.createElement("strong"),body=document.createElement("p"),time=document.createElement("small");title.textContent=item.title||"إعلان من إدارة المنصة";body.textContent=item.message||"";const date=item.createdAt?.toDate?item.createdAt.toDate():(item.createdAt?new Date(item.createdAt):null);time.textContent=date&&!Number.isNaN(date.getTime())?date.toLocaleString("ar-EG"):"إعلان حديث";card.append(title,body,time);card.addEventListener("click",()=>{readIds.add(item.id);card.classList.remove("unread");updateCount();});list.appendChild(card);});updateCount();}
+toggle?.addEventListener("click",()=>{const open=!panel.classList.contains("open");panel.classList.toggle("open",open);toggle.setAttribute("aria-expanded",String(open));if(open){announcements.forEach(x=>readIds.add(x.id));render();}});
+closeButton?.addEventListener("click",()=>{panel.classList.remove("open");toggle.setAttribute("aria-expanded","false");});
+document.addEventListener("click",event=>{if(panel&&toggle&&!panel.contains(event.target)&&!toggle.contains(event.target)){panel.classList.remove("open");toggle.setAttribute("aria-expanded","false");}});
+onSnapshot(collection(db,"announcements"),snapshot=>{announcements=snapshot.docs.map(d=>({id:d.id,...d.data()})).filter(x=>x.active!==false).sort((a,b)=>(b.createdAt?.toMillis?.()||new Date(b.createdAt||0).getTime()||0)-(a.createdAt?.toMillis?.()||new Date(a.createdAt||0).getTime()||0));render();},error=>{console.warn("Announcements listener:",error);list.textContent="تعذر تحميل الإشعارات الآن. راجع صلاحيات قراءة الإعلانات في Firebase.";});
+const missions=["راجع درسًا واحدًا لمدة 20 دقيقة، ثم اختبر نفسك في سؤالين.","افتح قسم تحدي العباقرة وحاول حل تحدٍّ جديد.","راجع ملخصًا دراسيًا واكتب ثلاث معلومات جديدة تعلمتها.","اختر مادة تحتاج إلى تقويتها، وأنهِ جزءًا صغيرًا منها اليوم.","شاهد درسًا تعليميًا وسجّل أهم فكرة استفدت منها."];
+const missionText=document.getElementById("dailyMissionText"),missionButton=document.getElementById("dailyMissionButton"),missionKey="academyDailyMissionDone_"+new Date().toISOString().slice(0,10);
+if(missionText)missionText.textContent=missions[Math.floor(Date.now()/86400000)%missions.length];
+function updateMission(){const done=localStorage.getItem(missionKey)==="yes";missionButton.textContent=done?"✓ أنجزت مهمة اليوم":"أنجزت المهمة";missionButton.classList.toggle("done",done);missionButton.disabled=done;}
+missionButton?.addEventListener("click",()=>{localStorage.setItem(missionKey,"yes");updateMission();});updateMission();
 </script>
 </body>
 </html>
