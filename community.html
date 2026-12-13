@@ -152,14 +152,52 @@ select{
   .message{max-width:92%}
   .composer button{padding:10px}
 }
+
+/* واجهة محادثات هادئة وواضحة */
+body{background-color:#edf3fb;background-image:linear-gradient(135deg,#071a35a8,#123d708c),url("./academy-background(2).png")}
+.support-hero{position:relative;padding:30px 18px 26px;background:linear-gradient(120deg,#081b37f5,#1760aeee);border-bottom:1px solid #ffffff35;box-shadow:0 12px 35px #06152b45}
+.support-brand{display:inline-flex;align-items:center;gap:8px;color:#f5d99e;font-weight:800;font-size:14px}
+.support-hero h1{font-size:clamp(23px,4vw,32px);margin:12px 0 4px}
+.support-hero p{color:#e1ebfa;font-size:13px;margin:0}
+.support-home{display:inline-block;margin-top:13px;padding:7px 13px;border:1px solid #ffffff55;border-radius:20px;color:white;text-decoration:none;font-size:12px}
+.container{max-width:980px;margin:22px auto}
+.card{border:1px solid #ffffffc9;border-radius:20px;box-shadow:0 14px 36px #071b3820;padding:clamp(15px,3vw,24px)}
+#chatArea{padding:0;overflow:hidden}
+.chat-header{padding:20px 22px;background:linear-gradient(145deg,#fff,#f4f8ff);border-bottom:1px solid #e8eef6}
+.chat-header h2{font-size:20px}
+.status{line-height:1.8}
+#messages{height:min(58vh,560px);min-height:340px;padding:18px;background-color:#f1f6fc;background-size:cover;background-position:center}
+.message{padding:12px 15px;border-radius:17px;line-height:1.8;max-width:min(82%,560px);box-shadow:0 5px 16px #17365b12}
+.message.student{background:#e2efff;border:1px solid #cfe2fb;border-bottom-right-radius:5px}
+.message.admin{background:#fff;border:1px solid #e7edf5;border-bottom-left-radius:5px}
+.message-time{font-size:10px;color:#74839a}
+.support-intro{display:flex;align-items:center;gap:10px;padding:13px 20px;background:#f8fbff;border-bottom:1px solid #e9eff7}
+.support-intro div{display:grid;gap:1px;flex:1}
+.support-intro strong{font-size:13px;color:#173b70}
+.support-intro small{font-size:11px;color:#718096}
+.support-online-dot{width:9px;height:9px;border-radius:50%;background:#20a66b;box-shadow:0 0 0 4px #20a66b20}
+.support-lock{font-size:10px;color:#64748b;background:#edf2f8;padding:5px 8px;border-radius:20px}
+.quick-prompts{display:flex;align-items:center;gap:7px;flex-wrap:wrap;padding:10px 16px 2px}
+.quick-prompts span{font-size:11px;color:#64748b}
+.quick-prompts button{padding:6px 10px;font-size:11px;background:#f0f5fc;color:#24527f;border:1px solid #dce7f4}
+.tools{padding:8px 16px 0}
+.composer{padding:12px 16px 18px}
+.composer input[type=text]{min-height:46px;padding:12px 14px;border:1px solid #d7e2ef;border-radius:13px;background:#fbfdff}
+.composer button{min-width:78px;border-radius:13px;background:linear-gradient(120deg,#175cd3,#123b70)}
+#chatStatus{padding:0 18px 12px}
+#emojiPanel{margin:8px 16px}
+input:focus,select:focus{outline:3px solid #2563eb20;border-color:#4c83d6}
+@media(max-width:550px){#messages{height:55vh;min-height:300px;padding:12px}.support-lock{display:none}.chat-header{padding:16px}.message{max-width:92%}.quick-prompts{padding-inline:12px}.composer{padding:10px 12px 15px}}
 </style>
 </head>
 
 <body>
 
-<header>
-  <h1>منصة التفوق</h1>
-  <p>خدمة التواصل المباشر مع الإدارة</p>
+<header class="support-hero">
+  <div class="support-brand">🎓 منصة التفوق</div>
+  <h1>مركز المحادثات والدعم</h1>
+  <p>اسأل، استفسر، أو أرسل مشكلتك — فريق الإدارة هنا لمساعدتك.</p>
+  <a class="support-home" href="index.html">⌂ العودة للرئيسية</a>
 </header>
 
 <div class="container">
@@ -199,8 +237,19 @@ select{
       </div>
     </div>
 
-    <div id="messages">
+    <div class="support-intro">
+      <span class="support-online-dot"></span>
+      <div><strong>الدعم المباشر</strong><small>اكتب رسالتك وسنرد عليك عند مراجعة الإدارة للرسائل.</small></div>
+      <span class="support-lock">🔒 محادثة خاصة</span>
+    </div>
+    <div id="messages" aria-live="polite">
       <p class="status">جارٍ تحميل المحادثة...</p>
+    </div>
+    <div class="quick-prompts">
+      <span>ابدأ برسالة سريعة:</span>
+      <button type="button" onclick="quickMessage('أحتاج مساعدة في الدخول إلى المنصة')">مشكلة في الدخول</button>
+      <button type="button" onclick="quickMessage('أحتاج مساعدة في درس أو محاضرة')">مساعدة في درس</button>
+      <button type="button" onclick="quickMessage('لدي اقتراح لتطوير المنصة')">اقتراح للمنصة</button>
     </div>
 
     <div class="tools">
@@ -429,6 +478,12 @@ window.attachmentNotice = function(){
 
 
 // إرسال الرسائل النصية فقط
+window.quickMessage = function(value){
+  const input = document.getElementById("messageInput");
+  input.value = value;
+  input.focus();
+};
+
 window.sendMessage = async function(){
 
   if(!student) return;
