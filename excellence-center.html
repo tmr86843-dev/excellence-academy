@@ -37,9 +37,11 @@ input,textarea{width:100%;padding:11px;border:1px solid #d5deea;border-radius:10
 <section class="panel"><h2>📊 تقرير تقدمي</h2><p class="muted">ملخص التحديات والإنجازات المسجلة على هذا الجهاز.</p><div id="report" class="notice">جارٍ تجهيز التقرير...</div><p class="muted">ملحوظة: سجل النقاط والتحدي المحلي محفوظ على هذا الجهاز، وليس مزامنة سحابية.</p></section>
 <section class="panel"><h2>🏅 شهادات الإنجاز</h2><p class="muted">احصل على شهادة تقدير عند تحقيق 80% أو أكثر في تحدي اليوم.</p><div id="certStatus" class="notice">أكمل تحديًا أولًا لمعرفة أهليتك للشهادة.</div><div id="certificate" hidden class="certificate"><div>🎓 منصة التفوق 🎓</div><h3>شهادة إنجاز وتفوق</h3><p>تشهد منصة التفوق بأن الطالب</p><strong id="certName"></strong><p>قد أتم تحدي اليوم بنجاح وحقق نتيجة</p><h3 id="certScore"></h3><p>مع أطيب التمنيات بمزيد من النجاح والتقدم</p></div><button id="printCert" hidden class="no-print">🖨️ طباعة الشهادة</button></section>
 </div>
-<section class="panel"><h2>🥇 لوحة المتصدرين</h2><p class="muted">أعلى 10 طلاب حسب النقاط المسجلة من التحديات على حساباتهم.</p><div id="leaderboard" class="notice">جارٍ تحميل الترتيب...</div></section>\n<section class="panel"><div class="row"><div><h2>💬 مجتمع الطلاب</h2><p class="muted">شارك سؤالًا أو فكرة تعليمية، واحترم خصوصية الآخرين.</p></div><span class="pill">مشاركة تعليمية</span></div>
+<section class="panel"><h2>🥇 لوحة المتصدرين</h2><p class="muted">أعلى 10 طلاب حسب النقاط المسجلة من التحديات على حساباتهم.</p><div id="leaderboard" class="notice">جارٍ تحميل الترتيب...</div></section>
+<section class="panel"><div class="row"><div><h2>💬 مجتمع الطلاب</h2><p class="muted">شارك سؤالًا أو فكرة تعليمية، واحترم خصوصية الآخرين.</p></div><span class="pill">مشاركة تعليمية</span></div>
 <div class="notice">المجتمع يحتاج تفعيل قواعد Firestore الإضافية الموضحة أسفل الصفحة قبل نشر المشاركات.</div>
 <input id="postTitle" maxlength="80" placeholder="عنوان المشاركة"><textarea id="postText" maxlength="700" placeholder="اكتب سؤالك أو فكرتك التعليمية..."></textarea><button id="postBtn">نشر المشاركة</button><p id="communityStatus" class="muted" aria-live="polite"></p><div id="posts"></div></section>
+<section class="panel" id="suggestionPanel"><div class="row"><div><h2>💡 صندوق أفكار الطلاب</h2><p class="muted">اقترح ميزة أو نشاطًا أو تحسينًا للمنصة. ويمكنك إرفاق صورة توضح فكرتك.</p></div><span class="pill">صوتك يطوّر التفوق</span></div><label for="suggestionTitle">عنوان الاقتراح</label><input id="suggestionTitle" maxlength="80" placeholder="مثال: إضافة مسابقة أسبوعية"><label for="suggestionText">اشرح فكرتك</label><textarea id="suggestionText" maxlength="700" placeholder="اكتب اقتراحك باختصار ووضوح..."></textarea><label for="suggestionImage">صورة توضيحية (اختياري)</label><input id="suggestionImage" type="file" accept="image/jpeg,image/png,image/webp"><p class="muted">صورة واحدة JPG أو PNG أو WEBP، حتى 4 ميجابايت قبل الضغط.</p><div id="suggestionPreview" hidden></div><button id="sendSuggestion" type="button">إرسال الاقتراح للإدارة</button><p id="suggestionStatus" class="muted" aria-live="polite"></p></section>
 <section class="panel no-print"><h2>🔗 أدوات سريعة</h2><div class="row"><a href="./library.html">مكتبة الدروس</a><a href="./exams.html">الاختبارات</a><a href="./community.html">مراسلة الإدارة</a><a href="./games.html">تحدي العباقرة</a></div></section>
 </main>
 <script type="module">
@@ -73,7 +75,8 @@ const studyHelp=[
 {keys:["مذاكرة","تنظيم الوقت","الدراسة"],title:"مهارات الدراسة",body:"قسّم المهمة إلى أجزاء صغيرة، وحدد هدفًا واضحًا لكل جلسة، واستخدم الاسترجاع النشط: أغلق الكتاب وحاول تذكر الفكرة ثم راجع ما فاتك."}
 ];
 function saved(){try{return JSON.parse(localStorage.getItem(key())||'{"points":0,"played":{},"best":0,"total":0}')}catch{return {points:0,played:{},best:0,total:0}}}
-function save(data){localStorage.setItem(key(),JSON.stringify(data));renderStats();syncScore(data)}\nasync function syncScore(data){if(!user)return;try{await setDoc(doc(db,"studentScores",user.uid),{uid:user.uid,studentName,points:data.points,level:Math.floor(data.points/100)+1,best:data.best,updatedAt:serverTimestamp()},{merge:true});loadLeaderboard()}catch(e){console.warn("تعذر مزامنة النقاط:",e)}}
+function save(data){localStorage.setItem(key(),JSON.stringify(data));renderStats();syncScore(data)}
+async function syncScore(data){if(!user)return;try{await setDoc(doc(db,"studentScores",user.uid),{uid:user.uid,studentName,points:data.points,level:Math.floor(data.points/100)+1,best:data.best,updatedAt:serverTimestamp()},{merge:true});loadLeaderboard()}catch(e){console.warn("تعذر مزامنة النقاط:",e)}}
 function renderStats(){const d=saved();$("points").textContent=d.points;$("level").textContent=Math.floor(d.points/100)+1;$("rank").textContent=d.points>=500?"نجم التفوق":d.points>=250?"متقدم":d.points>=100?"مجتهد":"مستوى البداية";$("best").textContent=d.total?d.best+"%":"—";$("report").textContent="إجمالي النقاط: "+d.points+" — عدد التحديات المكتملة: "+d.total+" — أفضل نتيجة: "+(d.total?d.best+"%":"لم تسجل نتيجة بعد.")+" — المستوى الحالي: "+(Math.floor(d.points/100)+1)}
 function showCertificate(score){if(score>=80){$("certStatus").textContent="مبروك! أنت مؤهل لشهادة الإنجاز."; $("certificate").hidden=false;$("printCert").hidden=false;$("certName").textContent=studentName;$("certScore").textContent=score+"%"}else{$("certStatus").textContent="واصل المحاولة. تحتاج إلى 80% على الأقل للحصول على الشهادة.";$("certificate").hidden=true;$("printCert").hidden=true}}
 function renderQuestion(){const q=questions[answers.length];if(!q){finishQuiz();return}const wrap=document.createElement("div");wrap.className="quiz-q";const title=document.createElement("strong");title.textContent=(answers.length+1)+". "+q.q;const opts=document.createElement("div");opts.className="answers";q.a.forEach((v,i)=>{const b=document.createElement("button");b.textContent=v;b.onclick=()=>{answers.push(i);renderQuestion()};opts.appendChild(b)});wrap.append(title,opts);$("quiz").replaceChildren(wrap);$("quizStatus").textContent="السؤال "+(answers.length+1)+" من "+questions.length}
@@ -82,5 +85,37 @@ function finishQuiz(){const score=Math.round(answers.reduce((n,a,i)=>n+(a===ques
 $("startQuiz").onclick=startQuiz;$("printCert").onclick=()=>window.print();$("askBtn").onclick=()=>{const q=$("ask").value.trim().toLowerCase();const found=studyHelp.find(x=>x.keys.some(k=>q.includes(k.toLowerCase())));$("answer").textContent=found?found.title+": "+found.body:"لم أجد موضوعًا مطابقًا في المراجعة الجاهزة. جرّب كلمات مثل الخوارزميات أو HTML أو CSS أو الشبكات أو تكنولوجيا التعليم، أو اسأل الإدارة."};
 async function loadLeaderboard(){try{const q=query(collection(db,"studentScores"),orderBy("points","desc"),limit(10));const snap=await getDocs(q);const box=$("leaderboard");box.replaceChildren();if(snap.empty){box.textContent="لا توجد نقاط مسجلة بعد.";return}let rank=0;snap.forEach(item=>{rank++;const row=document.createElement("div");row.textContent=rank+" ـ "+(item.data().studentName||"طالب")+" — "+(item.data().points||0)+" نقطة";row.style.padding="7px 0";box.append(row)})}catch(e){$("leaderboard").textContent="فعّل قواعد لوحة المتصدرين لعرض الترتيب."}}\nasync function loadPosts(){try{const q=query(collection(db,"studentCommunity"),orderBy("createdAt","desc"),limit(30));const snap=await getDocs(q);$("posts").replaceChildren();snap.forEach(item=>{const d=item.data(),el=document.createElement("article");el.className="post";const title=document.createElement("strong");title.textContent=d.title;const body=document.createElement("p");body.textContent=d.text;const meta=document.createElement("small");meta.textContent=(d.studentName||"طالب")+" • "+(d.createdAt?.toDate?d.createdAt.toDate().toLocaleString("ar-EG"):"حديثًا");el.append(title,body,meta);$("posts").append(el)});if(snap.empty)$("posts").textContent="لا توجد مشاركات حتى الآن."}catch(e){console.warn(e);$("communityStatus").textContent="لم يتم تفعيل قواعد مجتمع الطلاب بعد. أضف القواعد المطلوبة ثم حدّث الصفحة."}}
 $("postBtn").onclick=async()=>{const title=$("postTitle").value.trim(),text=$("postText").value.trim();if(!title||text.length<5){$("communityStatus").textContent="اكتب عنوانًا ونصًا لا يقل عن 5 أحرف.";return}try{await addDoc(collection(db,"studentCommunity"),{uid:user.uid,studentName,title,text,createdAt:serverTimestamp()});$("postTitle").value="";$("postText").value="";$("communityStatus").textContent="تم نشر مشاركتك.";await loadPosts()}catch(e){console.error(e);$("communityStatus").textContent="تعذر النشر. فعّل قواعد مجتمع الطلاب أولًا."}};
+
+const suggestionImageInput=$("suggestionImage");
+let suggestionImageData="";
+suggestionImageInput.addEventListener("change",async()=>{
+ const file=suggestionImageInput.files?.[0];suggestionImageData="";$("suggestionPreview").replaceChildren();$("suggestionPreview").hidden=true;
+ if(!file)return;
+ if(!["image/jpeg","image/png","image/webp"].includes(file.type)||file.size>4*1024*1024){$("suggestionStatus").textContent="اختَر صورة JPG أو PNG أو WEBP لا تتجاوز 4 ميجابايت.";suggestionImageInput.value="";return;}
+ try{
+  suggestionImageData=await new Promise((resolve,reject)=>{
+   const reader=new FileReader();reader.onerror=()=>reject(new Error("تعذرت قراءة الصورة."));
+   reader.onload=()=>{const img=new Image();img.onerror=()=>reject(new Error("الصورة غير صالحة."));
+    img.onload=()=>{const scale=Math.min(1,640/Math.max(img.width,img.height));const canvas=document.createElement("canvas");canvas.width=Math.max(1,Math.round(img.width*scale));canvas.height=Math.max(1,Math.round(img.height*scale));const ctx=canvas.getContext("2d");if(!ctx){reject(new Error("تعذر تجهيز الصورة."));return;}ctx.fillStyle="#fff";ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(img,0,0,canvas.width,canvas.height);resolve(canvas.toDataURL("image/jpeg",.62));};
+    img.src=reader.result;};reader.readAsDataURL(file);
+  });
+  if(suggestionImageData.length>300000)throw new Error("الصورة ما زالت كبيرة. جرّب صورة أصغر.");
+  const preview=document.createElement("img");preview.src=suggestionImageData;preview.alt="معاينة صورة الاقتراح";preview.style.cssText="max-width:180px;max-height:140px;border-radius:12px;border:1px solid #d5deea";
+  $("suggestionPreview").append(preview);$("suggestionPreview").hidden=false;$("suggestionStatus").textContent="الصورة جاهزة للإرسال.";
+ }catch(error){suggestionImageData="";$("suggestionStatus").textContent=error.message||"تعذر تجهيز الصورة.";}
+});
+$("sendSuggestion").onclick=async()=>{
+ const title=$("suggestionTitle").value.trim(),body=$("suggestionText").value.trim(),button=$("sendSuggestion");
+ if(!user){$("suggestionStatus").textContent="سجّل الدخول أولًا لإرسال اقتراح.";return;}
+ if(title.length<4||title.length>80||body.length<10||body.length>700){$("suggestionStatus").textContent="اكتب عنوانًا من 4 أحرف على الأقل وشرحًا من 10 أحرف على الأقل.";return;}
+ button.disabled=true;$("suggestionStatus").textContent="جارٍ إرسال اقتراحك...";
+ try{
+  await addDoc(collection(db,"studentSuggestions"),{uid:user.uid,studentName,title,text:body,imageData:suggestionImageData,status:"pending",createdAt:serverTimestamp()});
+  $("suggestionTitle").value="";$("suggestionText").value="";suggestionImageInput.value="";suggestionImageData="";$("suggestionPreview").replaceChildren();$("suggestionPreview").hidden=true;
+  $("suggestionStatus").textContent="وصل اقتراحك للإدارة بنجاح. شكرًا لمساهمتك في تطوير التفوق.";
+ }catch(error){console.error("Student suggestion error:",error);$("suggestionStatus").textContent="تعذر إرسال الاقتراح. راجع اتصال الإنترنت وقواعد Firestore بعد نشرها.";}
+ finally{button.disabled=false;}
+};
+
 onAuthStateChanged(auth,async u=>{if(!u||u.isAnonymous){location.replace("./login.html");return}user=u;try{const p=await getDoc(doc(db,"supportChats",u.uid));studentName=p.exists()?(p.data().displayName||u.displayName||"طالب"):(u.displayName||"طالب")}catch{}$("hello").textContent="أهلًا بك، "+studentName;renderStats();loadLeaderboard();loadPosts();});
 </script></body></html>
