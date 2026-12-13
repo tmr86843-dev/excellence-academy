@@ -1,17 +1,30 @@
-const CACHE_NAME = "excellence-academy-v22";
+const CACHE_NAME = "excellence-academy-v23";
 const APP_SHELL = [
   "./",
   "./index.html",
   "./login.html",
   "./student.html",
   "./excellence-center.html",
+  "./lectures.html",
+  "./exams.html",
+  "./certificate.html",
+  "./third-secondary.html",
+  "./chemistry.html",
+  "./prophets.html",
+  "./style.css",
+  "./firebase.js",
+  "./game.js",
+  "./input.js",
+  "./render.js",
+  "./academy-background(2).png",
   "./community.html",
   "./admin.html",
   "./games.html",
   "./library.html",
   "./prophets.html",
   "./manifest.webmanifest",
-  "./academy-icon.svg"
+  "./academy-icon.svg",
+  "./academy_welcome_clean.mp3"
 ];
 
 self.addEventListener("message", event => {
