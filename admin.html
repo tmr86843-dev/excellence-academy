@@ -184,6 +184,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
       <button class="danger" onclick="adminLogout()">تسجيل الخروج</button>
     </div><!-- إدارة المواد -->
     <section class="card" id="announcementsSection"><h2>🔔 إرسال إشعار للطلاب</h2><p class="status">سيظهر الإعلان في جرس الإشعارات أعلى الصفحة الرئيسية للطلاب.</p><label for="announcementTitle">عنوان الإشعار</label><input id="announcementTitle" type="text" maxlength="70" placeholder="مثال: تم إضافة درس جديد"><label for="announcementMessage">نص الإشعار</label><textarea id="announcementMessage" maxlength="500" rows="3" placeholder="اكتب رسالة قصيرة وواضحة للطلاب..."></textarea><button type="button" onclick="publishAnnouncement()">نشر الإشعار</button><p id="announcementStatus" class="status" aria-live="polite"></p></section>
+<section class="card" id="studentSuggestionsSection"><h2>💡 اقتراحات الطلاب</h2><p class="status">راجع أفكار الطلاب والصور المرفقة، وحدد حالة كل اقتراح.</p><button type="button" class="secondary" onclick="loadStudentSuggestions()">تحديث الاقتراحات</button><div id="studentSuggestionsList" style="margin-top:14px">جارٍ تحميل الاقتراحات...</div></section>
 <section class="card" id="subjectsSection">
       <h2>إدارة المواد</h2>
 
@@ -391,6 +392,35 @@ window.refreshStudentTracking = function() {
 
 
 
+
+window.loadStudentSuggestions=async function(){
+ if(currentRole!=="owner")return;
+ const box=document.getElementById("studentSuggestionsList");box.textContent="جارٍ تحميل الاقتراحات...";
+ try{
+  const snap=await getDocs(query(collection(db,"studentSuggestions"),orderBy("createdAt","desc")));
+  box.replaceChildren();
+  if(snap.empty){box.textContent="لا توجد اقتراحات حتى الآن.";return;}
+  snap.forEach(item=>{
+   const data=item.data(),card=document.createElement("article");
+   card.style.cssText="padding:14px;margin:10px 0;border:1px solid #dce6f2;border-radius:13px;background:#f8fbff";
+   const title=document.createElement("h3");title.textContent=data.title||"اقتراح بدون عنوان";
+   const meta=document.createElement("p");meta.className="status";meta.textContent=(data.studentName||"طالب")+" — "+(data.status==="approved"?"تمت الموافقة":data.status==="rejected"?"مرفوض":"قيد المراجعة");
+   const body=document.createElement("p");body.textContent=data.text||"";
+   card.append(title,meta,body);
+   if(typeof data.imageData==="string"&&data.imageData.startsWith("data:image/jpeg;base64,")){
+    const img=document.createElement("img");img.src=data.imageData;img.alt="الصورة المرفقة بالاقتراح";img.loading="lazy";img.style.cssText="display:block;max-width:min(100%,360px);max-height:260px;object-fit:contain;border-radius:10px;margin:10px 0";card.append(img);
+   }
+   const actions=document.createElement("div");actions.className="admin-shortcuts";
+   [["approved","موافقة"],["rejected","رفض"],["pending","إعادة للمراجعة"]].forEach(([status,label])=>{
+    const b=document.createElement("button");b.type="button";b.className=status==="rejected"?"danger":"secondary";b.textContent=label;
+    b.onclick=async()=>{b.disabled=true;try{await updateDoc(doc(db,"studentSuggestions",item.id),{status,reviewedAt:serverTimestamp(),reviewedBy:currentUser.uid});await loadStudentSuggestions();}catch(error){console.error(error);alert("تعذر تحديث حالة الاقتراح. راجع قواعد Firestore.");}finally{b.disabled=false;}};
+    actions.append(b);
+   });
+   card.append(actions);box.append(card);
+  });
+ }catch(error){console.error("Load student suggestions:",error);box.textContent="تعذر تحميل الاقتراحات. انشر قواعد Firestore المرفقة ثم أعد المحاولة.";}
+};
+
 window.publishAnnouncement=async function(){
  if(currentRole!=="owner"||!currentUser)return alert("نشر الإشعارات متاح لمدير المنصة فقط.");
  const ti=document.getElementById("announcementTitle"),mi=document.getElementById("announcementMessage"),status=document.getElementById("announcementStatus"),title=ti.value.trim(),message=mi.value.trim(),button=document.querySelector("#announcementsSection button");
@@ -451,6 +481,7 @@ onAuthStateChanged(auth, async (user) => {
     if (currentRole === "owner") {
       startStudentsListener();
       startIncomingNotifications();
+      loadStudentSuggestions();
 
     }
   } catch (error) {
