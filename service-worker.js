@@ -21,7 +21,6 @@ const APP_SHELL = [
   "./admin.html",
   "./games.html",
   "./library.html",
-  "./prophets.html",
   "./manifest.webmanifest",
   "./academy-icon.svg",
   "./academy_welcome_clean.mp3"
