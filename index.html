@@ -418,6 +418,28 @@ footer a { color: white; }
   .owner small { font-size: 9px; }
   .header-bottom { margin-top:10px; }
 }
+
+:root{--navy:#0b1f3d;--blue:#2563eb;--gold:#e8c77f}
+body{background-color:#edf3fb;background-image:linear-gradient(135deg,#071a35b8,#123d70a8),url("./academy-background(2).png");background-size:cover;background-position:center;background-attachment:fixed}
+header{background:linear-gradient(115deg,#081a34f5,#123d70f2);padding:18px clamp(14px,4vw,42px);border-bottom:1px solid #ffffff26;box-shadow:0 8px 28px #06152b35;backdrop-filter:blur(12px)}
+.brand{gap:13px}.logo{width:50px;height:50px;border:1px solid #f5dda477;background:linear-gradient(145deg,#f4d99c,#bd9146);color:#102b50;box-shadow:0 8px 20px #0003}
+.brand h2{font-size:clamp(17px,2.2vw,22px)}.brand small{font-size:12px}.owner{padding-right:13px}
+.hero{margin:clamp(14px,3vw,30px);padding:clamp(25px,5vw,52px) clamp(18px,5vw,48px);border-radius:26px;background:linear-gradient(115deg,#081b37f2,#14549aeb);box-shadow:0 22px 55px #06152b55;border:1px solid #ffffff30;min-height:230px;display:flex;flex-direction:column;justify-content:center}
+.hero h1{font-size:clamp(25px,4vw,40px);line-height:1.45;margin:0 0 8px}.hero p{font-size:clamp(14px,2vw,17px);max-width:700px;color:#e1ebfa}
+.search{max-width:620px;background:#ffffffed;border:1px solid #ffffffaa;box-shadow:0 8px 24px #0002}
+.section-title{color:#fff;text-shadow:0 2px 10px #06152b88;margin:28px 24px 14px;font-size:clamp(20px,3vw,26px)}
+.container{gap:17px;padding:16px clamp(14px,3vw,28px)}
+.card{position:relative;overflow:hidden;border:1px solid #ffffffbd;border-radius:20px;padding:24px 18px;background:linear-gradient(150deg,#fff,#f5f8ff);box-shadow:0 10px 28px #071b3820;transition:transform .22s ease,box-shadow .22s ease}
+.card:before{content:"";position:absolute;inset:0 0 auto;height:4px;background:linear-gradient(90deg,#d8b56e,#2563eb)}
+.card:hover{transform:translateY(-5px);box-shadow:0 18px 38px #071b3830}
+.card .emoji{font-size:39px}.card h3{color:#12365f;font-size:17px;margin:10px 0 6px}.card p{font-size:13px;line-height:1.8;color:#64748b}
+.card button{border-radius:11px;background:linear-gradient(110deg,#1d4ed8,#2563eb);font-weight:700;box-shadow:0 7px 16px #2563eb35}
+.info{border:1px solid #ffffffaa;border-radius:20px;box-shadow:0 12px 30px #071b3820}
+footer{background:linear-gradient(120deg,#081a34,#123d70);border-top:1px solid #ffffff25}
+.menu-toggle{background:#ffffff13;border-color:#e8cb8d;color:#fff;padding:8px 12px}
+@media(min-width:850px){.container{grid-template-columns:repeat(3,minmax(0,1fr))}.hero{margin-left:auto;margin-right:auto;max-width:1180px}.section-title{max-width:1180px;margin-left:auto;margin-right:auto}}
+@media(max-width:520px){.container{grid-template-columns:1fr}.hero{min-height:210px}.owner{max-width:125px}}
+
 </style>
 </head>
 
