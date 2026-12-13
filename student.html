@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>تسجيل الطالب - أكاديمية التفوق</title>
+<title>تسجيل الطالب - منصة التفوق</title>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f2f6fc;color:#17324f;font-family:Cairo,Tahoma,sans-serif}header{background:linear-gradient(135deg,#102b50,#175cd3);color:white;padding:25px;text-align:center}main{max-width:900px;margin:22px auto;padding:14px}.card{background:white;border-radius:16px;padding:20px;margin:14px 0;box-shadow:0 4px 16px #102b5010}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}.stat{background:#f1f6ff;border-radius:12px;padding:16px;text-align:center}.stat strong{display:block;font-size:27px;color:#175cd3}input,button{font:inherit;padding:12px;border-radius:9px}input{width:100%;border:1px solid #ccd6e5;margin:7px 0 12px}button,.link{background:#175cd3;color:white;border:0;text-decoration:none;display:inline-block;padding:11px 16px;border-radius:9px;cursor:pointer}button:disabled{opacity:.55;cursor:not-allowed}.muted{color:#64748b;font-size:14px}.hide{display:none!important}.actions{display:flex;gap:10px;flex-wrap:wrap}a.back{color:#175cd3}.hint{background:#f1f6ff;border-radius:10px;padding:12px;line-height:1.8}.profile-box{display:flex;align-items:center;gap:16px;flex-wrap:wrap}.profile-avatar{width:104px;height:104px;border-radius:50%;object-fit:cover;border:4px solid #d9b66f;background:#e8eff9}.profile-actions{display:flex;gap:9px;flex-wrap:wrap}.profile-message{min-height:24px;color:#64748b;font-size:13px}
@@ -31,8 +31,7 @@
 import {auth,db} from "./firebase.js";
 import {createUserWithEmailAndPassword,signInWithEmailAndPassword,onAuthStateChanged,updateProfile} from "https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js";
 import {doc,getDoc,setDoc,collection,getDocs,serverTimestamp} from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
-// ضع بيانات Cloudinary المجانية هنا بعد إنشاء الحساب
-// لا تحتاج الصور إلى خدمة خارجية؛ تحفظ بعد ضغطها في ملف الطالب.
+// تُضغط الصورة داخل المتصفح قبل حفظها في ملف الطالب.
 function setStatus(message){document.getElementById("status").textContent=message;}
 window.emailLogin=async function(){
  const name=document.getElementById("name").value.trim();
