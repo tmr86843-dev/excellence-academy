@@ -1244,7 +1244,7 @@ window.addEventListener("DOMContentLoaded", function () {
     welcome.style.display = "flex";
     requestAnimationFrame(function(){ welcome.classList.add("show"); });
     if (welcomeAutoCloseTimer) window.clearTimeout(welcomeAutoCloseTimer);
-    welcomeAutoCloseTimer = window.setTimeout(closeWelcome, 20000);
+    welcomeAutoCloseTimer = window.setTimeout(closeWelcome, 7000);
   }
   guestButton.addEventListener("click", function(){
     localStorage.setItem("academyGuestMode","yes");
@@ -1274,7 +1274,7 @@ window.addEventListener("DOMContentLoaded", function () {
           });
         } else { gate.classList.add("show"); }
       }, 850);
-    }, 30000);
+    }, 10000);
   } else {
     if(window.academyAccessReady){
       window.academyAccessReady.then(function(access){
