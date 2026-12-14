@@ -555,7 +555,7 @@ footer{background:linear-gradient(120deg,#081a34,#123d70);border-top:1px solid #
 <body>
 
 <div id="intro">
-  <div class="intro-emblem" aria-hidden="true">🎓</div>
+  <div class="intro-emblem" aria-hidden="true">✨</div>
   <div class="bismillah">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div>
   <div class="intro-line"></div>
   <div class="knowledge-verse" id="introVerse">﴿وَقُلْ رَبِّ زِدْنِي عِلْمًا﴾</div>
@@ -573,11 +573,11 @@ footer{background:linear-gradient(120deg,#081a34,#123d70);border-top:1px solid #
 
 <div id="welcome-note" role="dialog" aria-modal="true" aria-labelledby="welcome-title">
   <div class="welcome-card">
-    <div class="welcome-icon">😄🌟</div>
-    <h2 id="welcome-title">لقد جئت إلى المكان الصحيح!</h2>
-    <p>هنا ستجد كل ما تريد من علم ومعرفة، ودروس تساعدك على التعلم والتفوق.</p>
-    <p>وإذا لم تعثر على ما تبحث عنه، يمكنك التواصل مع مدير المنصة ليساعدك.</p>
-    <p class="welcome-sign">يسعدنا دخولك، أهلًا بك في عالمنا الخاص 😌☺️</p>
+    <div class="welcome-icon">😄🎓</div>
+    <h2 id="welcome-title">أهلًا بك في عالم التفوق! ✨</h2>
+    <p>هنا تبدأ رحلتك نحو المعرفة؛ تعلّم واكتشف مهارات جديدة، واجعل كل يوم خطوة تقرّبك من النجاح.</p>
+    <p>محاضرات واختبارات وتحديات وأفكار ممتعة في انتظارك، وفريق المنصة موجود لمساعدتك وقت ما تحتاج.</p>
+    <p class="welcome-sign">مكانك بيننا… ونجاحك هو أجمل إنجاز نحتفل به! 🌟</p>
     <button type="button" id="welcome-enter">دخول المنصة</button>
   </div>
 </div>
@@ -1401,17 +1401,17 @@ window.addEventListener("DOMContentLoaded", function () {
     const icon=welcome.querySelector(".welcome-icon");
     if(access && access.studentName){
       const name=access.studentName;
-      if(title) title.textContent="أهلًا يا "+name+"، نورت منصة التفوق! 😊";
-      if(paragraphs[0]) paragraphs[0].textContent="مكانك هنا يا "+name+"! اتعلم براحتك، واكتشف مهاراتك، وكل إنجاز صغير ليك يستحق الاحتفال.";
-      if(paragraphs[1]) paragraphs[1].textContent="ابدأ من القسم اللي بتحبه، ولو احتجت مساعدة هتلاقي طريق التواصل مع الإدارة قدامك.";
-      if(sign) sign.textContent="ابتسامتك بداية يوم جميل… وإحنا مستنيين نشوف إنجازك 🌟";
+      if(title) title.textContent="أهلًا يا "+name+"، نورت عالم التفوق! ✨";
+      if(paragraphs[0]) paragraphs[0].textContent="رحلتك بدأت يا "+name+"! اتعلم واكتشف مهارات جديدة، وخلي كل يوم يضيف لك خطوة ناحية حلمك.";
+      if(paragraphs[1]) paragraphs[1].textContent="قدامك محاضرات واختبارات وتحديات وأفكار ممتعة، والإدارة موجودة لمساعدتك في أي وقت.";
+      if(sign) sign.textContent="وجودك يضيف للمنصة… ومستنيين نشوف إنجازاتك الكبيرة! 🏆";
       if(icon) icon.textContent="😄🎓";
     }else{
-      if(title) title.textContent="لقد جئت إلى المكان الصحيح!";
-      if(paragraphs[0]) paragraphs[0].textContent="هنا ستجد كل ما تريد من علم ومعرفة، ودروس تساعدك على التعلم والتفوق.";
-      if(paragraphs[1]) paragraphs[1].textContent="وإذا لم تعثر على ما تبحث عنه، يمكنك التواصل مع مدير المنصة ليساعدك.";
-      if(sign) sign.textContent="يسعدنا دخولك، أهلًا بك في عالمنا الخاص 😄";
-      if(icon) icon.textContent="😄🌟";
+      if(title) title.textContent="أهلًا بك في عالم التفوق! ✨";
+      if(paragraphs[0]) paragraphs[0].textContent="هنا تبدأ رحلتك نحو المعرفة؛ تعلّم واكتشف مهارات جديدة، واجعل كل يوم خطوة تقرّبك من النجاح.";
+      if(paragraphs[1]) paragraphs[1].textContent="محاضرات واختبارات وتحديات وأفكار ممتعة في انتظارك، وفريق المنصة موجود لمساعدتك وقت ما تحتاج.";
+      if(sign) sign.textContent="مكانك بيننا… ونجاحك هو أجمل إنجاز نحتفل به! 🌟";
+      if(icon) icon.textContent="😄🎓";
     }
     gate.classList.remove("show");
     welcome.style.display = "flex";
