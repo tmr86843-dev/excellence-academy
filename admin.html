@@ -142,6 +142,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .tracking-workspace{border:1px solid #e4eaf2;background:linear-gradient(145deg,#fff,#f8fbff)}
 .tracking-workspace h3{color:#174b80}
 @media(max-width:700px){.chat-layout{grid-template-columns:1fr}.students-list{max-height:230px}.chat-box{min-height:320px;max-height:55vh}.support-heading{align-items:flex-start}}
+.admin-overview-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:11px;margin-top:16px}.overview-stat{padding:16px 12px;border-radius:14px;background:linear-gradient(145deg,#f5f8ff,#eaf1fc);border:1px solid #dce7f7;text-align:center}.overview-stat strong{display:block;font-size:27px;line-height:1.5;color:#175cd3}.overview-stat span{font-size:13px;color:#52647b}.overview-exam-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:11px 13px;margin:8px 0;border:1px solid #e5eaf2;border-radius:11px;background:#fff}.overview-exam-row strong{display:block;color:#17324f}.overview-exam-row small{color:#64748b}.overview-exam-score{font-weight:800;color:#175cd3;white-space:nowrap}@media(max-width:480px){.overview-exam-row{align-items:flex-start;flex-direction:column}.overview-exam-score{align-self:flex-start}}
 </style>
 </head>
 
@@ -172,6 +173,24 @@ button:disabled{opacity:.5;cursor:not-allowed}
   <!-- محتوى الإدارة -->
   <main id="adminContent" class="hidden">
 
+    <section class="card" id="adminOverviewSection">
+      <h2>📈 مركز قيادة التفوق</h2>
+      <p class="status">ملخص مباشر لأرقام المنصة ونتائج الاختبارات المسجلة.</p>
+      <div class="admin-overview-grid">
+        <div class="overview-stat"><strong id="overviewStudents">—</strong><span>حساب طالب</span></div>
+        <div class="overview-stat"><strong id="overviewSubjects">—</strong><span>مادة</span></div>
+        <div class="overview-stat"><strong id="overviewLessons">—</strong><span>درس</span></div>
+        <div class="overview-stat"><strong id="overviewExams">—</strong><span>محاولة اختبار</span></div>
+        <div class="overview-stat"><strong id="overviewAverage">—</strong><span>متوسط الدرجات</span></div>
+        <div class="overview-stat"><strong id="overviewPassRate">—</strong><span>نسبة الاجتياز</span></div>
+      </div>
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:16px">
+        <h3 style="margin:0">أحدث نتائج الاختبارات</h3>
+        <button type="button" class="secondary" onclick="loadAdminOverview()">تحديث الإحصائيات</button>
+      </div>
+      <div id="overviewRecentExams" class="status" style="margin-top:12px">جارٍ تحميل الإحصائيات...</div>
+      <p id="overviewStatus" class="status" aria-live="polite"></p>
+    </section>
     <div class="card">
       <h2>مرحبًا بك في لوحة الإدارة</h2>
       <p class="status" id="roleWelcome">جارٍ التحقق من الصلاحيات...</p>
@@ -338,11 +357,44 @@ function applyPermissions() {
   document.getElementById("lessonPdf").disabled = !canManageLessons();
   document.querySelector('#adminContent button[onclick="addLesson()"]').disabled = !canManageLessons();
   document.getElementById("studentSupportSection").classList.toggle("hidden", currentRole !== "owner");
+  document.getElementById("adminOverviewSection").classList.toggle("hidden", currentRole !== "owner");
   document.getElementById("roleWelcome").textContent = "تم تسجيل الدخول بحساب المدير. يمكنك متابعة الطلاب ودرجاتهم.";
 }
 
 
 
+async function loadAdminOverview(){
+ if(currentRole!=="owner")return;
+ const status=document.getElementById("overviewStatus");
+ const recent=document.getElementById("overviewRecentExams");
+ status.textContent="جارٍ تحديث بيانات لوحة القيادة...";recent.replaceChildren();
+ try{
+  const [studentsSnap,subjectsSnap,lessonsSnap,examsSnap]=await Promise.all([
+   getDocs(collection(db,"supportChats")),getDocs(collection(db,"subjects")),
+   getDocs(collection(db,"lessons")),getDocs(collection(db,"examResults"))
+  ]);
+  const exams=examsSnap.docs.map(d=>d.data()).filter(x=>typeof x.percent==="number"&&Number.isFinite(x.percent)).sort((a,b)=>(b.createdAt?.toMillis?.()||0)-(a.createdAt?.toMillis?.()||0));
+  const average=exams.length?Math.round(exams.reduce((sum,x)=>sum+x.percent,0)/exams.length):null;
+  const passed=exams.length?Math.round(exams.filter(x=>x.passed===true).length/exams.length*100):null;
+  document.getElementById("overviewStudents").textContent=studentsSnap.size;
+  document.getElementById("overviewSubjects").textContent=subjectsSnap.size;
+  document.getElementById("overviewLessons").textContent=lessonsSnap.size;
+  document.getElementById("overviewExams").textContent=exams.length;
+  document.getElementById("overviewAverage").textContent=average===null?"—":average+"%";
+  document.getElementById("overviewPassRate").textContent=passed===null?"—":passed+"%";
+  if(!exams.length)recent.textContent="لا توجد نتائج اختبارات مسجلة حتى الآن.";
+  exams.slice(0,6).forEach(item=>{
+   const row=document.createElement("div");row.className="overview-exam-row";
+   const info=document.createElement("div");const name=document.createElement("strong");name.textContent=item.studentName||"طالب";
+   const detail=document.createElement("small");const date=item.createdAt?.toDate?item.createdAt.toDate().toLocaleString("ar-EG"):"تاريخ غير متاح";
+   detail.textContent=(item.examTitle||"اختبار")+" — "+date;info.append(name,detail);
+   const score=document.createElement("span");score.className="overview-exam-score";score.textContent=(item.percent??0)+"%";
+   row.append(info,score);recent.appendChild(row);
+  });
+  status.textContent="تم تحديث الإحصائيات بنجاح.";
+ }catch(error){console.error("Admin overview error:",error);status.textContent="تعذر تحميل الإحصائيات. تأكد من اتصال الإنترنت وصلاحيات المدير.";recent.textContent="لم نتمكن من تحميل أحدث النتائج.";}
+}
+window.loadAdminOverview=loadAdminOverview;
 async function loadStudentTracking(uid) {
   if (currentRole !== "owner" || !uid) return;
   const status = document.getElementById("trackingStatus");
@@ -511,6 +563,7 @@ onAuthStateChanged(auth, async (user) => {
       startIncomingNotifications();
       loadStudentSuggestions();
       loadAnnouncements();
+      loadAdminOverview();
 
     }
   } catch (error) {
