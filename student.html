@@ -25,7 +25,7 @@
 </section>
 <section id="panel" class="hide">
 <div class="card"><h2>ملفي الشخصي</h2><div class="profile-box"><img id="profileAvatar" class="profile-avatar" alt="الصورة الشخصية" src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/anonymous.png"><div><p class="muted">بياناتك الشخصية المحفوظة في حسابك.</p><input id="profilePhotoInput" type="file" accept="image/jpeg,image/png,image/webp" hidden><div class="profile-actions"><button id="choosePhotoButton" type="button">📷 اختيار صورة</button><button id="removePhotoButton" type="button">حذف الصورة</button></div><p class="muted">JPG أو PNG أو WEBP — بحد أقصى 3 ميجابايت.</p></div></div><p id="photoStatus" class="profile-message" aria-live="polite"></p><hr style="border:0;border-top:1px solid #e5eaf2;margin:18px 0"><h3>تعديل بياناتي</h3><label for="profileName">الاسم الظاهر</label><input id="profileName" maxlength="60" placeholder="اسمك"><label for="profileBio">نبذة عني</label><textarea id="profileBio" maxlength="240" rows="3" style="width:100%;font:inherit;padding:12px;border:1px solid #ccd6e5;border-radius:9px;resize:vertical" placeholder="اكتب نبذة قصيرة عنك"></textarea><button id="saveProfileButton" type="button">💾 حفظ التعديلات</button><p id="profileSaveStatus" class="profile-message" aria-live="polite"></p></div>
-<div class="card gamification-card" id="gamificationCard"><h2>🏆 رحلتك نحو التفوق</h2><p id="levelName">المستوى الأول — مبتدئ</p><div class="game-stats"><div class="game-stat"><strong id="pointsTotal">0</strong>نقطة</div><div class="game-stat"><strong id="levelNumber">1</strong>المستوى</div><div class="game-stat"><strong id="badgeCount">0</strong>شارة مكتسبة</div></div><div class="level-track" aria-label="التقدم للمستوى التالي"><div class="level-fill" id="levelProgress"></div></div><p id="levelHint" class="muted" style="color:#e5edf9">ابدأ بمراجعة الدروس واجتياز الاختبارات لجمع النقاط.</p></div><div class="card"><h2>🎖️ شارات الإنجاز</h2><p class="muted">تُفتح الشارات تلقائيًا عند تحقيق إنجازاتك التعليمية.</p><div class="badge-grid" id="achievementBadges"></div></div><div class="card"><h2 id="welcome">مرحبًا</h2><p id="uid" class="muted"></p><div class="grid"><div class="stat"><strong id="lessonCount">—</strong>درس متاح</div><div class="stat"><strong id="doneCount">0</strong>درس تمت مراجعته</div><div class="stat"><strong id="bestScore">—</strong>أفضل نتيجة اختبار</div></div></div>
+<div class="card gamification-card" id="gamificationCard"><h2>🏆 رحلتك نحو التفوق</h2><p id="levelName">المستوى الأول — مبتدئ</p><div class="game-stats"><div class="game-stat"><strong id="pointsTotal">0</strong>نقطة</div><div class="game-stat"><strong id="levelNumber">1</strong>المستوى</div><div class="game-stat"><strong id="badgeCount">0</strong>شارة مكتسبة</div></div><div class="level-track" aria-label="التقدم للمستوى التالي"><div class="level-fill" id="levelProgress"></div></div><p id="levelHint" class="muted" style="color:#e5edf9">ابدأ بمراجعة الدروس واجتياز الاختبارات لجمع النقاط.</p></div><div class="card" id="studyCoachCard"><h2>🧠 مرشدك الدراسي الذكي</h2><p class="muted">تحليل تلقائي لنتائج اختباراتك المحفوظة في حسابك، مع اقتراحات عملية للمراجعة.</p><div class="grid"><div class="stat"><strong id="coachAverage">—</strong>متوسط النتائج</div><div class="stat"><strong id="coachLatest">—</strong>آخر نتيجة</div><div class="stat"><strong id="coachAttempts">0</strong>عدد المحاولات</div></div><p id="coachAdvice" class="hint" aria-live="polite">جارٍ تحليل نتائجك...</p><div id="coachHistory" class="muted" aria-live="polite"></div></div><div class="card"><h2>🎖️ شارات الإنجاز</h2><p class="muted">تُفتح الشارات تلقائيًا عند تحقيق إنجازاتك التعليمية.</p><div class="badge-grid" id="achievementBadges"></div></div><div class="card"><h2 id="welcome">مرحبًا</h2><p id="uid" class="muted"></p><div class="grid"><div class="stat"><strong id="lessonCount">—</strong>درس متاح</div><div class="stat"><strong id="doneCount">0</strong>درس تمت مراجعته</div><div class="stat"><strong id="bestScore">—</strong>أفضل نتيجة اختبار</div></div></div>
 <a class="support-entry" href="community.html"><span class="support-entry-icon">💬</span><span><strong>المحادثات والدعم</strong><small>اسأل الإدارة، تابع استفساراتك، واطلب المساعدة وقت ما تحتاج.</small></span><b>فتح المحادثة ←</b></a>
 <div class="card"><h2>اختصاراتك</h2><div class="actions"><a class="link" href="lectures.html">📚 المحاضرات</a><a class="link" href="exams.html">📝 الاختبارات</a><a class="link" href="certificate.html">🏅 شهاداتي</a> <a class="link" href="excellence-center.html">🏆 مركز التميز</a></div></div>
 <div class="card"><h3>متابعة التعلم</h3><p class="muted">عند فتح درس من قسم المحاضرات، يمكنك تحديده كمكتمل وسيظهر هنا. يتم حفظ المتابعة على هذا الجهاز.</p><a class="back" href="index.html">العودة للرئيسية</a></div>
@@ -34,7 +34,7 @@
 <script type="module">
 import {auth,db} from "./firebase.js";
 import {createUserWithEmailAndPassword,signInWithEmailAndPassword,onAuthStateChanged,updateProfile} from "https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js";
-import {doc,getDoc,setDoc,collection,getDocs,serverTimestamp} from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
+import {doc,getDoc,setDoc,collection,getDocs,serverTimestamp,query,where,limit} from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
 // تُضغط الصورة داخل المتصفح قبل حفظها في ملف الطالب.
 function setStatus(message){document.getElementById("status").textContent=message;}
 window.emailLogin=async function(){
@@ -82,6 +82,47 @@ window.emailLogin=async function(){
   setStatus(messages[error.code]||"تعذر إكمال التسجيل. رمز الخطأ: "+(error.code||"غير معروف"));
  }finally{button.disabled=false;}
 };
+async function loadStudyCoach(user){
+ const advice=document.getElementById("coachAdvice");
+ const history=document.getElementById("coachHistory");
+ try{
+  const results=await getDocs(query(collection(db,"examResults"),where("studentUid","==",user.uid),limit(30)));
+  const attempts=results.docs.map(item=>({id:item.id,...item.data()}))
+   .filter(item=>typeof item.percent==="number"&&Number.isFinite(item.percent)&&item.percent>=0&&item.percent<=100)
+   .sort((a,b)=>(b.createdAt?.toMillis?.()||0)-(a.createdAt?.toMillis?.()||0));
+  document.getElementById("coachAttempts").textContent=attempts.length;
+  if(!attempts.length){
+   document.getElementById("coachAverage").textContent="—";
+   document.getElementById("coachLatest").textContent="—";
+   advice.textContent="لسه مفيش نتائج اختبارات محفوظة. ابدأ باختبار قصير، وبعدها هتظهر هنا قراءة لمستواك وخطوة المراجعة المقترحة.";
+   history.replaceChildren();
+   return;
+  }
+  const average=Math.round(attempts.reduce((sum,item)=>sum+item.percent,0)/attempts.length);
+  const latest=attempts[0].percent;
+  document.getElementById("coachAverage").textContent=average+"%";
+  document.getElementById("coachLatest").textContent=latest+"%";
+  if(average<50) advice.textContent="ابدأ بهدوء: ارجع لشرح أساسيات الدرس، واكتب أهم المفاهيم، ثم جرّب الاختبار مرة أخرى بعد المراجعة.";
+  else if(average<70) advice.textContent="أنت قريب من مستوى النجاح. ركّز على الأسئلة التي أخطأت فيها، وراجع الأمثلة قبل إعادة الاختبار.";
+  else if(average<85) advice.textContent="أداء جيد! ثبّت المعلومات بحل تدريب إضافي، وراجع النقاط التي تسببت في فقدان الدرجات.";
+  else advice.textContent="ممتاز! حافظ على مستواك بتدريب متنوع، وجرّب الانتقال إلى موضوع جديد.";
+  const heading=document.createElement("strong");
+  heading.textContent="آخر محاولاتك";
+  const list=document.createElement("ul");
+  list.style.cssText="padding-right:22px;line-height:2";
+  attempts.slice(0,5).forEach(item=>{
+   const row=document.createElement("li");
+   const date=item.createdAt?.toDate?item.createdAt.toDate().toLocaleDateString("ar-EG"):"تاريخ غير متاح";
+   row.textContent=(item.examTitle||"اختبار")+": "+item.percent+"% — "+date;
+   list.appendChild(row);
+  });
+  history.replaceChildren(heading,list);
+ }catch(error){
+  console.warn("Study coach could not load exam results:",error);
+  advice.textContent="تعذر تحميل سجل الاختبارات الآن. تأكد من الاتصال بالإنترنت، ثم أعد فتح لوحة الطالب.";
+  history.replaceChildren();
+ }
+}
 async function showDashboard(user,profile){
  const avatar=document.getElementById("profileAvatar");avatar.src=profile.photoURL||user.photoURL||"https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/anonymous.png";document.getElementById("removePhotoButton").hidden=!(profile.photoURL||user.photoURL);
  document.getElementById("welcome").textContent="أهلًا بك، "+(profile.displayName||user.displayName||"طالب الأكاديمية");
@@ -94,6 +135,7 @@ async function showDashboard(user,profile){
  document.getElementById("doneCount").textContent=completed.length;
  const score=Number(localStorage.getItem("academyBestScore_"+user.uid));
  document.getElementById("bestScore").textContent=Number.isFinite(score)&&score>0?score+"%":"—";
+ await loadStudyCoach(user);
  // نظام تحفيزي محلي مرتبط بمعرّف الطالب: 10 نقاط لكل درس مكتمل ومكافأة لأفضل نتيجة.
  const safeScore=Number.isFinite(score)?Math.max(0,Math.min(100,score)):0;
  const points=completed.length*10+(safeScore>=90?30:safeScore>=80?20:safeScore>=60?10:0);
