@@ -51,12 +51,286 @@ service cloud.firestore {
           && resource.data.ownerUid == uid
           && request.resource.data.ownerUid == uid
           && request.resource.data.diff(resource.data)
-            .affectedKeys().hasOnly(['displayName', 'phone'])
-          && request.resource.data.displayName is string
-          && request.resource.data.displayName.size() >= 2
-          && request.resource.data.displayName.size() <= 60
-          && request.resource.data.phone is string
-          && request.resource.data.phone.size() <= 20
+            .affectedKeys().hasOnly([
+              'displayName', 'phone', 'bio', 'photoURL', 'updatedAt'
+            ])
+          && (
+            !request.resource.data.diff(resource.data)
+              .affectedKeys().hasAny(['displayName'])
+            || (
+              request.resource.data.displayName is string
+              && request.resource.data.displayName.size() >= 2
+              && request.resource.data.displayName.size() <= 60
+            )
+          )
+          && (
+            !request.resource.data.diff(resource.data)
+              .affectedKeys().hasAny(['phone'])
+            || (
+              request.resource.data.phone is string
+              && request.resource.data.phone.size() <= 20
+            )
+          )
+          && (
+            !request.resource.data.diff(resource.data)
+              .affectedKeys().hasAny(['bio'])
+            || (
+              request.resource.data.bio is string
+              && request.resource.data.bio.size() <= 240
+            )
+          )
+          && (
+            !request.resource.data.diff(resource.data)
+              .affectedKeys().hasAny(['photoURL'])
+            || (
+              request.resource.data.photoURL is string
+              && request.resource.data.photoURL.size() <= 180000
+              && (
+                request.resource.data.photoURL == ''
+                || request.resource.data.photoURL.matches(
+                  '^data:image/jpeg;base64,[A-Za-z0-9+/=]*
+
+      allow delete: if isAdmin();
+
+      // رسائل كل طالب: لا يقرأها أو يديرها إلا صاحبها والمالك
+      match /messages/{messageId} {
+        function canAccessChat() {
+          return isAdmin()
+            || (
+              isSelf(uid)
+              && exists(/databases/$(database)/documents/supportChats/$(uid))
+              && get(/databases/$(database)/documents/supportChats/$(uid)).data.ownerUid == uid
+            );
+        }
+
+        allow read: if canAccessChat();
+
+        allow create: if canAccessChat()
+          && request.resource.data.keys().hasOnly([
+            'sender', 'text', 'createdAt',
+            'attachmentUrl', 'attachmentType', 'attachmentName',
+            'audioData', 'audioMimeType'
+          ])
+          && (
+            (isAdmin() && request.resource.data.sender == 'admin')
+            || (isSelf(uid) && request.resource.data.sender == 'student')
+          )
+          && request.resource.data.text is string
+          && request.resource.data.text.size() <= 2000
+          && request.resource.data.createdAt == request.time
+          && (
+            request.resource.data.text.size() > 0
+            || (
+              request.resource.data.keys().hasAll([
+                'attachmentUrl', 'attachmentType', 'attachmentName'
+              ])
+              && request.resource.data.attachmentUrl is string
+              && request.resource.data.attachmentUrl.size() > 0
+              && request.resource.data.attachmentUrl.size() <= 3000
+              && request.resource.data.attachmentType in ['image', 'video']
+              && request.resource.data.attachmentName is string
+              && request.resource.data.attachmentName.size() <= 200
+            )
+            || (
+              request.resource.data.keys().hasAll(['audioData', 'audioMimeType'])
+              && request.resource.data.audioData is string
+              && request.resource.data.audioData.size() > 0
+              && request.resource.data.audioData.size() <= 180000
+              && request.resource.data.audioMimeType in ['audio/webm', 'audio/ogg', 'audio/mp4']
+            )
+          );
+
+        // الطالب يعدل رسائله النصية فقط؛ المالك يدير جميع الرسائل
+        allow update: if isAdmin()
+          || (
+            canAccessChat()
+            && isSelf(uid)
+            && resource.data.sender == 'student'
+            && request.resource.data.sender == 'student'
+            && request.resource.data.createdAt == resource.data.createdAt
+            && request.resource.data.diff(resource.data)
+              .affectedKeys().hasOnly(['text', 'editedAt'])
+            && request.resource.data.text is string
+            && request.resource.data.text.size() > 0
+            && request.resource.data.text.size() <= 2000
+            && request.resource.data.editedAt == request.time
+          );
+
+        allow delete: if isAdmin()
+          || (
+            canAccessChat()
+            && isSelf(uid)
+            && resource.data.sender == 'student'
+          );
+      }
+    }
+
+    // استعلام لوحة المدير عبر collectionGroup(messages)
+    match /{path=**}/messages/{messageId} {
+      allow read: if isAdmin();
+    }
+
+    // نتائج الاختبارات: الطالب ينشئ نتيجته، والمالك يقرأ ويدير الجميع
+    match /examResults/{resultId} {
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly([
+          'studentUid', 'studentName', 'examTitle',
+          'score', 'total', 'percent', 'passed', 'createdAt'
+        ])
+        && request.resource.data.studentUid == request.auth.uid
+        && request.resource.data.studentName is string
+        && request.resource.data.studentName.size() >= 2
+        && request.resource.data.studentName.size() <= 60
+        && request.resource.data.examTitle is string
+        && request.resource.data.examTitle.size() <= 150
+        && request.resource.data.score is number
+        && request.resource.data.total is number
+        && request.resource.data.total > 0
+        && request.resource.data.score >= 0
+        && request.resource.data.score <= request.resource.data.total
+        && request.resource.data.percent is number
+        && request.resource.data.percent >= 0
+        && request.resource.data.percent <= 100
+        && request.resource.data.passed is bool
+        && request.resource.data.createdAt == request.time;
+
+      allow read: if isAdmin()
+        || (signedIn() && resource.data.studentUid == request.auth.uid);
+      allow update, delete: if isAdmin();
+    }
+
+    // سجل نشاط الطلاب
+    match /studentActivity/{activityId} {
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly([
+          'studentUid', 'studentName', 'lessonId',
+          'lessonTitle', 'subject', 'activityType', 'createdAt'
+        ])
+        && request.resource.data.studentUid == request.auth.uid
+        && request.resource.data.studentName is string
+        && request.resource.data.lessonId is string
+        && request.resource.data.lessonTitle is string
+        && request.resource.data.subject is string
+        && request.resource.data.activityType in [
+          'فتح الدرس', 'فتح الاختبار', 'إكمال الدرس'
+        ]
+        && request.resource.data.createdAt == request.time;
+
+      allow read: if isAdmin();
+      allow update, delete: if isAdmin();
+    }
+
+    // نقاط الطالب ولوحة المتصدرين
+    match /studentScores/{uid} {
+      allow read: if signedIn();
+
+      allow create, update: if isSelf(uid)
+        && request.resource.data.keys().hasOnly([
+          'uid', 'studentName', 'points', 'level', 'best', 'updatedAt'
+        ])
+        && request.resource.data.uid == uid
+        && request.resource.data.studentName is string
+        && request.resource.data.points is number
+        && request.resource.data.points >= 0
+        && request.resource.data.points <= 100000
+        && request.resource.data.level is number
+        && request.resource.data.best is number
+        && request.resource.data.updatedAt == request.time;
+
+      allow delete: if isAdmin();
+    }
+
+    // مجتمع الطلاب: الطالب ينشر، والمالك وحده يعدل أو يحذف
+    match /studentCommunity/{postId} {
+      allow read: if signedIn();
+
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly([
+          'uid', 'studentName', 'title', 'text', 'createdAt'
+        ])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.title is string
+        && request.resource.data.title.size() >= 1
+        && request.resource.data.title.size() <= 80
+        && request.resource.data.text is string
+        && request.resource.data.text.size() >= 5
+        && request.resource.data.text.size() <= 700
+        && request.resource.data.createdAt == request.time;
+
+      allow update, delete: if isAdmin();
+    }
+
+    // اقتراحات الطلاب مع الصور المضغوطة
+    match /studentSuggestions/{suggestionId} {
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly([
+          'uid', 'title', 'text',
+          'imageData', 'status', 'createdAt'
+        ])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.title is string
+        && request.resource.data.title.size() >= 4
+        && request.resource.data.title.size() <= 80
+        && request.resource.data.text is string
+        && request.resource.data.text.size() >= 10
+        && request.resource.data.text.size() <= 700
+        && request.resource.data.imageData is string
+        && request.resource.data.imageData.size() <= 300000
+        && (
+          request.resource.data.imageData == ''
+          || request.resource.data.imageData.matches('^data:image/jpeg;base64,[A-Za-z0-9+/=]*$')
+        )
+        && request.resource.data.status == 'pending'
+        && request.resource.data.createdAt == request.time;
+
+      allow read: if isAdmin()
+        || (signedIn() && resource.data.uid == request.auth.uid);
+
+      allow update: if isAdmin()
+        && request.resource.data.diff(resource.data)
+          .affectedKeys().hasOnly(['status', 'reviewedAt', 'reviewedBy'])
+        && request.resource.data.status in ['pending', 'approved', 'rejected']
+        && request.resource.data.reviewedBy == request.auth.uid;
+
+      allow delete: if isAdmin();
+    }
+
+    // الإشعارات: الطلاب يقرؤون، والمالك وحده ينشر ويعدل ويحذف
+    match /announcements/{announcementId} {
+      allow read: if true;
+
+      allow create: if isAdmin()
+        && request.resource.data.keys().hasOnly([
+          'title', 'message', 'active', 'createdAt', 'createdBy'
+        ])
+        && request.resource.data.createdBy == request.auth.uid
+        && request.resource.data.title is string
+        && request.resource.data.title.size() >= 3
+        && request.resource.data.title.size() <= 70
+        && request.resource.data.message is string
+        && request.resource.data.message.size() >= 5
+        && request.resource.data.message.size() <= 500
+        && request.resource.data.active is bool
+        && request.resource.data.createdAt == request.time;
+
+      allow update, delete: if isAdmin();
+    }
+
+    // أي مجموعة غير معرفة هنا ممنوعة افتراضيًا
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
+                )
+              )
+            )
+          )
+          && (
+            !request.resource.data.diff(resource.data)
+              .affectedKeys().hasAny(['updatedAt'])
+            || request.resource.data.updatedAt == request.time
+          )
         );
 
       allow delete: if isAdmin();
