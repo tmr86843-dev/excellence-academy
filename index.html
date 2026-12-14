@@ -647,7 +647,7 @@ footer{background:linear-gradient(120deg,#081a34,#123d70);border-top:1px solid #
 
 <div id="auth-gate" class="auth-gate" role="dialog" aria-modal="true" aria-labelledby="auth-gate-title">
   <div class="auth-gate-card">
-    <div class="welcome-icon">🎓</div>
+    <div class="welcome-icon" aria-hidden="true">✨</div>
     <h2 id="auth-gate-title">أهلًا بك في منصة التفوق</h2>
     <p>سجّل الدخول لحفظ حسابك ومتابعة تقدمك، أو ادخل كضيف لتصفح المنصة.</p>
     <a class="gate-login" href="login.html">تسجيل الدخول أو إنشاء حساب</a>
@@ -1488,7 +1488,7 @@ window.addEventListener("DOMContentLoaded", function () {
       if(paragraphs[0]) paragraphs[0].textContent="هنا تبدأ رحلتك نحو المعرفة؛ تعلّم واكتشف مهارات جديدة، واجعل كل يوم خطوة تقرّبك من النجاح.";
       if(paragraphs[1]) paragraphs[1].textContent="محاضرات واختبارات وتحديات وأفكار ممتعة في انتظارك، وفريق المنصة موجود لمساعدتك وقت ما تحتاج.";
       if(sign) sign.textContent="مكانك بيننا… ونجاحك هو أجمل إنجاز نحتفل به! 🌟";
-      if(icon) icon.textContent="😄🎓";
+      if(icon) icon.textContent="😄";
     }
     gate.classList.remove("show");
     welcome.style.display = "flex";
