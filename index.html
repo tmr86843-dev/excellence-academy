@@ -612,6 +612,32 @@ footer{background:linear-gradient(120deg,#081a34,#123d70);border-top:1px solid #
 .focus-station.is-running .focus-clock{box-shadow:0 0 0 8px #e8c77f25,0 0 30px #e8c77f45}
 @media(max-width:600px){.focus-station{margin:16px 12px;flex-direction:column-reverse;align-items:stretch;text-align:center}.focus-clock{align-self:center;width:132px;height:132px;flex-basis:132px}.focus-clock span{font-size:30px}.focus-controls{justify-content:center}.focus-controls button{flex:1}}
 
+
+/* موسم التفوق ومرافق الطلاب الجديدة */
+.season-hub{max-width:1180px;margin:26px auto;padding:22px;border:1px solid #e5d3a8;border-radius:24px;background:linear-gradient(145deg,#fffdf7,#f1f6ff);color:#18375e;box-shadow:0 14px 36px #071b3820}
+.season-head{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.season-head h2{margin:0;color:#153d6b;font-size:clamp(21px,4vw,28px)}
+.season-head p{margin:5px 0;color:#64748b;line-height:1.8}
+.season-chip{padding:7px 13px;border-radius:30px;background:#102b50;color:#ffe4a8;font-weight:800;font-size:12px}
+.season-progress{height:10px;margin:15px 0 7px;border-radius:20px;background:#dce6f3;overflow:hidden}
+.season-progress span{display:block;height:100%;width:0;background:linear-gradient(90deg,#d8b56e,#2563eb);transition:width .25s}
+.season-progress-label{font-size:12px;color:#64748b}
+.season-goals{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:15px 0}
+.season-goal{display:flex;align-items:center;gap:8px;padding:11px;border:1px solid #dce5f2;border-radius:12px;background:#fff;font-size:13px}
+.season-goal input{accent-color:#1d4ed8;width:17px;height:17px}
+.season-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:18px}
+.season-tile{padding:15px;border:1px solid #e0e8f3;border-radius:16px;background:#fff;min-width:0}
+.season-tile .tile-icon{font-size:25px}.season-tile h3{margin:5px 0;color:#173b70;font-size:15px}.season-tile p{margin:0 0 10px;color:#64748b;font-size:12px;line-height:1.8}
+.season-tile a,.season-tile button{display:inline-block;text-decoration:none;border:0;border-radius:9px;padding:8px 12px;background:#175cd3;color:#fff;font:700 12px Cairo,sans-serif;cursor:pointer}
+.season-tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}
+.season-tool{padding:15px;border:1px solid #e0e8f3;border-radius:16px;background:#f8fbff}
+.season-tool h3{margin:0 0 8px;color:#173b70;font-size:15px}.season-tool p{margin:0 0 9px;color:#64748b;font-size:12px;line-height:1.8}
+.season-tool input,.season-tool textarea{width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:9px;background:#fff;font:13px Cairo,sans-serif;margin:5px 0}
+.season-tool textarea{min-height:70px;resize:vertical}
+.season-saved{font-size:12px;color:#166534;line-height:1.8;margin-top:7px;overflow-wrap:anywhere}
+@media(max-width:760px){.season-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.season-goals{grid-template-columns:1fr 1fr}}
+@media(max-width:520px){.season-hub{margin:18px 12px;padding:16px}.season-grid,.season-tools{grid-template-columns:1fr}.season-goals{grid-template-columns:1fr}}
+
 </style>
 </head>
 
@@ -777,6 +803,41 @@ footer{background:linear-gradient(120deg,#081a34,#123d70);border-top:1px solid #
 <section class="weekly-surprise brain-challenge" aria-label="لغز التفوق"><div><div class="motivation-mark">🧩 تحدي الذكاء السريع</div><h2>لغز صغير… وفكرة كبيرة!</h2><p id="brainRiddleText">فكر في اللغز قبل كشف الإجابة.</p><div class="surprise-reveal" id="brainRiddleAnswer" aria-live="polite"></div></div><button type="button" id="brainRiddleButton">اكشف الحل</button></section>
 <section class="achievement-wall" aria-label="أوسمة الطلاب"><h2>🏅 أوسمة التفوق</h2><p>كل خطوة تعلم وإنجاز تقرّبك من وسام جديد. تُفتح الأوسمة وفق نقاط التحديات المسجلة على حسابك.</p><div class="badge-grid" id="achievementBadges"><div class="achievement-badge unlocked"><strong>🌱</strong><span>بداية الرحلة</span></div><div class="achievement-badge"><strong>📘</strong><span>طالب مجتهد</span></div><div class="achievement-badge"><strong>🏅</strong><span>صاحب إنجاز</span></div><div class="achievement-badge"><strong>⭐</strong><span>نجم التفوق</span></div></div></section>
 <section class="achievement-wall" aria-label="أبطال التفوق"><h2>🏆 حائط أبطال التفوق</h2><p>أعلى الطلاب نقاطًا في التحديات المسجلة على المنصة.</p><div class="champions-list" id="championsList"><div class="notification-empty">سجّل الدخول لعرض ترتيب الأبطال.</div></div></section>
+
+<section class="season-hub" id="seasonHub" aria-label="موسم التفوق ومرافق الطلاب">
+  <div class="season-head">
+    <div><span class="season-chip">🏁 موسم جديد كل شهر</span><h2>موسم التفوق: اصنع إنجازك</h2><p>أهداف شهرية ومرافق تساعدك تتعلم وتتعاون وتعرض أفكارك.</p></div>
+    <div class="season-chip" id="seasonName">موسم هذا الشهر</div>
+  </div>
+  <div class="season-progress"><span id="seasonProgressFill"></span></div>
+  <div class="season-progress-label" id="seasonProgressLabel">0 من 5 أهداف مكتملة</div>
+  <div class="season-goals" id="seasonGoals">
+    <label class="season-goal"><input type="checkbox" data-season-goal="learn"> 📚 تعلّم موضوعًا جديدًا</label>
+    <label class="season-goal"><input type="checkbox" data-season-goal="test"> 📝 أكمل اختبارًا</label>
+    <label class="season-goal"><input type="checkbox" data-season-goal="help"> 🤝 ساعد زميلًا</label>
+    <label class="season-goal"><input type="checkbox" data-season-goal="create"> 💡 سجّل فكرة مبتكرة</label>
+    <label class="season-goal"><input type="checkbox" data-season-goal="review"> 🔁 راجع ما تعلمته</label>
+  </div>
+  <div class="season-grid">
+    <article class="season-tile"><div class="tile-icon">🏛️</div><h3>مجلس الطلاب</h3><p>شارك برأيك وملاحظاتك مع مجتمع المنصة.</p><a href="community.html">افتح المجتمع</a></article>
+    <article class="season-tile"><div class="tile-icon">🧠</div><h3>بنك العقول</h3><p>درّب تفكيرك بالأسئلة والألعاب والتحديات.</p><a href="games.html">ابدأ التحدي</a></article>
+    <article class="season-tile"><div class="tile-icon">📊</div><h3>مؤشر تطورك</h3><p>تابع ملفك الدراسي ونتائجك وإنجازاتك.</p><a href="student.html">لوحة الطالب</a></article>
+    <article class="season-tile"><div class="tile-icon">🎤</div><h3>منصة المواهب</h3><p>جهّز وصفًا لموهبتك واحفظه على جهازك.</p><button type="button" onclick="document.getElementById('talentDraft').focus()">اكتب موهبتك</button></article>
+    <article class="season-tile"><div class="tile-icon">🤝</div><h3>فريق المساعدة</h3><p>تواصل مع مجتمع المنصة لطلب المساعدة الدراسية.</p><a href="community.html">اطلب المساعدة</a></article>
+    <article class="season-tile"><div class="tile-icon">📅</div><h3>أجندة التفوق</h3><p>أضف مهامك ومواعيدك واحتفظ بها على جهازك.</p><a href="#seasonAgenda">افتح الأجندة</a></article>
+    <article class="season-tile"><div class="tile-icon">🏅</div><h3>عضوية الإنجاز</h3><p>اكتشف الأوسمة والنقاط التي حققتها.</p><a href="#achievementBadges">شاهد أوسمتك</a></article>
+    <article class="season-tile"><div class="tile-icon">🗺️</div><h3>خريطة الأبطال</h3><p>انتقل إلى ترتيب الأبطال ونقاط التفوق.</p><a href="#championsList">عرض الأبطال</a></article>
+    <article class="season-tile"><div class="tile-icon">🏆</div><h3>دوري التفوق</h3><p>تدرّب ونافس نفسك في تحديات المعرفة.</p><a href="excellence-center.html">دخول مركز التميز</a></article>
+  </div>
+  <div class="season-tools">
+    <div class="season-tool" id="seasonAgenda"><h3>📅 أجندتي الشخصية</h3><p>المهام التي تضيفها هنا تُحفظ في هذا المتصفح فقط.</p><input id="agendaInput" maxlength="100" placeholder="مثال: مراجعة درس البرمجة"><button id="agendaAdd" type="button">إضافة للأجندة</button><div class="season-saved" id="agendaList" aria-live="polite"></div></div>
+    <div class="season-tool"><h3>🎨 ملف موهبتي</h3><p>اكتب نبذة عن موهبتك واحتفظ بمسودة تستطيع نسخها ومشاركتها لاحقًا.</p><textarea id="talentDraft" maxlength="500" placeholder="موهبتي هي... وأحب أن أطورها من خلال..."></textarea><button id="talentSave" type="button">حفظ المسودة</button><div class="season-saved" id="talentStatus" aria-live="polite"></div></div>
+    <div class="season-tool"><h3>💡 صندوق أفكاري</h3><p>دوّن فكرة لتطوير المنصة. الحفظ هنا محلي ولا يرسلها للإدارة.</p><textarea id="ideaDraft" maxlength="500" placeholder="اقتراحي هو..."></textarea><button id="ideaSave" type="button">حفظ الفكرة على جهازي</button><div class="season-saved" id="ideaStatus" aria-live="polite"></div></div>
+    <div class="season-tool"><h3>🗳️ موضوع للنقاش</h3><p>اختر المجال الذي تفضّل أن يناقشه الطلاب في المجتمع.</p><select id="debateChoice" style="width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:9px;font:13px Cairo,sans-serif;margin:5px 0"><option>التقنية والذكاء الاصطناعي</option><option>طرق المذاكرة وتنظيم الوقت</option><option>العلوم والاكتشافات</option><option>العمل الجماعي ومساعدة الآخرين</option></select><button id="debateSave" type="button">احفظ اختياري</button><div class="season-saved" id="debateStatus" aria-live="polite"></div></div>
+  </div>
+  <p class="season-progress-label">ملاحظة: الأجندة والمسودات وأهداف الموسم محفوظة محليًا على جهازك، وليست منشورات عامة أو بيانات مشتركة بين الطلاب.</p>
+</section>
+
 <h2 class="section-title" id="subjects">📚 الأقسام التعليمية</h2>\n<p class="home-section-note">اختر القسم الذي تحتاجه، وستجد المواد والخدمات مرتبة في بطاقات واضحة.</p>
 
 <section class="container" id="cards">
@@ -1699,6 +1760,32 @@ onAuthStateChanged(auth,async user=>{
     stop();remaining=total;render();statusNode.textContent="تمت إعادة ضبط الجلسة. جاهز لبداية جديدة؟";
   });
   render();
+})();
+</script>
+
+
+<script>
+(function(){
+ const $=id=>document.getElementById(id);
+ const now=new Date(),key='excellenceSeason:'+now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0');
+ const monthNames=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+ $('seasonName').textContent='موسم '+monthNames[now.getMonth()]+' '+now.getFullYear();
+ let state={};try{state=JSON.parse(localStorage.getItem(key)||'{}')||{};}catch(e){}
+ const checks=[...document.querySelectorAll('[data-season-goal]')];
+ function renderSeason(){let count=0;checks.forEach(el=>{el.checked=!!state[el.dataset.seasonGoal];if(el.checked)count++;});$('seasonProgressFill').style.width=(count/checks.length*100)+'%';$('seasonProgressLabel').textContent=count+' من '+checks.length+' أهداف مكتملة في هذا الموسم';}
+ checks.forEach(el=>el.addEventListener('change',()=>{state[el.dataset.seasonGoal]=el.checked;try{localStorage.setItem(key,JSON.stringify(state));}catch(e){}renderSeason();}));
+ renderSeason();
+ const agendaKey='excellenceAgenda',agendaInput=$('agendaInput'),agendaList=$('agendaList');
+ let agenda=[];try{agenda=JSON.parse(localStorage.getItem(agendaKey)||'[]');if(!Array.isArray(agenda))agenda=[];}catch(e){}
+ function drawAgenda(){agendaList.replaceChildren();if(!agenda.length){agendaList.textContent='لا توجد مهام مضافة حتى الآن.';return;}agenda.forEach((item,index)=>{const row=document.createElement('div');row.style.cssText='display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid #e2e8f0';const label=document.createElement('span');label.textContent='• '+item;const remove=document.createElement('button');remove.type='button';remove.textContent='حذف';remove.style.cssText='padding:5px 9px;background:#64748b';remove.addEventListener('click',()=>{agenda.splice(index,1);saveAgenda();});row.append(label,remove);agendaList.append(row);});}
+ function saveAgenda(){try{localStorage.setItem(agendaKey,JSON.stringify(agenda));}catch(e){}drawAgenda();}
+ $('agendaAdd').addEventListener('click',()=>{const value=agendaInput.value.trim();if(!value)return;if(agenda.length>=20){agendaList.textContent='وصلت للحد الأقصى: 20 مهمة.';return;}agenda.push(value);agendaInput.value='';saveAgenda();});
+ drawAgenda();
+ function setupDraft(inputId,buttonId,statusId,storageKey,label){const input=$(inputId),status=$(statusId);try{input.value=localStorage.getItem(storageKey)||'';}catch(e){}$(buttonId).addEventListener('click',()=>{try{localStorage.setItem(storageKey,input.value.trim());status.textContent=label+' محفوظة على هذا الجهاز.';}catch(e){status.textContent='تعذر الحفظ في المتصفح.';}});}
+ setupDraft('talentDraft','talentSave','talentStatus','excellenceTalentDraft','مسودة الموهبة');
+ setupDraft('ideaDraft','ideaSave','ideaStatus','excellenceIdeaDraft','الفكرة');
+ try{$('debateChoice').value=localStorage.getItem('excellenceDebateChoice')||$('debateChoice').value;}catch(e){}
+ $('debateSave').addEventListener('click',()=>{try{localStorage.setItem('excellenceDebateChoice',$('debateChoice').value);$('debateStatus').textContent='تم حفظ اختيارك على هذا الجهاز فقط.';}catch(e){$('debateStatus').textContent='تعذر الحفظ في المتصفح.';}});
 })();
 </script>
 
