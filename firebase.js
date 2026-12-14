@@ -1,13 +1,10 @@
-
 import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
-
+import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js";
 import {
-  getAuth,
-  signInAnonymously
-} from "https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js";
-
-import {
-  getFirestore
+  getFirestore,
+  initializeFirestore,
+  persistentLocalCache,
+  persistentMultipleTabManager
 } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
 
 const firebaseConfig = {
@@ -20,31 +17,30 @@ const firebaseConfig = {
 };
 
 const app = initializeApp(firebaseConfig);
-
 export const auth = getAuth(app);
-export const db = getFirestore(app);
+
+// Previously read documents stay available on this device. Supported writes
+// are queued locally and synchronized when the connection returns.
+let firestore;
+try {
+  firestore = initializeFirestore(app, {
+    localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() })
+  });
+  console.log("Firestore persistent offline cache enabled");
+} catch (error) {
+  console.warn("Persistent Firestore cache unavailable; using standard cache:", error);
+  firestore = getFirestore(app);
+}
+export const db = firestore;
 
 export async function ensureAnonymousLogin() {
-  console.log("1 - بدء تسجيل الدخول");
-
-  if (auth.currentUser) {
-    console.log("2 - المستخدم مسجل بالفعل");
-    return auth.currentUser;
-  }
-
-  console.log("2 - جاري تسجيل الدخول المجهول");
-
+  if (auth.currentUser) return auth.currentUser;
   try {
     const result = await signInAnonymously(auth);
-
-    console.log("3 - تم تسجيل الدخول بنجاح");
-
     return result.user;
-
   } catch (error) {
-    console.error("خطأ تسجيل الدخول:", error);
+    console.error("تعذر تسجيل الدخول:", error);
     throw error;
   }
 }
-
-console.log("Firebase initialized successfully");
+console.log("Firebase initialized");
