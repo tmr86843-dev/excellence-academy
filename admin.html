@@ -142,6 +142,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .tracking-workspace{border:1px solid #e4eaf2;background:linear-gradient(145deg,#fff,#f8fbff)}
 .tracking-workspace h3{color:#174b80}
 @media(max-width:700px){.chat-layout{grid-template-columns:1fr}.students-list{max-height:230px}.chat-box{min-height:320px;max-height:55vh}.support-heading{align-items:flex-start}}
+.admin-overview-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:11px;margin-top:16px}.overview-stat{padding:16px 12px;border-radius:14px;background:linear-gradient(145deg,#f5f8ff,#eaf1fc);border:1px solid #dce7f7;text-align:center}.overview-stat strong{display:block;font-size:27px;line-height:1.5;color:#175cd3}.overview-stat span{font-size:13px;color:#52647b}.overview-exam-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:11px 13px;margin:8px 0;border:1px solid #e5eaf2;border-radius:11px;background:#fff}.overview-exam-row strong{display:block;color:#17324f}.overview-exam-row small{color:#64748b}.overview-exam-score{font-weight:800;color:#175cd3;white-space:nowrap}@media(max-width:480px){.overview-exam-row{align-items:flex-start;flex-direction:column}.overview-exam-score{align-self:flex-start}}
 </style>
 </head>
 
@@ -172,6 +173,24 @@ button:disabled{opacity:.5;cursor:not-allowed}
   <!-- محتوى الإدارة -->
   <main id="adminContent" class="hidden">
 
+    <section class="card" id="adminOverviewSection">
+      <h2>📈 مركز قيادة التفوق</h2>
+      <p class="status">ملخص مباشر لأرقام المنصة ونتائج الاختبارات المسجلة.</p>
+      <div class="admin-overview-grid">
+        <div class="overview-stat"><strong id="overviewStudents">—</strong><span>حساب طالب</span></div>
+        <div class="overview-stat"><strong id="overviewSubjects">—</strong><span>مادة</span></div>
+        <div class="overview-stat"><strong id="overviewLessons">—</strong><span>درس</span></div>
+        <div class="overview-stat"><strong id="overviewExams">—</strong><span>محاولة اختبار</span></div>
+        <div class="overview-stat"><strong id="overviewAverage">—</strong><span>متوسط الدرجات</span></div>
+        <div class="overview-stat"><strong id="overviewPassRate">—</strong><span>نسبة الاجتياز</span></div>
+      </div>
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:16px">
+        <h3 style="margin:0">أحدث نتائج الاختبارات</h3>
+        <button type="button" class="secondary" onclick="loadAdminOverview()">تحديث الإحصائيات</button>
+      </div>
+      <div id="overviewRecentExams" class="status" style="margin-top:12px">جارٍ تحميل الإحصائيات...</div>
+      <p id="overviewStatus" class="status" aria-live="polite"></p>
+    </section>
     <div class="card">
       <h2>مرحبًا بك في لوحة الإدارة</h2>
       <p class="status" id="roleWelcome">جارٍ التحقق من الصلاحيات...</p>
@@ -184,7 +203,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
       </div>
       <button class="danger" onclick="adminLogout()">تسجيل الخروج</button>
     </div><!-- إدارة المواد -->
-    <section class="card" id="announcementsSection"><h2>🔔 إرسال إشعار للطلاب</h2><p class="status">سيظهر الإعلان في جرس الإشعارات أعلى الصفحة الرئيسية للطلاب.</p><label for="announcementTitle">عنوان الإشعار</label><input id="announcementTitle" type="text" maxlength="70" placeholder="مثال: تم إضافة درس جديد"><label for="announcementMessage">نص الإشعار</label><textarea id="announcementMessage" maxlength="500" rows="3" placeholder="اكتب رسالة قصيرة وواضحة للطلاب..."></textarea><button type="button" onclick="publishAnnouncement()">نشر الإشعار</button><p id="announcementStatus" class="status" aria-live="polite"></p></section>
+    <section class="card" id="announcementsSection"><h2>🔔 إدارة إشعارات الطلاب</h2><p class="status">انشر إشعارًا جديدًا أو احذف إعلانًا قديمًا من جميع الطلاب.</p><label for="announcementTitle">عنوان الإشعار</label><input id="announcementTitle" type="text" maxlength="70" placeholder="مثال: تم إضافة درس جديد"><label for="announcementMessage">نص الإشعار</label><textarea id="announcementMessage" maxlength="500" rows="3" placeholder="اكتب رسالة قصيرة وواضحة للطلاب..."></textarea><button type="button" onclick="publishAnnouncement()">نشر الإشعار</button><p id="announcementStatus" class="status" aria-live="polite"></p><hr style="border:0;border-top:1px solid #e5eaf2;margin:18px 0"><div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap"><h3 style="margin:0">الإشعارات المنشورة</h3><button type="button" class="secondary" onclick="loadAnnouncements()">تحديث القائمة</button></div><div id="announcementAdminList" style="margin-top:12px">جارٍ تحميل الإشعارات...</div></section>
 <section class="card" id="studentSuggestionsSection"><h2>💡 اقتراحات الطلاب</h2><p class="status">راجع أفكار الطلاب والصور المرفقة، وحدد حالة كل اقتراح.</p><button type="button" class="secondary" onclick="loadStudentSuggestions()">تحديث الاقتراحات</button><div id="studentSuggestionsList" style="margin-top:14px">جارٍ تحميل الاقتراحات...</div></section>
 <section class="card" id="subjectsSection">
       <h2>إدارة المواد</h2>
@@ -338,11 +357,44 @@ function applyPermissions() {
   document.getElementById("lessonPdf").disabled = !canManageLessons();
   document.querySelector('#adminContent button[onclick="addLesson()"]').disabled = !canManageLessons();
   document.getElementById("studentSupportSection").classList.toggle("hidden", currentRole !== "owner");
+  document.getElementById("adminOverviewSection").classList.toggle("hidden", currentRole !== "owner");
   document.getElementById("roleWelcome").textContent = "تم تسجيل الدخول بحساب المدير. يمكنك متابعة الطلاب ودرجاتهم.";
 }
 
 
 
+async function loadAdminOverview(){
+ if(currentRole!=="owner")return;
+ const status=document.getElementById("overviewStatus");
+ const recent=document.getElementById("overviewRecentExams");
+ status.textContent="جارٍ تحديث بيانات لوحة القيادة...";recent.replaceChildren();
+ try{
+  const [studentsSnap,subjectsSnap,lessonsSnap,examsSnap]=await Promise.all([
+   getDocs(collection(db,"supportChats")),getDocs(collection(db,"subjects")),
+   getDocs(collection(db,"lessons")),getDocs(collection(db,"examResults"))
+  ]);
+  const exams=examsSnap.docs.map(d=>d.data()).filter(x=>typeof x.percent==="number"&&Number.isFinite(x.percent)).sort((a,b)=>(b.createdAt?.toMillis?.()||0)-(a.createdAt?.toMillis?.()||0));
+  const average=exams.length?Math.round(exams.reduce((sum,x)=>sum+x.percent,0)/exams.length):null;
+  const passed=exams.length?Math.round(exams.filter(x=>x.passed===true).length/exams.length*100):null;
+  document.getElementById("overviewStudents").textContent=studentsSnap.size;
+  document.getElementById("overviewSubjects").textContent=subjectsSnap.size;
+  document.getElementById("overviewLessons").textContent=lessonsSnap.size;
+  document.getElementById("overviewExams").textContent=exams.length;
+  document.getElementById("overviewAverage").textContent=average===null?"—":average+"%";
+  document.getElementById("overviewPassRate").textContent=passed===null?"—":passed+"%";
+  if(!exams.length)recent.textContent="لا توجد نتائج اختبارات مسجلة حتى الآن.";
+  exams.slice(0,6).forEach(item=>{
+   const row=document.createElement("div");row.className="overview-exam-row";
+   const info=document.createElement("div");const name=document.createElement("strong");name.textContent=item.studentName||"طالب";
+   const detail=document.createElement("small");const date=item.createdAt?.toDate?item.createdAt.toDate().toLocaleString("ar-EG"):"تاريخ غير متاح";
+   detail.textContent=(item.examTitle||"اختبار")+" — "+date;info.append(name,detail);
+   const score=document.createElement("span");score.className="overview-exam-score";score.textContent=(item.percent??0)+"%";
+   row.append(info,score);recent.appendChild(row);
+  });
+  status.textContent="تم تحديث الإحصائيات بنجاح.";
+ }catch(error){console.error("Admin overview error:",error);status.textContent="تعذر تحميل الإحصائيات. تأكد من اتصال الإنترنت وصلاحيات المدير.";recent.textContent="لم نتمكن من تحميل أحدث النتائج.";}
+}
+window.loadAdminOverview=loadAdminOverview;
 async function loadStudentTracking(uid) {
   if (currentRole !== "owner" || !uid) return;
   const status = document.getElementById("trackingStatus");
@@ -422,13 +474,40 @@ window.loadStudentSuggestions=async function(){
  }catch(error){console.error("Load student suggestions:",error);box.textContent="تعذر تحميل الاقتراحات. انشر قواعد Firestore المرفقة ثم أعد المحاولة.";}
 };
 
+window.loadAnnouncements=async function(){
+ if(currentRole!=="owner"||!currentUser)return;
+ const box=document.getElementById("announcementAdminList");
+ if(!box)return;
+ box.textContent="جارٍ تحميل الإشعارات...";
+ try{
+  const snap=await getDocs(query(collection(db,"announcements"),orderBy("createdAt","desc")));
+  box.replaceChildren();
+  if(snap.empty){box.textContent="لا توجد إشعارات منشورة حتى الآن.";return;}
+  snap.forEach(item=>{
+   const data=item.data(),card=document.createElement("article");
+   card.style.cssText="padding:13px;margin:9px 0;border:1px solid #e1e8f0;border-radius:12px;background:#f8fbff";
+   const title=document.createElement("strong");title.textContent=data.title||"إشعار بدون عنوان";
+   const message=document.createElement("p");message.textContent=data.message||"";message.style.cssText="white-space:pre-wrap;line-height:1.8;margin:7px 0";
+   const date=document.createElement("small");const d=data.createdAt?.toDate?.();date.className="status";date.textContent=d?d.toLocaleString("ar-EG"):"تاريخ غير متاح";
+   const del=document.createElement("button");del.type="button";del.className="danger";del.textContent="🗑️ حذف الإشعار من الجميع";
+   del.onclick=async()=>{
+    if(!confirm("هل تريد حذف هذا الإشعار نهائيًا من قائمة جميع الطلاب؟"))return;
+    del.disabled=true;
+    try{await deleteDoc(doc(db,"announcements",item.id));await loadAnnouncements();}
+    catch(error){console.error("Delete announcement:",error);alert("تعذر حذف الإشعار. تحقق من اتصالك وصلاحيات المدير.");del.disabled=false;}
+   };
+   card.append(title,message,date,document.createElement("br"),del);box.append(card);
+  });
+ }catch(error){console.error("Load announcements:",error);box.textContent="تعذر تحميل قائمة الإشعارات. تحقق من قواعد Firestore.";}
+};
+
 window.publishAnnouncement=async function(){
  if(currentRole!=="owner"||!currentUser)return alert("نشر الإشعارات متاح لمدير المنصة فقط.");
  const ti=document.getElementById("announcementTitle"),mi=document.getElementById("announcementMessage"),status=document.getElementById("announcementStatus"),title=ti.value.trim(),message=mi.value.trim(),button=document.querySelector("#announcementsSection button");
  if(title.length<3||title.length>70){status.textContent="اكتب عنوانًا من 3 إلى 70 حرفًا.";return;}
  if(message.length<5||message.length>500){status.textContent="اكتب رسالة من 5 إلى 500 حرف.";return;}
  button.disabled=true;status.textContent="جارٍ نشر الإشعار...";
- try{await addDoc(collection(db,"announcements"),{title,message,active:true,createdAt:serverTimestamp(),createdBy:currentUser.uid});ti.value="";mi.value="";status.textContent="تم نشر الإشعار بنجاح، وسيظهر للطلاب عند فتح المنصة.";}
+ try{await addDoc(collection(db,"announcements"),{title,message,active:true,createdAt:serverTimestamp(),createdBy:currentUser.uid});ti.value="";mi.value="";status.textContent="تم نشر الإشعار بنجاح، وسيظهر للطلاب عند فتح المنصة.";await loadAnnouncements();}
  catch(error){console.error("Publish announcement:",error);status.textContent="تعذر النشر. راجع قواعد Firestore للسماح للمدير بالنشر وللطلاب بقراءة الإعلانات.";}
  finally{button.disabled=false;}
 };
@@ -483,6 +562,8 @@ onAuthStateChanged(auth, async (user) => {
       startStudentsListener();
       startIncomingNotifications();
       loadStudentSuggestions();
+      loadAnnouncements();
+      loadAdminOverview();
 
     }
   } catch (error) {

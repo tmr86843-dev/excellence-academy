@@ -51,12 +51,53 @@ service cloud.firestore {
           && resource.data.ownerUid == uid
           && request.resource.data.ownerUid == uid
           && request.resource.data.diff(resource.data)
-            .affectedKeys().hasOnly(['displayName', 'phone'])
-          && request.resource.data.displayName is string
-          && request.resource.data.displayName.size() >= 2
-          && request.resource.data.displayName.size() <= 60
-          && request.resource.data.phone is string
-          && request.resource.data.phone.size() <= 20
+            .affectedKeys().hasOnly([
+              'displayName', 'phone', 'bio', 'photoURL', 'updatedAt'
+            ])
+          && (
+            !request.resource.data.diff(resource.data)
+              .affectedKeys().hasAny(['displayName'])
+            || (
+              request.resource.data.displayName is string
+              && request.resource.data.displayName.size() >= 2
+              && request.resource.data.displayName.size() <= 60
+            )
+          )
+          && (
+            !request.resource.data.diff(resource.data)
+              .affectedKeys().hasAny(['phone'])
+            || (
+              request.resource.data.phone is string
+              && request.resource.data.phone.size() <= 20
+            )
+          )
+          && (
+            !request.resource.data.diff(resource.data)
+              .affectedKeys().hasAny(['bio'])
+            || (
+              request.resource.data.bio is string
+              && request.resource.data.bio.size() <= 240
+            )
+          )
+          && (
+            !request.resource.data.diff(resource.data)
+              .affectedKeys().hasAny(['photoURL'])
+            || (
+              request.resource.data.photoURL is string
+              && request.resource.data.photoURL.size() <= 180000
+              && (
+                request.resource.data.photoURL == ''
+                || request.resource.data.photoURL.matches(
+                  '^data:image/jpeg;base64,[A-Za-z0-9+/=]*$'
+                )
+              )
+            )
+          )
+          && (
+            !request.resource.data.diff(resource.data)
+              .affectedKeys().hasAny(['updatedAt'])
+            || request.resource.data.updatedAt == request.time
+          )
         );
 
       allow delete: if isAdmin();
