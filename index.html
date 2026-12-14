@@ -7,6 +7,23 @@
 <meta name="theme-color" content="#07142f">
 <meta name="description" content="منصة التفوق - منصة للتعلم والاختبارات">
 <link rel="manifest" href="./manifest.webmanifest">
+<style>
+#academyNetworkStatus{position:fixed;top:0;left:0;right:0;z-index:100002;padding:8px 12px;text-align:center;font:700 13px Cairo,Tahoma,sans-serif;background:#7c2d12;color:#fff;display:none}
+body{scroll-padding-top:42px}
+</style>
+<div id="academyNetworkStatus" role="status" aria-live="polite"></div>
+<script>
+(function(){
+ const bar=document.getElementById("academyNetworkStatus");
+ function update(){
+  if(!navigator.onLine){bar.textContent="أنت غير متصل — تعرض المنصة الصفحات والبيانات المحفوظة على هذا الجهاز، وبعض الخدمات تحتاج إنترنت.";bar.style.display="block";}
+  else if(bar.dataset.wasOffline==="1"){bar.textContent="عاد الاتصال بالإنترنت — تتم مزامنة التغييرات المحفوظة.";bar.style.display="block";bar.style.background="#166534";setTimeout(()=>{bar.style.display="none";},5000);bar.dataset.wasOffline="0";}
+  else bar.style.display="none";
+  if(!navigator.onLine)bar.dataset.wasOffline="1";
+ }
+ window.addEventListener("online",update);window.addEventListener("offline",update);update();
+})();
+</script>
 <link rel="icon" type="image/svg+xml" href="./academy-icon.svg">
 <title>منصة التفوق</title>
 
