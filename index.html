@@ -598,6 +598,20 @@ footer{background:linear-gradient(120deg,#081a34,#123d70);border-top:1px solid #
 .plan-item.done span{text-decoration:line-through;color:#718096}
 @media(max-width:700px){.guide-goals{grid-template-columns:repeat(2,minmax(0,1fr))}.plan-items{grid-template-columns:1fr}.learning-guide{margin:0 12px 20px;padding:16px}}
 
+ 
+
+/* نظام جلسة التركيز */
+.focus-station{max-width:1120px;margin:22px auto;padding:clamp(20px,4vw,30px);display:flex;align-items:center;justify-content:space-between;gap:24px;border:1px solid #e8c77f66;border-radius:24px;background:linear-gradient(120deg,#081b37f5,#174c80f2);color:#fff;box-shadow:0 16px 38px #06152b35;position:relative;overflow:hidden}
+.focus-station:after{content:"";position:absolute;width:230px;height:230px;border:1px solid #f2d59a30;border-radius:50%;left:-75px;top:-110px;pointer-events:none}
+.focus-copy{position:relative;z-index:1;max-width:720px}.focus-kicker{color:#f2d59a;font-size:12px;font-weight:800;letter-spacing:.5px}
+.focus-copy h2{margin:6px 0;color:#fff;font-size:clamp(21px,3vw,28px)}.focus-copy p{margin:7px 0;color:#dce8f7;line-height:1.9;font-size:14px}
+.focus-controls{display:flex;flex-wrap:wrap;gap:9px;margin-top:14px}.focus-controls button{min-width:125px;padding:10px 17px;border-radius:11px;background:linear-gradient(120deg,#f3d48f,#d5a94e);color:#102b50;font-weight:800}.focus-controls .focus-reset{background:#ffffff18;border:1px solid #ffffff55;color:#fff}
+.focus-status{font-size:12px!important;color:#f5dda6!important}
+.focus-clock{flex:0 0 150px;width:150px;height:150px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;border:7px solid #e8c77f;background:radial-gradient(circle,#174c80,#0b2444);box-shadow:0 0 0 8px #e8c77f20,0 8px 25px #0003;position:relative;z-index:1}
+.focus-clock span{font:800 34px/1.2 'Cairo',sans-serif;color:#ffe3a4;font-variant-numeric:tabular-nums}.focus-clock small{margin-top:5px;color:#dce8f7;font-size:11px}
+.focus-station.is-running .focus-clock{box-shadow:0 0 0 8px #e8c77f25,0 0 30px #e8c77f45}
+@media(max-width:600px){.focus-station{margin:16px 12px;flex-direction:column-reverse;align-items:stretch;text-align:center}.focus-clock{align-self:center;width:132px;height:132px;flex-basis:132px}.focus-clock span{font-size:30px}.focus-controls{justify-content:center}.focus-controls button{flex:1}}
+
 </style>
 </head>
 
@@ -622,7 +636,7 @@ footer{background:linear-gradient(120deg,#081a34,#123d70);border-top:1px solid #
 
 <div id="welcome-note" role="dialog" aria-modal="true" aria-labelledby="welcome-title">
   <div class="welcome-card">
-    <div class="welcome-icon">😄🎓</div>
+    <div class="welcome-icon" aria-hidden="true">😄</div>
     <h2 id="welcome-title">أهلًا بك في عالم التفوق! ✨</h2>
     <p>هنا تبدأ رحلتك نحو المعرفة؛ تعلّم واكتشف مهارات جديدة، واجعل كل يوم خطوة تقرّبك من النجاح.</p>
     <p>محاضرات واختبارات وتحديات وأفكار ممتعة في انتظارك، وفريق المنصة موجود لمساعدتك وقت ما تحتاج.</p>
@@ -673,7 +687,7 @@ footer{background:linear-gradient(120deg,#081a34,#123d70);border-top:1px solid #
 </section>
 <div class="menu-overlay" id="menuOverlay"></div>
 <aside class="side-menu" id="sideMenu" aria-label="القائمة الرئيسية">
-  <div class="side-menu-head"><span>🎓 منصة التفوق</span><button class="side-menu-close" id="menuClose" type="button" aria-label="إغلاق القائمة">×</button></div>
+  <div class="side-menu-head"><span>✨ منصة التفوق</span><button class="side-menu-close" id="menuClose" type="button" aria-label="إغلاق القائمة">×</button></div>
   <a href="#home">🏠 الرئيسية</a>
   <a href="#subjects">📚 المواد</a>
   <a href="#about">ℹ️ عن المنصة</a>
@@ -702,6 +716,20 @@ footer{background:linear-gradient(120deg,#081a34,#123d70);border-top:1px solid #
     type="text"
     placeholder="ابحث عن مادة..."
     oninput="searchSubjects()">
+</section>
+
+<section class="focus-station" id="focusStation" aria-label="نظام جلسة التركيز">
+  <div class="focus-copy">
+    <span class="focus-kicker">مساحة هادئة للإنجاز</span>
+    <h2>⏳ جلسة تركيزك</h2>
+    <p>ابدأ 25 دقيقة مذاكرة بهدوء، وخد استراحة قصيرة بعدها. تقدر توقف أو تعيد الجلسة في أي وقت.</p>
+    <div class="focus-controls">
+      <button type="button" id="focusStart">ابدأ التركيز</button>
+      <button type="button" id="focusReset" class="focus-reset">إعادة ضبط</button>
+    </div>
+    <p class="focus-status" id="focusStatus" aria-live="polite">جاهز؟ اختار مادة وابدأ جلستك.</p>
+  </div>
+  <div class="focus-clock" role="timer" aria-label="الوقت المتبقي"><span id="focusTime">25:00</span><small>دقيقة تركيز</small></div>
 </section>
 
 <section class="student-command" aria-label="مركز قيادة الطالب">
@@ -1454,7 +1482,7 @@ window.addEventListener("DOMContentLoaded", function () {
       if(paragraphs[0]) paragraphs[0].textContent="رحلتك بدأت يا "+name+"! اتعلم واكتشف مهارات جديدة، وخلي كل يوم يضيف لك خطوة ناحية حلمك.";
       if(paragraphs[1]) paragraphs[1].textContent="قدامك محاضرات واختبارات وتحديات وأفكار ممتعة، والإدارة موجودة لمساعدتك في أي وقت.";
       if(sign) sign.textContent="وجودك يضيف للمنصة… ومستنيين نشوف إنجازاتك الكبيرة! 🏆";
-      if(icon) icon.textContent="😄🎓";
+      if(icon) icon.textContent="😄";
     }else{
       if(title) title.textContent="أهلًا بك في عالم التفوق! ✨";
       if(paragraphs[0]) paragraphs[0].textContent="هنا تبدأ رحلتك نحو المعرفة؛ تعلّم واكتشف مهارات جديدة، واجعل كل يوم خطوة تقرّبك من النجاح.";
@@ -1499,7 +1527,7 @@ window.addEventListener("DOMContentLoaded", function () {
     },850);
   }
   const introScenes=[
-    {icon:"🎓",verse:"﴿وَقُلْ رَبِّ زِدْنِي عِلْمًا﴾",source:"[طه: ١١٤]",hadith:"«مَن سَلَكَ طريقًا يَلْتَمِسُ فيه عِلْمًا، سَهَّلَ اللهُ له به طريقًا إلى الجَنَّةِ»",hadithSource:"رواه مسلم"},
+    {icon:"✨",verse:"﴿وَقُلْ رَبِّ زِدْنِي عِلْمًا﴾",source:"[طه: ١١٤]",hadith:"«مَن سَلَكَ طريقًا يَلْتَمِسُ فيه عِلْمًا، سَهَّلَ اللهُ له به طريقًا إلى الجَنَّةِ»",hadithSource:"رواه مسلم"},
     {icon:"🌌",verse:"﴿يَرْفَعِ اللَّهُ الَّذِينَ آمَنُوا مِنكُمْ وَالَّذِينَ أُوتُوا الْعِلْمَ دَرَجَاتٍ﴾",source:"[المجادلة: ١١]",hadith:"بالعلم نكتشف أسرار الكون، وبالاجتهاد نصنع مستقبلًا أفضل.",hadithSource:"رسالة منصة التفوق"},
     {icon:"🚀",verse:"﴿قُلْ هَلْ يَسْتَوِي الَّذِينَ يَعْلَمُونَ وَالَّذِينَ لَا يَعْلَمُونَ﴾",source:"[الزمر: ٩]",hadith:"كل زيارة بداية جديدة، وكل معلومة خطوة نحو التميز.",hadithSource:"رحلتك تبدأ الآن"}
   ];
@@ -1624,6 +1652,53 @@ onAuthStateChanged(auth,async user=>{
  const count=document.getElementById("planCount"),fill=document.getElementById("planFill"),track=guide.querySelector('[role="progressbar"]');
  function update(){let done=0;checks.forEach(input=>{input.checked=!!saved[input.dataset.plan];input.closest(".plan-item").classList.toggle("done",input.checked);if(input.checked)done++;});count.textContent=done+" من 3 مهام مكتملة";fill.style.width=(done/3*100)+"%";track.setAttribute("aria-valuenow",String(done));}
  checks.forEach(input=>input.addEventListener("change",()=>{saved[input.dataset.plan]=input.checked;try{localStorage.setItem(storageKey,JSON.stringify(saved));}catch(e){}update();}));update();
+})();
+</script>
+
+
+<script>
+(function(){
+  const timeNode=document.getElementById("focusTime");
+  const startButton=document.getElementById("focusStart");
+  const resetButton=document.getElementById("focusReset");
+  const statusNode=document.getElementById("focusStatus");
+  const station=document.getElementById("focusStation");
+  if(!timeNode||!startButton||!resetButton||!statusNode||!station)return;
+  const total=25*60;
+  let remaining=total;
+  let interval=null;
+  let running=false;
+  function render(){
+    const mins=Math.floor(remaining/60);
+    const secs=remaining%60;
+    timeNode.textContent=String(mins).padStart(2,"0")+":"+String(secs).padStart(2,"0");
+    startButton.textContent=running?"إيقاف مؤقت":(remaining===total?"ابدأ التركيز":"كمّل الجلسة");
+    station.classList.toggle("is-running",running);
+  }
+  function stop(){
+    if(interval!==null){clearInterval(interval);interval=null;}
+    running=false;
+    render();
+  }
+  startButton.addEventListener("click",function(){
+    if(running){stop();statusNode.textContent="الجلسة متوقفة مؤقتًا. كمل لما تكون جاهز.";return;}
+    if(remaining<=0)remaining=total;
+    running=true;render();
+    statusNode.textContent="أنت في وضع التركيز… خطوة صغيرة كل مرة.";
+    interval=setInterval(function(){
+      remaining=Math.max(0,remaining-1);
+      render();
+      if(remaining===0){
+        stop();
+        statusNode.textContent="أحسنت! خلصت جلسة التركيز. خُد استراحة قصيرة.";
+        startButton.textContent="جلسة جديدة";
+      }
+    },1000);
+  });
+  resetButton.addEventListener("click",function(){
+    stop();remaining=total;render();statusNode.textContent="تمت إعادة ضبط الجلسة. جاهز لبداية جديدة؟";
+  });
+  render();
 })();
 </script>
 
