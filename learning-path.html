@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b1f3d">
+<title>مسار التفوق | منصة التفوق</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Cairo,Tahoma,sans-serif;background:linear-gradient(145deg,#071a35,#123d70);color:#17345d;min-height:100vh;padding:18px}
+main{max-width:850px;margin:28px auto;background:#f8fbff;border:1px solid #e8c77f;border-radius:24px;padding:clamp(18px,4vw,34px);box-shadow:0 20px 55px #0004}
+.top{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}.back{color:#175cd3;text-decoration:none;font-weight:800}
+.kicker{color:#9a742f;font-weight:800;font-size:13px}h1{margin:8px 0;color:#102b50;font-size:clamp(25px,5vw,36px)}.lead{line-height:2;color:#5b6b80}
+label{display:block;font-weight:700;margin:18px 0 8px}select,input{width:100%;padding:13px;border:1px solid #cbd7e8;border-radius:12px;background:white;font:inherit;color:#17345d}
+button{border:0;border-radius:12px;padding:12px 17px;font:700 15px Cairo;cursor:pointer;background:#175cd3;color:white}.secondary{background:#eaf0f8;color:#17345d}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}.progress-card{margin:24px 0;padding:18px;border-radius:16px;background:#102b50;color:white}.progress-head{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}.track{height:10px;background:#ffffff30;border-radius:20px;overflow:hidden;margin-top:13px}.fill{height:100%;width:0;background:linear-gradient(90deg,#e8c77f,#fff0bd);transition:width .2s}
+.stage{display:flex;align-items:flex-start;gap:12px;padding:15px;margin:10px 0;background:white;border:1px solid #dce5f2;border-radius:14px}.stage input{width:20px;height:20px;margin:5px 0 0;accent-color:#175cd3;flex:0 0 auto}.stage strong{display:block;color:#173b70}.stage p{margin:4px 0 0;color:#65758b;font-size:13px;line-height:1.8}.stage.done{border-color:#9ac7aa;background:#f1fbf4}.note{margin-top:20px;padding:13px;border-radius:12px;background:#fff7e5;color:#765a25;line-height:1.9;font-size:13px}
+@media(max-width:520px){body{padding:10px}main{margin:12px auto}.actions button{flex:1}}
+</style>
+</head>
+<body>
+<main>
+<div class="top"><span class="kicker">🎓 منصة التفوق · خطوتك القادمة</span><a class="back" href="index.html">← العودة للرئيسية</a></div>
+<h1>🧭 مسار التفوق</h1>
+<p class="lead">اختار هدفك، وخليه خطوات صغيرة وواضحة. علّم على كل مرحلة بعد ما تخلصها، وشوف تقدمك بيتحرك قدامك.</p>
+<label for="goal">أنا عايز أحقق إيه؟</label>
+<select id="goal">
+<option value="lesson">أفهم درسًا جديدًا</option>
+<option value="revision">أراجع مادة قبل الاختبار</option>
+<option value="exam">أستعد لاختبار</option>
+<option value="project">أنفذ مشروعًا أو تكليفًا</option>
+</select>
+<div class="actions"><button id="start" type="button">ابدأ المسار</button><button class="secondary" id="reset" type="button">إعادة ضبط هذا المسار</button></div>
+<section class="progress-card" aria-live="polite">
+<div class="progress-head"><strong id="pathTitle">مسار فهم درس جديد</strong><strong id="progressText">0 من 4 مراحل · 0%</strong></div>
+<div class="track" role="progressbar" aria-label="تقدم المسار" aria-valuemin="0" aria-valuemax="4" aria-valuenow="0"><div class="fill" id="progressFill"></div></div>
+</section>
+<section id="stages" aria-label="مراحل المسار"></section>
+<div class="note">ملاحظة: تقدم المسار محفوظ على نفس الجهاز والمتصفح فقط، ولا يُرسل إلى حساب الطالب أو يظهر للإدارة. استخدمه لتنظيم مذاكرتك، وليس لتسجيل درجات رسمية.</div>
+</main>
+<script>
+const paths={
+ lesson:{title:"مسار فهم درس جديد",steps:[["حدد الدرس","اكتب اسم الدرس والجزء المطلوب فهمه."],["استكشف الشرح","اقرأ الشرح أو شاهد الدرس من مكتبة المنصة."],["اختبر فهمك","اكتب 3 أسئلة عن أهم الأفكار وحاول الإجابة عنها."],["راجع وثبّت","لخّص الدرس في نقاط قصيرة وراجع ما لم تفهمه."]]},
+ revision:{title:"مسار مراجعة مادة",steps:[["قسّم المادة","حدد الوحدات أو الدروس التي تحتاج مراجعتها."],["راجع الأساسيات","ابدأ بالتعريفات والقوانين والأفكار الرئيسية."],["حل تدريبات","تدرّب على أسئلة متنوعة وحدد النقاط الصعبة."],["مراجعة أخيرة","ارجع للأخطاء وأعد مراجعة الأجزاء التي تحتاج وقتًا."]]},
+ exam:{title:"مسار الاستعداد للاختبار",steps:[["اعرف المطلوب","راجع موضوعات الاختبار وحدد وقتًا مناسبًا للمذاكرة."],["ذاكر على دفعات","قسّم الموضوعات إلى أجزاء صغيرة مع فواصل راحة."],["جرّب اختبارًا","حل نموذجًا تدريبيًا دون استعجال."],["قيّم استعدادك","راجع إجاباتك وحدد ما تحتاج إلى تقويته قبل الاختبار."]]},
+ project:{title:"مسار تنفيذ مشروع أو تكليف",steps:[["افهم المطلوب","اكتب المطلوب النهائي وشروط التسليم."],["خطط للتنفيذ","قسّم العمل إلى مهام صغيرة وحدد ترتيبها."],["أنجز نسخة أولى","ابدأ في التنفيذ واجمع ما تحتاجه من مصادر مناسبة."],["راجع وجهّز التسليم","راجع الجودة والتنسيق وتأكد من استيفاء التعليمات."]]}
+};
+const goal=document.getElementById("goal"),host=document.getElementById("stages"),title=document.getElementById("pathTitle"),progress=document.getElementById("progressText"),fill=document.getElementById("progressFill"),track=document.querySelector('[role="progressbar"]');
+let active=goal.value;
+function key(){return "excellencePath:"+active}
+function render(){
+ const path=paths[active];title.textContent=path.title;host.replaceChildren();
+ let saved={};try{saved=JSON.parse(localStorage.getItem(key())||"{}")||{}}catch(e){}
+ path.steps.forEach((step,i)=>{
+  const row=document.createElement("label");row.className="stage"+(saved[i]?" done":"");
+  const check=document.createElement("input");check.type="checkbox";check.checked=!!saved[i];check.setAttribute("aria-label","إكمال المرحلة "+(i+1));
+  const content=document.createElement("span"),name=document.createElement("strong"),desc=document.createElement("p");
+  name.textContent=(i+1)+". "+step[0];desc.textContent=step[1];content.append(name,desc);row.append(check,content);
+  check.addEventListener("change",()=>{saved[i]=check.checked;try{localStorage.setItem(key(),JSON.stringify(saved))}catch(e){}row.classList.toggle("done",check.checked);update(saved)});
+  host.append(row);
+ });update(saved);
+}
+function update(saved){const done=Object.values(saved).filter(Boolean).length,total=paths[active].steps.length,pct=Math.round(done/total*100);progress.textContent=done+" من "+total+" مراحل · "+pct+"%";fill.style.width=pct+"%";track.setAttribute("aria-valuenow",String(done));}
+document.getElementById("start").addEventListener("click",()=>{active=goal.value;render()});
+document.getElementById("reset").addEventListener("click",()=>{if(!confirm("متأكد إنك عايز تمسح تقدم المسار ده من الجهاز؟"))return;try{localStorage.removeItem(key())}catch(e){}render()});
+goal.addEventListener("change",()=>{active=goal.value;render()});
+render();
+</script>
+</body>
+</html>
